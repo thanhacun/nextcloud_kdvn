@@ -399,3 +399,15 @@ PHP inside the container. To read the real error behind an empty `verify` messag
   "Japanese HAN" but not in SAML_Japanese. Fix in Authentik (add the two, remove the 5), then 18 active. Not done yet.
 - Open: list SAML_Japanese and other real department groups in the directory; check why the HR sync leaves disabled users in groups.
 - Team folder facts (2026-11-28): "1. Construction" is 3.55 GiB of 5 GB, "IT Store" 105 GB unlimited quota.
+
+## 2026-11-29: reception tablet second tab, one button per screen (deployed to .247, 8035d4f)
+- Thanh's feedback on the "Book a room" tab: the label must match the language of the framed page, and two buttons took header space.
+- kdvn_visitors kiosk.js: the framed page's language is its `?lang=` (English when absent); the button labels follow it, a custom
+  "Tab name" only applies on the visitor screen. One button per screen: visitor screen shows only "Book a room"; the framed page
+  shows only a small "‹ Visitors" back button.
+- Own display page (same origin) is opened with `&embed=1`; display.js then draws the back button inside its own header
+  (between logo and sensors/clock, so `&sensors=1` is not covered) and tells the tablet with postMessage `{kdvnBack:true}`.
+  A tab address on another site gets a floating button over the frame's header line instead.
+- Deploy: git pull + docker cp of js/kiosk.js, js/display.js, css/kiosk.css; no version bump, no occ upgrade. Devices need
+  site data cleared (6-month cache gotcha, deploy-apps.md). Not yet seen on the real iPad; checked with `node --check` only.
+- Open: test on the iPad with and without `&sensors=1`, in vi/en/ja.

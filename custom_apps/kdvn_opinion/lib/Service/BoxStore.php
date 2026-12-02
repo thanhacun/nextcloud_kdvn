@@ -18,6 +18,22 @@ class BoxStore {
 	) {
 	}
 
+	/**
+	 * Adds the two default boxes (switched OFF, no reader group) when there is no box at all. Boxes cannot be deleted,
+	 * so an empty table only happens on a fresh install. Called when the admin page opens.
+	 */
+	public function seedDefaultsIfEmpty(): void {
+		if ($this->all() !== []) {
+			return;
+		}
+		foreach (BoxDefaults::all() as $box) {
+			$box['id'] = 0;
+			$box['readerGroup'] = '';
+			$box['enabled'] = false;
+			$this->save($box);
+		}
+	}
+
 	/** @return list<array<string, mixed>> */
 	public function all(): array {
 		$qb = $this->db->getQueryBuilder();

@@ -5,24 +5,17 @@ declare(strict_types=1);
 namespace OCA\KdvnOpinion\Migration;
 
 use Closure;
-use OCA\KdvnOpinion\Service\BoxDefaults;
 use OCP\DB\ISchemaWrapper;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\Types;
-use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
 
 /**
- * Creates the boxes and items tables and the two default boxes (switched off).
+ * Creates the boxes and items tables. The two default boxes are added by BoxStore::seedDefaultsIfEmpty() the first time
+ * the admin page opens: Nextcloud skips postSchemaChange on `occ app:enable`, so data cannot be seeded here.
  * Items of an anonymous opinion have submitter_uid NULL and created_at at midnight (the app writes that, see ItemStore).
  */
 class Version000100Date20261202000000 extends SimpleMigrationStep {
-	public function __construct(
-		private IDBConnection $db,
-	) {
-	}
-
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		/** @var ISchemaWrapper $schema */
 		$schema = $schemaClosure();
@@ -70,36 +63,5 @@ class Version000100Date20261202000000 extends SimpleMigrationStep {
 		}
 
 		return $changed ? $schema : null;
-	}
-
-	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('*', 'n'))->from('kdvno_boxes');
-		$res = $qb->executeQuery();
-		$count = (int)$res->fetchOne();
-		$res->closeCursor();
-		if ($count > 0) {
-			return;
-		}
-		foreach (BoxDefaults::all() as $box) {
-			$ins = $this->db->getQueryBuilder();
-			$ins->insert('kdvno_boxes')->values([
-				'slug' => $ins->createNamedParameter($box['slug']),
-				'name' => $ins->createNamedParameter($box['name']),
-				'lang' => $ins->createNamedParameter($box['lang']),
-				'intro' => $ins->createNamedParameter($box['intro']),
-				'consent' => $ins->createNamedParameter($box['consent']),
-				'thanks' => $ins->createNamedParameter($box['thanks']),
-				'anon_allowed' => $ins->createNamedParameter($box['anonAllowed'] ? 1 : 0, IQueryBuilder::PARAM_INT),
-				'anon_text' => $ins->createNamedParameter($box['anonText']),
-				'pub_text' => $ins->createNamedParameter($box['pubText']),
-				'pub_tick' => $ins->createNamedParameter($box['pubTick'] === '' ? null : $box['pubTick']),
-				'topics' => $ins->createNamedParameter(json_encode($box['topics'], JSON_UNESCAPED_UNICODE)),
-				'allow_other' => $ins->createNamedParameter($box['allowOther'] ? 1 : 0, IQueryBuilder::PARAM_INT),
-				'enabled' => $ins->createNamedParameter(0, IQueryBuilder::PARAM_INT),
-				'created_at' => $ins->createNamedParameter(time(), IQueryBuilder::PARAM_INT),
-			]);
-			$ins->executeStatement();
-		}
 	}
 }

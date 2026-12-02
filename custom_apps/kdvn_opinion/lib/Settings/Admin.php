@@ -22,6 +22,7 @@ class Admin implements ISettings {
 	}
 
 	public function getForm(): TemplateResponse {
+		$this->boxes->seedDefaultsIfEmpty();
 		Util::addScript(Application::APP_ID, 'admin');
 		Util::addStyle(Application::APP_ID, 'opinion');
 		$groups = array_map(

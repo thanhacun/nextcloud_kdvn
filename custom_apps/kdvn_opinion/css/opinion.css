@@ -59,7 +59,7 @@
 
 /* Union look: the tone of the Union poster. The whole page area gets the sky-blue to white background with green corners;
    the form is a nearly opaque light card on it (always light, so it reads on any Nextcloud theme). */
-#app-content.ko-theme-union { background:
+#app-content.ko-theme-union, .ko-embed.ko-theme-union { background:
 	radial-gradient(circle at 100% 0, rgba(76, 175, 80, .38), rgba(76, 175, 80, 0) 38%),
 	radial-gradient(ellipse at 0 100%, rgba(46, 158, 63, .32), rgba(46, 158, 63, 0) 45%),
 	linear-gradient(180deg, #cde7f8 0%, #e9f5fe 45%, #ffffff 100%); }
@@ -92,3 +92,11 @@
 
 .ko-thanks p { white-space: pre-line; }
 .ko-theme-union .ko-consent { border-left-color: var(--ko-green); }
+
+/* embedded (?embed=1, framed inside Nextcloud by an External sites entry): no top bar, the page is the whole frame */
+.ko-embed { min-height: 100vh; box-sizing: border-box; padding: 4px 0 16px; background: var(--color-main-background); }
+.ko-embed.ko-theme-union { background:
+	radial-gradient(circle at 100% 0, rgba(76, 175, 80, .38), rgba(76, 175, 80, 0) 38%),
+	radial-gradient(ellipse at 0 100%, rgba(46, 158, 63, .32), rgba(46, 158, 63, 0) 45%),
+	linear-gradient(180deg, #cde7f8 0%, #e9f5fe 45%, #ffffff 100%); }
+.ko-embed .ko-wrap { margin: 8px auto; }

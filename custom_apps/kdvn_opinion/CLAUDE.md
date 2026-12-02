@@ -27,6 +27,9 @@ reader group and address `/apps/kdvn_opinion/b/<slug>`. Design and decisions: do
    Daily on purpose: a notification per opinion would show readers the minute an anonymous opinion was sent. No email.
    Registered by info.xml, so it needs `occ upgrade` (version 0.3.0). OCP signatures checked against stable35 (INotifier,
    IManager, INotification, TimedJob, IBootstrap, IGroup::searchUsers, IAppConfig::getValueInt/setValueInt).
+6. DONE (0.3.1): `?embed=1` on the form page (`/b/<slug>?embed=1`): rendered with the "base" layout (no Nextcloud top bar), for an External
+   sites entry that frames the page (otherwise the Nextcloud header appears twice). Version bump so browsers fetch the new CSS
+   (custom_apps css/js are cached for ~6 months, see docs/deploy-apps.md). The reader list is not embeddable (it would repeat the header).
 No QR generator here: Thanh makes QR codes with another Nextcloud app from the box address.
 
 ## Privacy rules (do not weaken)

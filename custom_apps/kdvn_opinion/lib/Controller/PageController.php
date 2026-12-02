@@ -33,19 +33,23 @@ class PageController extends Controller {
 
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
-	public function box(string $slug): TemplateResponse {
+	public function box(string $slug, string $embed = ''): TemplateResponse {
+		// ?embed=1: no Nextcloud top bar, for a page framed inside Nextcloud (External sites entry)
+		$embedded = $embed === '1';
+		$renderAs = $embedded ? TemplateResponse::RENDER_AS_BASE : TemplateResponse::RENDER_AS_USER;
 		$box = $this->boxes->findBySlug($slug);
 		if ($box === null || !$box['enabled']) {
-			return new TemplateResponse(Application::APP_ID, 'closed', ['t' => Strings::for($box['lang'] ?? 'en')], 'user', Http::STATUS_NOT_FOUND);
+			return new TemplateResponse(Application::APP_ID, 'closed', ['t' => Strings::for($box['lang'] ?? 'en'), 'embed' => $embedded], $renderAs, Http::STATUS_NOT_FOUND);
 		}
 		Util::addScript(Application::APP_ID, 'box');
 		Util::addStyle(Application::APP_ID, 'opinion');
 		return new TemplateResponse(Application::APP_ID, 'box', [
 			'box' => $box,
 			't' => Strings::for($box['lang']),
-			'readerUrl' => $this->access->isReader($this->userSession->getUser(), $box)
+			'embed' => $embedded,
+			'readerUrl' => !$embedded && $this->access->isReader($this->userSession->getUser(), $box)
 				? $this->urlGenerator->linkToRoute('kdvn_opinion.reader.opinions', ['slug' => $box['slug']]) : '',
 			'submitUrl' => $this->urlGenerator->linkToRoute('kdvn_opinion.api.submit', ['slug' => $box['slug']]),
-		]);
+		], $renderAs);
 	}
 }

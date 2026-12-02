@@ -4,7 +4,7 @@ $box = $_['box'];
 $t = $_['t'];
 $hasTopics = $box['topics'] !== [] || $box['allowOther'];
 ?>
-<div id="app-content" class="ko-theme-<?php p($box['theme']); ?>">
+<div id="<?php p($_['embed'] ? 'ko-embed' : 'app-content'); ?>" class="ko-theme-<?php p($box['theme']); ?><?php if ($_['embed']) { p(' ko-embed'); } ?>">
 <div class="ko-wrap ko-theme-<?php p($box['theme']); ?>" id="ko-root"
 	data-submit-url="<?php p($_['submitUrl']); ?>"
 	data-tick="<?php p($box['pubTick'] !== '' ? '1' : '0'); ?>"

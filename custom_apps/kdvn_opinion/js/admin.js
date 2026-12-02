@@ -21,7 +21,7 @@
 
 		function blank() {
 			return {
-				id: 0, slug: '', name: '', lang: 'vi', intro: '', consent: '', thanks: '', anonAllowed: true, anonText: '', pubText: '',
+				id: 0, slug: '', name: '', lang: 'vi', theme: 'plain', intro: '', consent: '', thanks: '', anonAllowed: true, anonText: '', pubText: '',
 				pubTick: '', topics: [], allowOther: false, readerGroup: '', enabled: false, locked: false,
 			}
 		}
@@ -78,6 +78,13 @@
 				f.lang.appendChild(opt)
 			})
 			details.appendChild(field('Language of the form', f.lang))
+			f.theme = el('select')
+			;[['plain', 'Plain card (any theme)'], ['union', 'Union: sky blue and green, like the Union poster']].forEach(o => {
+				const opt = el('option', { value: o[0], text: o[1] })
+				if (box.theme === o[0]) opt.selected = true
+				f.theme.appendChild(opt)
+			})
+			details.appendChild(field('Look of the form', f.theme))
 			details.appendChild(field('Introduction', area('intro', 2000)))
 			details.appendChild(field('Consent text (shown above the choice)', area('consent', 2000)))
 			details.appendChild(field('Thank-you text (shown after sending)', area('thanks', 1000)))
@@ -118,6 +125,7 @@
 					slug: f.slug.value,
 					name: f.name.value,
 					lang: f.lang.value,
+					theme: f.theme.value,
 					intro: f.intro.value,
 					consent: f.consent.value,
 					thanks: f.thanks.value,

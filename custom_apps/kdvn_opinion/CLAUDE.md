@@ -4,7 +4,7 @@ Opinion boxes (Union box, General Director box, more later). One app, many boxes
 reader group and address `/apps/kdvn_opinion/b/<slug>`. Design and decisions: docs/union-opinion-box/design.md
 (nextcloud repo root). Mockup: docs/union-opinion-box/mockup.html.
 
-## Build status (0.1.0 = all 4 steps written, NOT run on a Nextcloud)
+## Build status (0.2.0; 0.1.0 was deployed to .247 on 2026-12-02 and tested by Thanh)
 1. DONE: skeleton, migration (kdvno_boxes, kdvno_items, two default boxes OFF without reader group), admin page.
 2. DONE: the submit form `/b/<slug>` (public/anonymous, topics, "Other", consent tick, thank-you text, one language per
    box), ApiController::submit (checks box on, mode, tick, topic, length 5 to 4000, 5 opinions per account per box per
@@ -35,3 +35,9 @@ No QR generator here: Thanh makes QR codes with another Nextcloud app from the b
 - OCP calls to verify against stable35 before deploy: IDBConnection/IQueryBuilder (getLastInsertId, executeQuery),
   IGroupManager::groupExists/search, IURLGenerator::linkToRouteAbsolute, ICacheFactory::createDistributed, IConfig::getSystemValueString, Http attributes NoAdminRequired/NoCSRFRequired.
   All except getLastInsertId are used the same way in kdvn_directory/kdvn_visitors; NOT yet checked against stable35 for this app.
+
+## Lessons
+- Nextcloud does NOT run a migration's postSchemaChange on `occ app:enable` (schema only; it runs on `occ upgrade`). Seed data from app code
+  (BoxStore::seedDefaultsIfEmpty, called when the admin page opens), not from the migration. Found on .247, 2026-12-02.
+- Pages sit on the user's theme background image: every page is a solid `.ko-wrap` card (var(--color-main-background)). The "union" look
+  (box field `theme`, added in 0.2.0) is a light card in the Union poster's tone: sky blue to white, green title, pastel topic tiles.

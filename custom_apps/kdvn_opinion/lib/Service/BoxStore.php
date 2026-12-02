@@ -90,6 +90,10 @@ class BoxStore {
 			throw new UserError('This box no longer exists. Reload the page.');
 		}
 
+		$theme = (string)($in['theme'] ?? 'plain');
+		if (!in_array($theme, ['plain', 'union'], true)) {
+			$theme = 'plain';
+		}
 		$name = $this->text($in['name'] ?? '', 120);
 		if ($name === '') {
 			throw new UserError('Give the box a name.');
@@ -142,6 +146,7 @@ class BoxStore {
 			'slug' => [$slug, IQueryBuilder::PARAM_STR],
 			'name' => [$name, IQueryBuilder::PARAM_STR],
 			'lang' => [$lang, IQueryBuilder::PARAM_STR],
+			'theme' => [$theme, IQueryBuilder::PARAM_STR],
 			'intro' => [$this->text($in['intro'] ?? '', 2000), IQueryBuilder::PARAM_STR],
 			'consent' => [$this->text($in['consent'] ?? '', 2000), IQueryBuilder::PARAM_STR],
 			'thanks' => [$this->text($in['thanks'] ?? '', 1000), IQueryBuilder::PARAM_STR],
@@ -192,6 +197,7 @@ class BoxStore {
 			'slug' => (string)$row['slug'],
 			'name' => (string)$row['name'],
 			'lang' => (string)$row['lang'],
+			'theme' => (string)($row['theme'] ?? 'plain'),
 			'intro' => (string)($row['intro'] ?? ''),
 			'consent' => (string)($row['consent'] ?? ''),
 			'thanks' => (string)($row['thanks'] ?? ''),

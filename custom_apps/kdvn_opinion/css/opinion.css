@@ -1,4 +1,9 @@
-.ko-wrap { padding: 20px 24px; max-width: 720px; margin: 0 auto; }
+/* Every page of the app is a solid card, so the text stays readable on any Nextcloud theme or background image. */
+.ko-wrap { max-width: 720px; margin: 24px auto; padding: 24px 28px; background: var(--color-main-background); color: var(--color-main-text);
+	border-radius: 16px; box-shadow: 0 6px 28px rgba(0, 0, 0, .28); }
+.ko-wrap h1 { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 0 0 8px; color: var(--color-main-text); }
+.ko-wrap h2 { color: var(--color-main-text); }
+@media (max-width: 600px) { .ko-wrap { margin: 8px; padding: 18px 16px; } }
 .ko-intro { margin: 8px 0 16px; }
 .ko-muted { color: var(--color-text-maxcontrast); }
 .ko-box { border: 1px solid var(--color-border); border-radius: var(--border-radius-large, 10px); padding: 4px 16px; margin: 12px 0; max-width: 820px; }
@@ -46,3 +51,36 @@
 .ko-card-foot textarea { flex: 1 1 280px; min-height: 44px; }
 .ko-list li { margin: 6px 0; }
 .ko-box-link { margin: 12px 0 0; }
+
+/* Union look: the tone of the Union poster (sky blue to white, green, pastel topic tiles). Always a light card. */
+.ko-theme-union { --ko-green: #1e7a34; --ko-green-d: #14602a; position: relative; overflow: hidden; color: #1d2a20;
+	background: linear-gradient(180deg, #d6ecfa 0%, #eef8ff 40%, #ffffff 72%); }
+.ko-theme-union::before { content: ''; position: absolute; top: -70px; right: -70px; width: 240px; height: 240px; pointer-events: none;
+	background: radial-gradient(circle at 35% 65%, rgba(76, 175, 80, .38), rgba(76, 175, 80, 0) 70%); }
+.ko-theme-union::after { content: ''; position: absolute; left: -60px; bottom: -70px; width: 360px; height: 150px; pointer-events: none;
+	background: radial-gradient(ellipse at 25% 100%, rgba(46, 158, 63, .26), rgba(46, 158, 63, 0) 70%); }
+.ko-theme-union > * { position: relative; z-index: 1; }
+.ko-theme-union h1 { color: var(--ko-green); font-size: 30px; font-weight: 800; text-align: center; }
+.ko-theme-union h1::after { content: ''; display: block; width: 120px; height: 4px; border-radius: 2px; margin: 10px auto 0; background: var(--ko-green); }
+.ko-theme-union .ko-intro { text-align: center; color: #33473a; }
+.ko-theme-union .ko-box-link a { color: var(--ko-green-d); }
+.ko-theme-union .ko-consent { background: #fff; border: 1px solid #cfe5d2; color: #1d2a20; }
+.ko-theme-union .ko-field legend { color: var(--ko-green-d); font-size: 105%; }
+.ko-theme-union .ko-opt { background: #fff; border-color: #cfe5d2; }
+.ko-theme-union .ko-opt.is-selected { border-color: var(--ko-green); background: #f1faf2; }
+.ko-theme-union .ko-opt small { color: #4b5d51; }
+.ko-theme-union .ko-topic { border: 2px solid transparent; border-radius: 12px; padding: 10px 12px; margin: 6px 0; background: #e3f3e1; }
+.ko-theme-union .ko-topic:nth-of-type(5n+2) { background: #fde8d3; }
+.ko-theme-union .ko-topic:nth-of-type(5n+3) { background: #dbeafa; }
+.ko-theme-union .ko-topic:nth-of-type(5n+4) { background: #fdf0c8; }
+.ko-theme-union .ko-topic:nth-of-type(5n) { background: #fcd9d9; }
+.ko-theme-union .ko-topic:has(input:checked) { border-color: var(--ko-green); font-weight: 600; }
+.ko-theme-union input[type=radio], .ko-theme-union input[type=checkbox] { accent-color: var(--ko-green); }
+.ko-theme-union textarea, .ko-theme-union input[type=text] { background: #fff; color: #1d2a20; border: 1px solid #b9d6bd; }
+.ko-theme-union .ko-tick { color: #1d2a20; }
+.ko-theme-union .ko-count { color: #4b5d51; }
+.ko-theme-union button.primary { background: var(--ko-green); color: #fff; border: 0; border-radius: 999px; padding: 10px 32px; font-weight: 700; }
+.ko-theme-union button.primary:disabled { opacity: .45; }
+.ko-theme-union .ko-thanks { background: #fff; border-color: var(--ko-green); color: #1d2a20; }
+.ko-theme-union .ko-thanks h2 { color: var(--ko-green); }
+.ko-theme-union .ko-thanks button { color: #1d2a20; background: #f1faf2; border: 1px solid var(--ko-green); border-radius: 999px; }

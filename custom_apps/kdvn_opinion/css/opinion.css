@@ -52,14 +52,14 @@
 .ko-list li { margin: 6px 0; }
 .ko-box-link { margin: 12px 0 0; }
 
-/* Union look: the tone of the Union poster (sky blue to white, green, pastel topic tiles). Always a light card. */
-.ko-theme-union { --ko-green: #1e7a34; --ko-green-d: #14602a; position: relative; overflow: hidden; color: #1d2a20;
-	background: linear-gradient(180deg, #d6ecfa 0%, #eef8ff 40%, #ffffff 72%); }
-.ko-theme-union::before { content: ''; position: absolute; top: -70px; right: -70px; width: 240px; height: 240px; pointer-events: none;
-	background: radial-gradient(circle at 35% 65%, rgba(76, 175, 80, .38), rgba(76, 175, 80, 0) 70%); }
-.ko-theme-union::after { content: ''; position: absolute; left: -60px; bottom: -70px; width: 360px; height: 150px; pointer-events: none;
-	background: radial-gradient(ellipse at 25% 100%, rgba(46, 158, 63, .26), rgba(46, 158, 63, 0) 70%); }
-.ko-theme-union > * { position: relative; z-index: 1; }
+/* Union look: the tone of the Union poster. The whole page area gets the sky-blue to white background with green corners;
+   the form is a nearly opaque light card on it (always light, so it reads on any Nextcloud theme). */
+#app-content.ko-theme-union { background:
+	radial-gradient(circle at 100% 0, rgba(76, 175, 80, .38), rgba(76, 175, 80, 0) 38%),
+	radial-gradient(ellipse at 0 100%, rgba(46, 158, 63, .32), rgba(46, 158, 63, 0) 45%),
+	linear-gradient(180deg, #cde7f8 0%, #e9f5fe 45%, #ffffff 100%); }
+.ko-wrap.ko-theme-union { --ko-green: #1e7a34; --ko-green-d: #14602a; color: #1d2a20; background: rgba(255, 255, 255, .94); }
+.ko-theme-union { --ko-green: #1e7a34; --ko-green-d: #14602a; }
 .ko-theme-union h1 { color: var(--ko-green); font-size: 30px; font-weight: 800; text-align: center; }
 .ko-theme-union h1::after { content: ''; display: block; width: 120px; height: 4px; border-radius: 2px; margin: 10px auto 0; background: var(--ko-green); }
 .ko-theme-union .ko-intro { text-align: center; color: #33473a; }

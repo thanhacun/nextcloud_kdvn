@@ -1,6 +1,7 @@
 <?php
 /** @var array $_ */
 ?>
+<div id="app-content">
 <div class="ko-wrap">
 	<h1>Opinion boxes</h1>
 	<ul class="ko-list">
@@ -11,4 +12,5 @@
 		</li>
 	<?php endforeach; ?>
 	</ul>
+</div>
 </div>

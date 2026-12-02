@@ -4,7 +4,7 @@
 .ko-wrap h1 { font-size: 26px; font-weight: 700; line-height: 1.25; margin: 0 0 8px; color: var(--color-main-text); }
 .ko-wrap h2 { color: var(--color-main-text); }
 @media (max-width: 600px) { .ko-wrap { margin: 8px; padding: 18px 16px; } }
-.ko-intro { margin: 8px 0 16px; }
+.ko-intro { margin: 8px 0 16px; white-space: pre-line; }
 .ko-muted { color: var(--color-text-maxcontrast); }
 .ko-box { border: 1px solid var(--color-border); border-radius: var(--border-radius-large, 10px); padding: 4px 16px; margin: 12px 0; max-width: 820px; }
 .ko-box summary { cursor: pointer; padding: 10px 0; font-weight: 600; }
@@ -22,14 +22,19 @@
 
 /* the form */
 .ko-hidden { display: none !important; }
-.ko-consent { background: var(--color-background-dark); border-radius: var(--border-radius-large, 10px); padding: 10px 14px; margin: 0 0 16px; font-size: 90%; }
+.ko-consent { background: var(--color-background-dark); border-radius: var(--border-radius-large, 10px); padding: 12px 16px; margin: 0 0 16px; font-size: 92%; line-height: 1.6; white-space: pre-line; border-left: 4px solid var(--color-primary-element); }
 .ko-field { border: 0; padding: 0; margin: 0 0 20px; }
 .ko-field legend { font-weight: 600; margin-bottom: 8px; padding: 0; }
-.ko-opt { display: block; border: 1px solid var(--color-border); border-radius: var(--border-radius-large, 10px); padding: 10px 12px; margin-bottom: 8px; cursor: pointer; }
+/* a choice: the radio button centred beside the title and its explanation */
+.ko-opt { display: grid; grid-template-columns: 22px 1fr; column-gap: 12px; align-items: center; border: 1px solid var(--color-border);
+	border-radius: var(--border-radius-large, 10px); padding: 12px 14px; margin-bottom: 8px; cursor: pointer; }
+.ko-opt input { margin: 0; grid-row: 1 / span 2; align-self: center; }
+.ko-opt b, .ko-opt small { grid-column: 2; }
 .ko-opt.is-selected { border-color: var(--color-primary-element); background: var(--color-background-hover); }
-.ko-opt input, .ko-topic input, .ko-tick input { margin-right: 8px; }
-.ko-opt small { display: block; color: var(--color-text-maxcontrast); margin: 2px 0 0 24px; }
-.ko-topic { display: block; padding: 6px 2px; }
+.ko-tick input { margin: 3px 8px 0 0; }
+.ko-opt small { display: block; color: var(--color-text-maxcontrast); margin: 2px 0 0; white-space: pre-line; }
+.ko-topic { display: flex; align-items: center; gap: 12px; padding: 6px 2px; cursor: pointer; }
+.ko-topic input { margin: 0; flex: 0 0 auto; }
 .ko-wrap textarea, .ko-wrap input[type=text] { width: 100%; }
 .ko-wrap textarea { min-height: 140px; }
 .ko-count { text-align: right; color: var(--color-text-maxcontrast); font-size: 85%; }
@@ -84,3 +89,6 @@
 .ko-theme-union .ko-thanks { background: #fff; border-color: var(--ko-green); color: #1d2a20; }
 .ko-theme-union .ko-thanks h2 { color: var(--ko-green); }
 .ko-theme-union .ko-thanks button { color: #1d2a20; background: #f1faf2; border: 1px solid var(--ko-green); border-radius: 999px; }
+
+.ko-thanks p { white-space: pre-line; }
+.ko-theme-union .ko-consent { border-left-color: var(--ko-green); }

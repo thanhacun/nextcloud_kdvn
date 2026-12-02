@@ -104,8 +104,13 @@ class ReaderController extends Controller {
 		return new DataResponse(['items' => $out, 'more' => $more, 'counts' => $this->items->counts($box['id'])]);
 	}
 
-	/** Excel file of the opinions that match the same filters as the list (all of them, up to 20000). */
+	/**
+	 * Excel file of the opinions that match the same filters as the list (all of them, up to 20000).
+	 * NoCSRFRequired: this is a GET opened as a plain link (no request-token header possible); it only reads, and only
+	 * for readers. A third-party page could at most make the reader's own browser download the file.
+	 */
 	#[NoAdminRequired]
+	#[NoCSRFRequired]
 	public function export(string $slug, string $status = '', string $topic = '', string $from = '', string $to = '', string $q = ''): DataResponse|DataDownloadResponse {
 		$box = $this->boxes->findBySlug($slug);
 		if ($box === null || !$this->access->isReader($this->userSession->getUser(), $box)) {

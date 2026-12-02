@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kdvn_opinion mockup</title>
+<style>
+:root{--bg:#fff;--fg:#222;--muted:#666;--line:#d8dde3;--brand:#0b6fa8;--ok:#1b7a3a;--card:#f5f7f9;--warn:#fff4d6}
+@media (prefers-color-scheme:dark){:root{--bg:#1c1f23;--fg:#e8eaed;--muted:#a0a6ad;--line:#3a4048;--brand:#4aa3d8;--ok:#5dc27d;--card:#262a2f;--warn:#3b3420}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,Arial,sans-serif}
+.top{background:#0b6fa8;color:#fff;padding:10px 16px;font-weight:600}
+.tabs{display:flex;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 14px;border-radius:20px;cursor:pointer;font:inherit}
+.tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.note{max-width:680px;margin:12px auto 0;padding:0 16px;color:var(--muted);font-size:13px}
+main{max-width:680px;margin:0 auto;padding:16px 16px 60px}
+h1{font-size:26px;margin:8px 0 6px}
+.intro{color:var(--muted);margin:0 0 18px}
+fieldset{border:0;padding:0;margin:0 0 20px}
+legend{font-weight:600;margin-bottom:8px;padding:0}
+.opt{display:block;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.opt input{margin-right:8px}
+.opt.sel{border-color:var(--brand);background:var(--card)}
+.opt small{display:block;color:var(--muted);margin:2px 0 0 24px}
+.topic{display:block;padding:6px 2px}
+.topic input{margin-right:8px}
+textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;background:var(--bg);color:var(--fg)}
+textarea{min-height:140px}
+.count{text-align:right;color:var(--muted);font-size:12px}
+.consent{background:var(--warn);border-radius:8px;padding:10px 12px;font-size:13px;margin:0 0 16px}
+.tick{display:flex;gap:8px;align-items:flex-start;margin:0 0 16px;font-size:14px}
+button.send{background:var(--brand);color:#fff;border:0;border-radius:8px;padding:11px 22px;font:inherit;font-weight:600;cursor:pointer}
+button.send[disabled]{opacity:.45;cursor:not-allowed}
+.hidden{display:none}
+.thanks{border:1px solid var(--ok);border-radius:12px;padding:20px;text-align:center}
+.thanks h2{color:var(--ok);margin:0 0 8px}
+.err{color:#b3261e;font-size:13px;margin-top:4px}
+</style>
+</head>
+<body>
+<div class="top">Kinden Vietnam Cloud &nbsp;›&nbsp; Opinion boxes (mockup, not the real app)</div>
+<div class="tabs">
+  <button id="t1" class="on" onclick="show(1)">Box 1: Hòm thư góp ý Công đoàn (Vietnamese)</button>
+  <button id="t2" onclick="show(2)">Box 2: Opinion Box for the General Director (English)</button>
+</div>
+<p class="note">Try it: pick Anonymous or Public, fill the text, press Send. Nothing is saved. The yellow text is the consent wording.</p>
+
+<!-- BOX 1 -->
+<main id="b1">
+ <div id="f1">
+  <h1>Hòm thư góp ý Công đoàn</h1>
+  <p class="intro">BCH Công đoàn luôn sẵn sàng lắng nghe mọi ý kiến, kiến nghị và đề xuất sáng kiến của Bạn nhằm xây dựng môi trường làm việc tuân thủ pháp luật, chuyên nghiệp và thân thiện.</p>
+
+  <div class="consent">Ý kiến của bạn chỉ được Chủ tịch/BCH Công đoàn đọc, nhằm tổng hợp và đề xuất cải tiến môi trường làm việc. Ý kiến không được dùng để đánh giá hay xử lý cá nhân người góp ý. Vui lòng không nhập thông tin mật của Công ty hoặc thông tin cá nhân của người khác.</div>
+
+  <fieldset>
+   <legend>Hình thức gửi</legend>
+   <label class="opt sel" id="o1a"><input type="radio" name="m1" value="anon" checked onchange="mode(1)"><b>Ẩn danh</b><small>Hệ thống không lưu tên, tài khoản hay giờ gửi của bạn. Công đoàn không biết ai gửi và không thể phản hồi riêng cho bạn.</small></label>
+   <label class="opt" id="o1b"><input type="radio" name="m1" value="pub" onchange="mode(1)"><b>Công khai</b><small>Họ tên của bạn được lưu cùng ý kiến và chỉ người được Công đoàn phân quyền xem được.</small></label>
+  </fieldset>
+
+  <fieldset>
+   <legend>Chủ đề góp ý</legend>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Tâm tư, nguyện vọng</label>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Môi trường làm việc</label>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Công việc và quy trình làm việc</label>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Chính sách, chế độ và phúc lợi</label>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Quan hệ và phối hợp trong công việc</label>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Vấn đề cần Công đoàn hỗ trợ</label>
+   <label class="topic"><input type="radio" name="tp" onchange="other()">Đề xuất, sáng kiến cải tiến</label>
+   <label class="topic"><input type="radio" name="tp" id="tpk" onchange="other()">Khác</label>
+   <input type="text" id="tpt" class="hidden" placeholder="Chủ đề khác…">
+  </fieldset>
+
+  <fieldset>
+   <legend>Ý kiến của bạn</legend>
+   <textarea id="x1" maxlength="4000" oninput="chk(1)" placeholder="Nhập nội dung…"></textarea>
+   <div class="count"><span id="c1">0</span>/4000</div>
+  </fieldset>
+
+  <label class="tick hidden" id="k1"><input type="checkbox" id="kc1" onchange="chk(1)"><span>Tôi đồng ý để Công đoàn lưu họ tên và nội dung ý kiến của tôi để xử lý góp ý này.</span></label>
+  <button class="send" id="s1" disabled onclick="done(1)">Gửi ý kiến</button>
+ </div>
+ <div id="d1" class="thanks hidden">
+  <h2>Cảm ơn Bạn!</h2>
+  <p>Ý kiến của Bạn đã được gửi đến BCH Công đoàn. Trân trọng cảm ơn sự đồng hành và những đóng góp quý báu của Bạn!</p>
+  <button class="send" onclick="again(1)">Gửi ý kiến khác</button>
+ </div>
+</main>
+
+<!-- BOX 2 -->
+<main id="b2" class="hidden">
+ <div id="f2">
+  <h1>Opinion Box</h1>
+  <p class="intro">Share your opinion directly with the General Director. It is not sent by email: it is stored in this app, and only the General Director can open it.</p>
+
+  <div class="consent">Your opinion is used to understand and improve our workplace. It is not used to evaluate or take action against the person who wrote it. Please do not include confidential company information or personal details of other people.</div>
+
+  <fieldset>
+   <legend>How would you like to submit this opinion?</legend>
+   <label class="opt sel" id="o2a"><input type="radio" name="m2" value="anon" checked onchange="mode(2)"><b>Anonymous</b><small>Your name, account and the time of day are not saved. The General Director will not know who wrote it and cannot reply to you personally.</small></label>
+   <label class="opt" id="o2b"><input type="radio" name="m2" value="pub" onchange="mode(2)"><b>With my name</b><small>Your name is saved with your opinion and shown to the General Director only.</small></label>
+  </fieldset>
+
+  <fieldset>
+   <legend>Your opinion</legend>
+   <textarea id="x2" maxlength="4000" oninput="chk(2)" placeholder="Type your opinion…"></textarea>
+   <div class="count"><span id="c2">0</span>/4000</div>
+  </fieldset>
+
+  <button class="send" id="s2" disabled onclick="done(2)">Send</button>
+ </div>
+ <div id="d2" class="thanks hidden">
+  <h2>Thank you!</h2>
+  <p>Your opinion has been sent to the General Director.</p>
+  <button class="send" onclick="again(2)">Send another opinion</button>
+ </div>
+</main>
+
+<script>
+function show(n){
+  for(var i=1;i<=2;i++){
+    document.getElementById('b'+i).classList.toggle('hidden',i!==n);
+    document.getElementById('t'+i).classList.toggle('on',i===n);
+  }
+}
+function mode(n){
+  var pub=document.querySelector('input[name=m'+n+']:checked').value==='pub';
+  document.getElementById('o'+n+'a').classList.toggle('sel',!pub);
+  document.getElementById('o'+n+'b').classList.toggle('sel',pub);
+  var k=document.getElementById('k'+n); if(k) k.classList.toggle('hidden',!pub);
+  chk(n);
+}
+function other(){
+  document.getElementById('tpt').classList.toggle('hidden',!document.getElementById('tpk').checked);
+  chk(1);
+}
+function chk(n){
+  var t=document.getElementById('x'+n).value.trim();
+  document.getElementById('c'+n).textContent=document.getElementById('x'+n).value.length;
+  var ok=t.length>=5;
+  if(n===1){
+    ok=ok && !!document.querySelector('input[name=tp]:checked');
+    var pub=document.querySelector('input[name=m1]:checked').value==='pub';
+    if(pub) ok=ok && document.getElementById('kc1').checked;
+  }
+  document.getElementById('s'+n).disabled=!ok;
+}
+function done(n){document.getElementById('f'+n).classList.add('hidden');document.getElementById('d'+n).classList.remove('hidden');}
+function again(n){
+  document.getElementById('x'+n).value='';
+  document.getElementById('d'+n).classList.add('hidden');
+  document.getElementById('f'+n).classList.remove('hidden');
+  chk(n);
+}
+</script>
+</body>
+</html>

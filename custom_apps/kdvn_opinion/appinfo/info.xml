@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>kdvn_opinion</id>
+	<name>Opinion boxes</name>
+	<summary>Staff opinion boxes, public or anonymous, readable only by the group of each box</summary>
+	<description>Several opinion boxes (for example the Union box and the General Director's box), each with its own wording, topics and reader group. Staff choose to write anonymously or with their name. Anonymous opinions never store the account.</description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author>KDVN IT</author>
+	<namespace>KdvnOpinion</namespace>
+	<category>organization</category>
+	<dependencies>
+		<nextcloud min-version="30" max-version="35"/>
+	</dependencies>
+	<settings>
+		<admin>OCA\KdvnOpinion\Settings\Admin</admin>
+		<admin-section>OCA\KdvnOpinion\Settings\Section</admin-section>
+	</settings>
+</info>

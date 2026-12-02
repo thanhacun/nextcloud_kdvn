@@ -5,7 +5,7 @@
 	<name>Opinion boxes</name>
 	<summary>Staff opinion boxes, public or anonymous, readable only by the group of each box</summary>
 	<description>Several opinion boxes (for example the Union box and the General Director's box), each with its own wording, topics and reader group. Staff choose to write anonymously or with their name. Anonymous opinions never store the account.</description>
-	<version>0.2.0</version>
+	<version>0.3.0</version>
 	<licence>agpl</licence>
 	<author>KDVN IT</author>
 	<namespace>KdvnOpinion</namespace>
@@ -13,6 +13,9 @@
 	<dependencies>
 		<nextcloud min-version="30" max-version="35"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\KdvnOpinion\BackgroundJob\DailyDigest</job>
+	</background-jobs>
 	<settings>
 		<admin>OCA\KdvnOpinion\Settings\Admin</admin>
 		<admin-section>OCA\KdvnOpinion\Settings\Section</admin-section>

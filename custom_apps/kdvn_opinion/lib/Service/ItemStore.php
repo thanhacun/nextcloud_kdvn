@@ -99,6 +99,22 @@ class ItemStore {
 		return $out;
 	}
 
+	/**
+	 * Opinions still "new" that arrived after the item id $afterId (ids only grow), for the daily notification.
+	 * @return array{count: int, max: int}
+	 */
+	public function countNewAfter(int $boxId, int $afterId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectAlias($qb->func()->count('*'), 'n')->selectAlias($qb->func()->max('id'), 'm')->from('kdvno_items')
+			->where($qb->expr()->eq('box_id', $qb->createNamedParameter($boxId, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('status', $qb->createNamedParameter('new')))
+			->andWhere($qb->expr()->gt('id', $qb->createNamedParameter($afterId, IQueryBuilder::PARAM_INT)));
+		$res = $qb->executeQuery();
+		$row = $res->fetch();
+		$res->closeCursor();
+		return ['count' => (int)($row['n'] ?? 0), 'max' => (int)($row['m'] ?? 0)];
+	}
+
 	public function update(int $id, string $status, string $note): void {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update('kdvno_items')

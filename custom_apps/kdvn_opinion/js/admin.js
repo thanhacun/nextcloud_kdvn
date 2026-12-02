@@ -79,7 +79,7 @@
 			})
 			details.appendChild(field('Language of the form', f.lang))
 			f.theme = el('select')
-			;[['plain', 'Plain card (any theme)'], ['union', 'Union: sky blue and green, like the Union poster']].forEach(o => {
+			;[['plain', 'Plain card (any theme)'], ['union', 'Green (Kinden): sky blue and green, like the Union poster']].forEach(o => {
 				const opt = el('option', { value: o[0], text: o[1] })
 				if (box.theme === o[0]) opt.selected = true
 				f.theme.appendChild(opt)

@@ -21,6 +21,12 @@ reader group and address `/apps/kdvn_opinion/b/<slug>`. Design and decisions: do
    language. Named rows: date and time in Vietnam time; anonymous: date only, empty name. Cells are text only
    (inline strings): "=1+1" stays text. SheetWriter is a copy of kdvn_rooms' with widths, wrapping and a Normal style.
    Checked: built in a php container with zip, read back with openpyxl (values, widths, wrap, bold). NOT opened in Excel.
+5. DONE (0.3.0): daily notification for readers. Job `DailyDigest` (hourly job, acts on its first run after 08:00 Vietnam time, once a day):
+   per box with a reader group, if there are opinions with status "new" and id above `last_item_<boxId>` (appconfig), every enabled
+   reader gets a Nextcloud notification "N new opinions in <box>" (Notifier; only box name and count, link to the reader page).
+   Daily on purpose: a notification per opinion would show readers the minute an anonymous opinion was sent. No email.
+   Registered by info.xml, so it needs `occ upgrade` (version 0.3.0). OCP signatures checked against stable35 (INotifier,
+   IManager, INotification, TimedJob, IBootstrap, IGroup::searchUsers, IAppConfig::getValueInt/setValueInt).
 No QR generator here: Thanh makes QR codes with another Nextcloud app from the box address.
 
 ## Privacy rules (do not weaken)

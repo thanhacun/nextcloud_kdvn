@@ -1,4 +1,50 @@
-# Nextcloud stack and apps: status (dated 2026-11-27)
+# Nextcloud stack and apps: status (dated 2026-12-02)
+
+## 2026-12-02: kdvn_opinion (opinion boxes) built and deployed to .247; new MacBook
+- New MacBook: projects moved from `~/` to `~/work` (nextcloud_kdvn, odoo12, odoo19; the small projects are plain copies in
+  `~/work/pc-copy/<name>`, not git repos; `~/collabora`, `~/odoo19-src` are not on the Mac). The Mac has docker, node, gh, ssh but
+  no php: lint with `docker run --rm -v "$PWD":/app:ro php:8.4-cli sh -c 'find /app -name "*.php" -print0 | xargs -0 -n1 php -l'`.
+- New app `custom_apps/kdvn_opinion` (CLAUDE.md in the folder, design and decisions in docs/union-opinion-box/design.md, mockup,
+  poster and the Union's form requirements next to it). One app, many boxes: each box has its own wording, topics, reader group,
+  language, look and address `/apps/kdvn_opinion/b/<slug>`. Replaces the Tally + n8n + JWT "Opinion Box" (emailed the GD) and gives the Union
+  its own box. Staff choose Anonymous or With name. Anonymous rows store no account and only the date; readers are the members of the
+  box's reader group only (Nextcloud admins are NOT readers unless in the group); status new/in progress/done, note, filters, Excel export;
+  a daily Nextcloud notification (no content, only a count) to the readers after 08:00 Vietnam time; `?embed=1` for a framed page.
+  No QR code in the app: Thanh makes it with another Nextcloud app from the box address.
+- Deployed on .247 in steps, 0.1.0 to 0.3.1 (commits a91aebb to 8f565c5). Backup first: backup.sh 05:18 to 05:20 UTC into
+  `backup/2026-12-02_05-18` (all five files not empty, maintenance mode 2 min 13 s). 0.1.0 by `app:enable`; 0.2.0 (theme column), 0.3.0 (daily job)
+  and 0.3.1 (embed) by `occ upgrade`.
+- SIDE EFFECT of the 0.2.0 `occ upgrade`: it updated four store apps without being asked (known behaviour, see deploy-apps.md):
+  calendar 6.7.0 to 6.7.1, calendar_resource_management 1.0.0 to 1.1.0, deck 1.19.2 to 1.19.3, user_saml 8.5.0 to 8.6.0. The 0.3.0 and
+  0.3.1 upgrades updated none. NOT re-tested yet: SSO login (user_saml) and room booking in the calendar and on a room display
+  (calendar_resource_management: its calresources_* tables must stay unchanged, see CLAUDE.md).
+- `occ upgrade` also prints "database schema does not match": unexpected index `fs_storage_path_prefix` on oc_filecache and
+  `fed_inv_open_email_uniq` on oc_federated_invites. Not looked at yet; probably core or federation, not ours. Was there before 0.2.0? Unknown.
+- State on .247 (2026-12-02): box `cong-doan` (Union, Vietnamese, green look) is ON with the TEST reader group `opinion-test`
+  (member: truong-quang-thanh), holding test opinions that must be deleted before the Union members test. Box `gd-opinion` (General
+  Director, English) was being set up by Thanh: reader group `Opinion-GD` (member: yudai-shinsha, created 2026-12-02), look green,
+  External sites entry 6 to be pointed at `/apps/kdvn_opinion/b/gd-opinion` with "Redirect" (or `?embed=1` when framed).
+  Check both boxes' settings before the Union and the GD start using them.
+- Lessons (also in kdvn_opinion/CLAUDE.md): Nextcloud does not run a migration's postSchemaChange on `occ app:enable` (seed data from app
+  code); a page must sit inside `<div id="app-content">` or it cannot scroll; a plain link to a GET route needs `#[NoCSRFRequired]`
+  (Excel download gave "CSRF check failed"); a framed Nextcloud page repeats the top bar unless it is rendered without it (`?embed=1`).
+- Privacy limits to tell the Union and the GD: anonymous is anonymous from the readers, the app screens and the database, but the web
+  server access log still shows that a logged-in user posted to the submit route at a given second; the rate limit counter (5 per hour
+  per account per box) lives one hour in Redis, keyed by a hash.
+- Old flow still ACTIVE until the new boxes are accepted: n8n workflow "Opinion Box" (id YcoFtEaRb6DgvYGz, emails the GD) and the Tally form
+  XxNv1z. Its weakness: the identity token is sent with every submission even for "Without name", and n8n's JWT node uses `decode` (no
+  signature check), so a name and email can be forged. Plan: deactivate the workflow and the Tally form after acceptance (needs Thanh's OK).
+- Open items for kdvn_opinion:
+  1. Delete the test opinions of box `cong-doan` (through a small tool in git, with Thanh's approval, not by hand).
+  2. Union president approves the Vietnamese consent wording; HR/legal review; set the real Union reader group in place of `opinion-test`.
+  3. Test: non-reader gets 403 on `/opinions`; a QR scan on a logged-out phone returns to the form after SSO; the Excel file opens in Excel;
+     the first daily notification arrives (after 08:00 Vietnam time); the embedded or redirected External sites entry looks right.
+  4. Not decided: retention (none for now), replies to named submitters (not in version 1), a top-bar entry for readers (INavigationManager unchecked).
+  5. Not verified against the stable35 source: IDBConnection/IQueryBuilder calls in BoxStore/ItemStore, IGroupManager::isInGroup/groupExists,
+     ICacheFactory::createDistributed, IConfig::getSystemValueString, the NoAdminRequired/NoCSRFRequired attributes. (Checked: the notification,
+     background job, IBootstrap, IGroup::searchUsers and IAppConfig int calls.)
+- Also still open from this session: the two unexpected-index warnings above, the SSO and room-booking re-checks, and `kdvn_rooms`' SheetWriter
+  (copied into kdvn_opinion with a Normal style entry that the rooms copy lacks) still not opened in Excel.
 
 ## 2026-11-27: room display hardware, BMS scope with Azbil, HR leavers workflow (n8n)
 - Room display hardware: MSI Pro MP165 E6 (16 inch, 1920x1080) plus Raspberry Pi 5, `layout=condensed`, 3 rooms per screen

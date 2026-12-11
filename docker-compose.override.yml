@@ -26,6 +26,9 @@ services:
     cpus: "3.0"
 
   db:
+    # Docker's default /dev/shm is 64 MB; Postgres parallel queries ran out of it on 2026-12-10
+    # ("could not resize shared memory segment ... No space left on device").
+    shm_size: 256mb
     mem_limit: 4g
     mem_reservation: 3g
     cpus: "2.0"

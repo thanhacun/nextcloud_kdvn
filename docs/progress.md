@@ -1,4 +1,24 @@
-# Nextcloud stack and apps: status (dated 2026-12-02)
+# Nextcloud stack and apps: status (dated 2026-12-11)
+
+## 2026-12-11: health check of .247, indices added, db shm_size 256mb
+- Check (setupchecks, nextcloud.log, `docker compose logs`): Nextcloud 35.0.3 up, cron fine, disk 66% (31 GB free), memory fine.
+- Added the 3 missing Tables indices with `occ db:add-missing-indices` (`tables_row_cells_number_cv`, `_datetime_cv`, `_usergroup_cv`);
+  setupcheck now shows none missing. No restart, no maintenance mode.
+- Postgres ran out of `/dev/shm` once (2026-12-10 20:30 UTC, "could not resize shared memory segment ... No space left on device";
+  Docker default is 64 MB). Fix: `shm_size: 256mb` for `db` in docker-compose.override.yml (commit 30af590). Applied 2026-12-11 after
+  backup.sh (`backup/2026-12-11_02-46`, all five files not empty, maintenance mode about 2 min) and `rcb backup` (44 snapshots):
+  `git pull` and `docker compose up -d db`, about 10 to 30 s of downtime. Checked: `ShmSize=268435456`, status.php, login 302, no errors in the logs.
+- Still open from the check:
+  1. SMB external storage errors "Storage unauthorized" (about 2100 log errors since 2026-12-04): mount 3 `/vtrm` (172.16.10.77, share
+     Public, global credentials; `occ files_external:verify 3` says ok, yet truong-quang-thanh and nguyen-manh still fail) and mount 17
+     `/tamada-it` (172.16.10.157, per-user credentials; vu-ngoc-duong fails every day, probably a wrong or expired password: re-enter it in
+     Settings, Personal, External storage). Not caused by the move to the Mac: the mounts are server-side.
+  2. Task Processing failures and "worker not running" (last run 2026-12-10 10:02 UTC): expected while the Mac Ollama of
+     docs/ai-assistant-test.md is off.
+  3. About hourly duplicate-key errors in Postgres (`oc_filecache_extended_pkey`, `fs_storage_path_hash`, `previews_file_uniq_idx`), together with
+     "user still has unscanned files" (hoang-thanh-bang, truong-quang-thanh) from cron. Harmless race; watch it. If it grows, run
+     `occ files:scan --unscanned` in the 18:00 to 22:00 UTC window.
+  4. One 503 at 2026-12-10 18:00 UTC (cron, share info); not repeated. The setupcheck also lists "2 database checks failing" (details not read).
 
 ## 2026-12-02: kdvn_opinion (opinion boxes) built and deployed to .247; new MacBook
 - New MacBook: projects moved from `~/` to `~/work` (nextcloud_kdvn, odoo12, odoo19; the small projects are plain copies in

@@ -92,7 +92,7 @@
 			nb.onclick = () => openForm({
 				id: null, year: new Date().getFullYear() + 1, effectiveDate: (new Date().getFullYear() + 1) + '-01-01',
 				signerJa: '', signerVi: '', status: 'draft',
-				content: { title_ja: '', title_vi: '', vision_ja: '', vision_vi: '', policies: [], priorities: [] },
+				content: { banner_ja: '', banner_vi: '', title_ja: '', title_vi: '', vision_ja: '', vision_vi: '', policies: [], priorities: [] },
 			})
 			side.append(nb)
 			versions.forEach(v => {
@@ -112,6 +112,8 @@
 			const sVi = input('Người ký (VI), vd. Tổng Giám đốc – Ông …', v.signerVi, { max: 200 })
 			const tJa = input('Tiêu đề / タイトル (JA)', c.title_ja, { max: 200 })
 			const tVi = input('Tiêu đề (VI)', c.title_vi, { max: 200 })
+			const bJa = input('Dòng ngắn trên thanh banner / バナー用の短文 (JA, tùy chọn)', c.banner_ja, { max: 200 })
+			const bVi = input('Dòng ngắn trên thanh banner (VI, tùy chọn)', c.banner_vi, { max: 200 })
 			const vJa = input('Tầm nhìn / 経営ビジョン (JA)', c.vision_ja, { area: true, rows: 3 })
 			const vVi = input('Tầm nhìn (VI)', c.vision_vi, { area: true, rows: 4 })
 			const pol = rowsEditor('Phương châm kinh doanh / 経営方針', c.policies, ['Tiêu đề (JA)', 'Mô tả (JA)', 'Tiêu đề (VI)', 'Mô tả (VI)'])
@@ -121,7 +123,7 @@
 				return {
 					id: current.id, year: parseInt(year.i.value, 10) || 0, effectiveDate: date.i.value.trim(),
 					signerJa: sJa.i.value, signerVi: sVi.i.value,
-					content: { title_ja: tJa.i.value, title_vi: tVi.i.value, vision_ja: vJa.i.value, vision_vi: vVi.i.value, policies: pol.collect(), priorities: pri.collect() },
+					content: { banner_ja: bJa.i.value, banner_vi: bVi.i.value, title_ja: tJa.i.value, title_vi: tVi.i.value, vision_ja: vJa.i.value, vision_vi: vVi.i.value, policies: pol.collect(), priorities: pri.collect() },
 				}
 			}
 			async function save() {
@@ -155,6 +157,7 @@
 				h('div', { class: 'kv-two' }, year.el, date.el, sJa.el, sVi.el),
 				h('div', { class: 'kv-two' }, tJa.el, tVi.el),
 				h('div', { class: 'kv-two' }, vJa.el, vVi.el),
+				h('div', { class: 'kv-two' }, bJa.el, bVi.el),
 				pol, pri, ctl)
 		}
 

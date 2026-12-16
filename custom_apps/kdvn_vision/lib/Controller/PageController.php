@@ -13,6 +13,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\Config\IUserConfig;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
@@ -28,6 +29,7 @@ class PageController extends Controller {
 		private Access $access,
 		private IURLGenerator $urlGenerator,
 		private IInitialState $initialState,
+		private IUserConfig $userConfig,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -36,13 +38,21 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(?int $id = null): TemplateResponse {
-		$mayEdit = $this->access->mayEdit($this->userSession->getUser());
+		$user = $this->userSession->getUser();
+		if (!$this->access->mayRead($user)) {
+			return new TemplateResponse(Application::APP_ID, 'denied', [], 'user', Http::STATUS_FORBIDDEN);
+		}
+		$mayEdit = $this->access->mayEdit($user);
 		if ($mayEdit) {
 			$this->store->ensureSeeded();
 		}
 		$version = $id === null ? $this->store->current() : $this->store->find($id);
 		if ($version !== null && $version['status'] === 'draft' && !$mayEdit) {
 			$version = null;
+		}
+		// Opening the published version marks it as seen: the thin bar then stops for this user (until a new version).
+		if ($version !== null && $version['status'] === 'published' && $user !== null) {
+			$this->userConfig->setValueString($user->getUID(), Application::APP_ID, 'seen_version', (string)$version['id']);
 		}
 		Util::addScript(Application::APP_ID, 'page');
 		Util::addStyle(Application::APP_ID, 'vision');

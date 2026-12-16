@@ -13,6 +13,13 @@
 	<dependencies>
 		<nextcloud min-version="30" max-version="35"/>
 	</dependencies>
+	<background-jobs>
+		<job>OCA\KdvnVision\BackgroundJob\ForceWidgetJob</job>
+	</background-jobs>
+	<settings>
+		<admin>OCA\KdvnVision\Settings\Admin</admin>
+		<admin-section>OCA\KdvnVision\Settings\Section</admin-section>
+	</settings>
 	<navigations>
 		<navigation>
 			<name>Vision</name>

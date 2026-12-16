@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>kdvn_vision: top bar mockup (not the real app)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --nc:#0082c9; --green:#2e9e3f; --green-dark:#1f7a2e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans JP","Noto Sans",system-ui,"Hiragino Sans","Yu Gothic",Arial,sans-serif; background:#f5f5f5; color:#222; }
+
+  /* ---- fake Nextcloud header ---- */
+  .hdr { height:50px; background:var(--nc); color:#fff; display:flex; align-items:center; gap:6px; padding:0 14px; }
+  .hdr .logo { font-weight:700; margin-right:14px; }
+  .hdr button { background:transparent; border:0; color:#fff; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:14px; opacity:.85; }
+  .hdr button.on { background:rgba(255,255,255,.25); opacity:1; font-weight:600; }
+  .hdr .sp { flex:1; }
+  .hdr .me { width:30px; height:30px; border-radius:50%; background:#fff3; display:grid; place-items:center; font-size:13px; }
+
+  /* ---- THE BAR: the only new thing ---- */
+  .vbar { height:30px; background:var(--green); color:#fff; display:flex; align-items:center; gap:12px; padding:0 16px; font-size:13px; white-space:nowrap; overflow:hidden; cursor:pointer; }
+  .vbar .tag { font-weight:700; background:#ffffff30; padding:2px 10px; border-radius:12px; flex:none; }
+  .vbar .txt { flex:1; overflow:hidden; text-overflow:ellipsis; transition:opacity .45s; }
+  .vbar .txt.fade { opacity:0; }
+  .vbar .txt b { margin-right:8px; }
+  .vbar .go { flex:none; opacity:.9; }
+  .vbar .dots { flex:none; display:flex; gap:4px; }
+  .vbar .dots i { width:6px; height:6px; border-radius:50%; background:#fff6; }
+  .vbar .dots i.on { background:#fff; }
+  .vbar.off { display:none; }
+
+  .page { display:none; padding:22px 28px; max-width:1200px; margin:0 auto; }
+  .page.on { display:block; }
+  h2 { margin:0 0 14px; font-weight:600; }
+  .row { background:#fff; border-radius:10px; padding:10px 14px; margin-bottom:6px; display:flex; justify-content:space-between; box-shadow:0 1px 2px #0001; }
+  .row span:last-child { color:#888; }
+
+  /* dashboard */
+  .dash { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .card { background:#fff; border-radius:16px; padding:14px 16px; min-height:150px; color:#999; box-shadow:0 1px 4px #0001; }
+  .widget { grid-column:span 2; border-top:5px solid var(--green); color:#222; }
+  .widget h3 { margin:0 0 8px; font-size:15px; color:var(--green-dark); }
+  .stmt { background:#eaf6ec; border-radius:10px; padding:9px 12px; font-size:13.5px; line-height:1.55; margin-bottom:10px; }
+  .stmt .vi { color:var(--green-dark); font-weight:600; display:block; margin-top:3px; }
+  .chips { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .chip { display:flex; gap:9px; align-items:center; padding:7px 9px; border:1px solid #d9e8dc; border-radius:10px; font-size:12.5px; line-height:1.3; }
+  .chip i { flex:none; width:24px; height:24px; border-radius:50%; background:var(--green); color:#fff; font-style:normal; display:grid; place-items:center; font-weight:700; font-size:12px; }
+  .chip .vi { display:block; color:var(--green-dark); font-size:11.5px; }
+  .cal { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal div { background:#fff; min-height:70px; padding:4px 6px; font-size:12px; color:#999; border-radius:6px; }
+
+  /* mockup controls */
+  .ctl { position:fixed; right:14px; bottom:14px; background:#222; color:#fff; padding:10px 14px; border-radius:12px; font-size:13px; display:flex; gap:12px; align-items:center; box-shadow:0 4px 14px #0004; }
+  .ctl button { background:#fff; color:#222; border:0; padding:5px 12px; border-radius:8px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <span class="logo">Nextcloud</span>
+  <button data-p="p-dash" class="on">Dashboard</button>
+  <button data-p="p-files">Files</button>
+  <button data-p="p-cal">Calendar</button>
+  <span class="sp"></span>
+  <span class="me">T</span>
+</div>
+
+<!-- the new bar: one line, on every page, under the Nextcloud header -->
+<div class="vbar" id="vbar" title="Click to open the full Vision page">
+  <span class="tag">経営ビジョン 2027</span>
+  <span class="txt" id="vtxt"></span>
+  <span class="dots" id="vdots"></span>
+  <span class="go">Xem toàn văn →</span>
+</div>
+
+<section class="page on" id="p-dash">
+  <div class="dash">
+    <div class="card widget">
+      <h3>経営ビジョン 2027 · Tầm nhìn kinh doanh 2027</h3>
+      <div class="stmt">私たちは、企業としての持続的成長と社員の自己実現を両立させ、技術力・顧客満足度・業績のいずれにおいても業界の先頭を走り続けます。
+        <span class="vi">Phát triển bền vững song hành với sự hoàn thiện của mỗi nhân viên; luôn dẫn đầu ngành về kỹ thuật, sự hài lòng của khách hàng và hiệu quả kinh doanh.</span></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="card">Calendar<br><br>(other widgets)</div>
+    <div class="card">Files</div>
+    <div class="card">Talk</div>
+    <div class="card">Announcements</div>
+  </div>
+</section>
+
+<section class="page" id="p-files">
+  <h2>Files</h2>
+  <div class="row"><span>📁 1. Construction</span><span>3.55 GB</span></div>
+  <div class="row"><span>📁 IT Store</span><span>105 GB</span></div>
+  <div class="row"><span>📄 Báo cáo tuần.xlsx</span><span>2 days ago</span></div>
+  <div class="row"><span>📄 技術情報.pdf</span><span>last week</span></div>
+</section>
+
+<section class="page" id="p-cal">
+  <h2>Calendar</h2>
+  <div class="cal"><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+    <div></div><div>Họp giao ban</div><div></div><div>Họp phòng 3A</div><div></div><div></div><div></div></div>
+</section>
+
+<div class="ctl">Mockup controls
+  <button id="tog">Bar: ON</button>
+  <span>Sample bar text: the board approves the real wording</span>
+</div>
+
+<script>
+// Slides: first the vision (sample short text), then the 6 priority items from the PDF. One line, rotates every 6 s.
+const items = [
+ ['1','組織の最適化','Tối ưu hóa tổ chức'],
+ ['2','大型工事の利益向上','Nâng cao lợi nhuận công trình lớn'],
+ ['3','協力会社との長期的な信頼関係構築','Quan hệ tin cậy lâu dài với nhà thầu phụ'],
+ ['4','作業員の確保・定着','Tuyển dụng và giữ chân nhân lực thi công'],
+ ['5','コンプライアンス経営の定着','Thiết lập vững chắc quản trị tuân thủ'],
+ ['6','小口メンテナンス工事の受注拡大','Mở rộng công trình bảo trì quy mô nhỏ'],
+];
+const slides = [{ b:'', t:'持続的成長と社員の自己実現を両立し、業界の先頭を走り続ける / Phát triển bền vững cùng nhân viên, luôn dẫn đầu ngành' }]
+  .concat(items.map(([n,ja,vi]) => ({ b:n+'.', t: ja + ' / ' + vi })));
+const txt = document.getElementById('vtxt'), dots = document.getElementById('vdots');
+slides.forEach(() => dots.appendChild(document.createElement('i')));
+let k = 0;
+function draw() {
+  txt.classList.add('fade');
+  setTimeout(() => {
+    txt.textContent = '';
+    if (slides[k].b) { const b = document.createElement('b'); b.textContent = slides[k].b; txt.append(b); }
+    txt.append(slides[k].t);
+    dots.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i === k));
+    txt.classList.remove('fade');
+  }, 400);
+}
+draw(); setInterval(() => { k = (k + 1) % slides.length; draw(); }, 6000);
+
+// dashboard chips
+const chips = document.getElementById('chips');
+items.forEach(([n,ja,vi]) => { const c = document.createElement('div'); c.className='chip';
+  const i = document.createElement('i'); i.textContent = n; const s = document.createElement('span');
+  s.append(ja); const v = document.createElement('span'); v.className='vi'; v.textContent = vi; s.append(v); c.append(i, s); chips.append(c); });
+
+// fake navigation + on/off
+document.querySelectorAll('.hdr button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('on', p.id === b.dataset.p));
+  document.querySelectorAll('.hdr button').forEach(x => x.classList.toggle('on', x === b));
+});
+const bar = document.getElementById('vbar'), tog = document.getElementById('tog');
+tog.onclick = () => { bar.classList.toggle('off'); tog.textContent = 'Bar: ' + (bar.classList.contains('off') ? 'OFF' : 'ON'); };
+</script>
+</body>
+</html>

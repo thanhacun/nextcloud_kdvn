@@ -5,20 +5,24 @@ declare(strict_types=1);
 namespace OCA\KdvnVision\Dashboard;
 
 use OCA\KdvnVision\AppInfo\Application;
+use OCA\KdvnVision\Service\Access;
 use OCA\KdvnVision\Service\VersionStore;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\Dashboard\IConditionalWidget;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IWidget;
 use OCP\IURLGenerator;
+use OCP\IUserSession;
 use OCP\Util;
 
-/** Home-screen card: vision statement + priority items of the published version. Hidden while nothing is published. */
+/** Home-screen card: vision statement + priority items of the published version (a short note while nothing is published). */
 class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 	public function __construct(
 		private VersionStore $store,
 		private IURLGenerator $urlGenerator,
 		private IInitialState $initialState,
+		private Access $access,
+		private IUserSession $userSession,
 	) {
 	}
 
@@ -47,15 +51,15 @@ class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 	}
 
 	public function isEnabled(): bool {
-		return $this->store->current() !== null;
+		return $this->access->mayRead($this->userSession->getUser());
 	}
 
 	public function load(): void {
 		$v = $this->store->current();
-		if ($v === null) {
+		if (!$this->access->mayRead($this->userSession->getUser())) {
 			return;
 		}
-		$this->initialState->provideInitialState('widget', [
+		$this->initialState->provideInitialState('widget', $v === null ? null : [
 			'year' => $v['year'],
 			'url' => $this->getUrl(),
 			'visionJa' => $v['content']['vision_ja'],

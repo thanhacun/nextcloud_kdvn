@@ -6,6 +6,8 @@ namespace OCA\KdvnVision\Service;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\KdvnVision\AppInfo\Application;
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 
 /** Yearly versions of the vision (table kdvn_vision_versions). Content is validated and trimmed here, not in the controllers. */
@@ -17,6 +19,7 @@ class VersionStore {
 	public function __construct(
 		private IDBConnection $db,
 		private ITimeFactory $time,
+		private IAppConfig $config,
 	) {
 	}
 
@@ -60,7 +63,7 @@ class VersionStore {
 	 * Create (id null) or update a version. A published version may be edited in place (typo fixes).
 	 * @throws \InvalidArgumentException with a message safe to show to the editor
 	 */
-	public function save(?int $id, int $year, string $effectiveDate, string $signerJa, string $signerVi, array $content): array {
+	public function save(?int $id, int $year, string $effectiveDate, string $signerJa, string $signerVi, array $content, string $status = 'draft'): array {
 		if ($year < 2000 || $year > 2100) {
 			throw new \InvalidArgumentException('Year must be between 2000 and 2100.');
 		}
@@ -84,7 +87,7 @@ class VersionStore {
 				'signer_ja' => $qb->createNamedParameter($this->text($signerJa, 200)),
 				'signer_vi' => $qb->createNamedParameter($this->text($signerVi, 200)),
 				'content' => $qb->createNamedParameter(json_encode($clean, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)),
-				'status' => $qb->createNamedParameter('draft'),
+				'status' => $qb->createNamedParameter($status === 'archived' ? 'archived' : 'draft'),
 				'created_at' => $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT),
 				'updated_at' => $qb->createNamedParameter($now, IQueryBuilder::PARAM_INT),
 			])->executeStatement();
@@ -141,16 +144,27 @@ class VersionStore {
 		return $qb->executeStatement() > 0;
 	}
 
-	/** Creates the 2027 draft from seed/vision_2027.json the first time an editor opens the app. */
+	/**
+	 * Adds each seed/vision_<year>.json once (the years already added are remembered in app config `seeded_years`, so a
+	 * deleted draft does not come back). Seeds are 2027 (draft, to be published) and the past years (archived).
+	 * Called when an editor opens the app: postSchemaChange does not run on `occ app:enable`.
+	 */
 	public function ensureSeeded(): void {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select($qb->func()->count('*', 'n'))->from(self::TABLE);
-		if ((int)$qb->executeQuery()->fetchOne() > 0) {
-			return;
+		$done = json_decode($this->config->getValueString(Application::APP_ID, 'seeded_years', '[]'), true);
+		$done = is_array($done) ? $done : [];
+		$before = $done;
+		foreach (glob(__DIR__ . '/../../seed/vision_*.json') ?: [] as $file) {
+			$seed = json_decode((string)file_get_contents($file), true);
+			if (!is_array($seed) || in_array((int)$seed['year'], $done, true)) {
+				continue;
+			}
+			if ($this->idOfYear((int)$seed['year']) === null) {
+				$this->save(null, (int)$seed['year'], (string)$seed['effective_date'], (string)$seed['signer_ja'], (string)$seed['signer_vi'], $seed['content'], (string)($seed['status'] ?? 'draft'));
+			}
+			$done[] = (int)$seed['year'];
 		}
-		$seed = json_decode((string)file_get_contents(__DIR__ . '/../../seed/vision_2027.json'), true);
-		if (is_array($seed)) {
-			$this->save(null, (int)$seed['year'], (string)$seed['effective_date'], (string)$seed['signer_ja'], (string)$seed['signer_vi'], $seed['content']);
+		if ($done !== $before) {
+			$this->config->setValueString(Application::APP_ID, 'seeded_years', json_encode(array_values($done)));
 		}
 	}
 
@@ -202,6 +216,8 @@ class VersionStore {
 		return [
 			'title_ja' => $this->text($c['title_ja'] ?? '', 200),
 			'title_vi' => $this->text($c['title_vi'] ?? '', 200),
+			'banner_ja' => $this->text($c['banner_ja'] ?? '', 200),
+			'banner_vi' => $this->text($c['banner_vi'] ?? '', 200),
 			'vision_ja' => $this->text($c['vision_ja'] ?? ''),
 			'vision_vi' => $this->text($c['vision_vi'] ?? ''),
 			'policies' => $rows($c['policies'] ?? []),

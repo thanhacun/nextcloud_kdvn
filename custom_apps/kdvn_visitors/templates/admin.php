@@ -183,6 +183,19 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 			<label class="kv-admin-check"><input type="checkbox" name="showLogo" <?php if ($a['showLogo']) { p('checked'); } ?>> Show logo</label>
 			<label class="kv-admin-check"><input type="checkbox" name="walkIn" <?php if ($a['walkIn']) { p('checked'); } ?>> Walk-in button on tablet</label>
 			<label class="kv-admin-check"><input type="checkbox" name="checkOut" <?php if ($a['checkOut']) { p('checked'); } ?>> Check-out button on tablet</label>
+			<label class="kv-admin-check"><input type="checkbox" name="service" <?php if ($a['service']) { p('checked'); } ?>> "Delivery and service" button on tablet</label>
+		</div>
+		<h4>Delivery and service button: companies shown as one-tap chips</h4>
+		<p class="settings-hint">
+			Couriers, suppliers, technicians and building services tap their kind and their company, with no typing; "Other" lets them type a name.
+			One company per line (up to 12 per kind, 60 letters each). An empty box means only "Other". Reception is told at once, like for a walk-in.
+		</p>
+		<div class="kv-admin-inline">
+			<?php foreach (['delivery' => 'Post / delivery', 'supplier' => 'Suppliers', 'technician' => 'Technicians / maintenance', 'building' => 'Building services'] as $k => $label): ?>
+				<label class="kv-grow"><?php p($label); ?>
+					<textarea name="svc_<?php p($k); ?>" rows="5" maxlength="900"><?php p(implode("\n", $a['serviceKinds'][$k] ?? [])); ?></textarea>
+				</label>
+			<?php endforeach; ?>
 		</div>
 		<h4>Second tab on the reception tablet (optional)</h4>
 		<p class="settings-hint">

@@ -43,6 +43,14 @@
 			required: 'Vui lòng điền họ tên, công ty, số điện thoại và đánh dấu đồng ý.',
 			walkDone: 'Cảm ơn bạn! Vui lòng ngồi chờ, lễ tân sẽ hỗ trợ bạn ngay.',
 			walkTold: 'Chúng tôi cũng đã báo cho {host}.',
+			service: 'Giao hàng / dịch vụ', serviceSub: 'Bưu điện, giao hàng, kỹ thuật viên, nhà cung cấp',
+			serviceKind: 'Bạn thuộc nhóm nào?', k_delivery: 'Bưu điện / Giao hàng', k_delivery_sub: 'Thư, bưu kiện, đồ ăn',
+			k_supplier: 'Nhà cung cấp', k_supplier_sub: 'Nước, văn phòng phẩm, vật tư',
+			k_technician: 'Kỹ thuật / Bảo trì', k_technician_sub: 'Kỹ thuật viên, sửa chữa',
+			k_building: 'Dịch vụ tòa nhà', k_building_sub: 'Vệ sinh, bảo vệ, quản lý tòa nhà',
+			serviceCompany: 'Công ty của bạn', serviceOther: 'Khác…', serviceOtherHint: 'Nhập tên công ty',
+			servicePhone: 'Số điện thoại', serviceSend: 'Gửi', serviceDone: 'Đã báo cho lễ tân. Vui lòng chờ trong giây lát.',
+			serviceNeed: 'Vui lòng chọn công ty hoặc nhập tên.',
 			not_found: 'Không tìm thấy thẻ khách này. Vui lòng kiểm tra lại mã hoặc hỏi nhân viên lễ tân.',
 			cancelled: 'Lịch hẹn này đã bị hủy. Vui lòng hỏi nhân viên lễ tân.',
 			too_early: 'Lịch hẹn của bạn bắt đầu lúc {time}. Có thể check-in trước 3 giờ.',
@@ -83,6 +91,14 @@
 			required: 'Please fill in your name, company and phone, and tick the consent box.',
 			walkDone: 'Thank you! Please take a seat. Reception will be with you shortly.',
 			walkTold: 'We have also let {host} know.',
+			service: 'Delivery or service', serviceSub: 'Post, courier, technician, supplier',
+			serviceKind: 'What kind of visit?', k_delivery: 'Post / Delivery', k_delivery_sub: 'Mail, parcels, food',
+			k_supplier: 'Supplier', k_supplier_sub: 'Water, stationery, supplies',
+			k_technician: 'Technician / Maintenance', k_technician_sub: 'Engineer, repairs',
+			k_building: 'Building services', k_building_sub: 'Cleaning, security, building management',
+			serviceCompany: 'Your company', serviceOther: 'Other…', serviceOtherHint: 'Type the company name',
+			servicePhone: 'Phone', serviceSend: 'Send', serviceDone: 'Reception has been told. Please wait a moment.',
+			serviceNeed: 'Please choose your company or type its name.',
 			not_found: 'We could not find this pass. Please check the code or ask reception staff.',
 			cancelled: 'This visit was cancelled. Please ask reception staff.',
 			too_early: 'Your visit starts at {time}. Check-in opens 3 hours before.',
@@ -123,6 +139,14 @@
 			required: 'お名前、会社名、電話番号を入力し、同意にチェックしてください。',
 			walkDone: 'ありがとうございます。おかけになってお待ちください。受付担当がすぐに参ります。',
 			walkTold: '{host}にもお知らせしました。',
+			service: '配達・サービス', serviceSub: '郵便、宅配、技術者、取引先',
+			serviceKind: '訪問の種類を選んでください', k_delivery: '郵便・配達', k_delivery_sub: '郵便物、荷物、フード',
+			k_supplier: '納入業者', k_supplier_sub: '水、文具、消耗品',
+			k_technician: '技術者・保守', k_technician_sub: '修理、点検',
+			k_building: 'ビルサービス', k_building_sub: '清掃、警備、ビル管理',
+			serviceCompany: '会社名', serviceOther: 'その他…', serviceOtherHint: '会社名を入力してください',
+			servicePhone: '電話番号', serviceSend: '送信', serviceDone: '受付に連絡しました。少々お待ちください。',
+			serviceNeed: '会社を選ぶか、名前を入力してください。',
 			not_found: 'パスが見つかりません。コードをご確認いただくか、受付スタッフにお声がけください。',
 			cancelled: 'このご来訪はキャンセルされています。受付スタッフにお声がけください。',
 			too_early: 'ご来訪は{time}からです。受付は開始3時間前から可能です。',
@@ -174,13 +198,15 @@
 			guestName: '', guestCompany: '', guestPhone: '', purpose: '', purposeOther: false,
 			host: null, notSure: false, consent: false, error: '', errors: {},
 		})
+		const newService = () => ({ kind: '', company: '', other: false, phone: '', consent: false, error: '' })
 
 		const state = {
 			lang: DEFAULT_LANG,
-			screen: 'welcome', // welcome | scan | code | walkin | busy | result
+			screen: 'welcome', // welcome | scan | code | walkin | service | busy | result
 			purpose: 'in',     // in | out (for scan / code)
 			result: null,
 			walkin: newWalkin(),
+			service: newService(),
 		}
 		let idleTimer = null
 		let resultTimer = null
@@ -200,6 +226,7 @@
 			if (screen === 'welcome') {
 				state.lang = DEFAULT_LANG
 				state.walkin = newWalkin()
+				state.service = newService()
 			}
 			if (screen === 'scan') startCamera(); else stopCamera()
 			render()
@@ -324,6 +351,22 @@
 				return
 			}
 			showResult(Object.assign({ kind: 'walkin' }, res))
+		}
+
+		async function submitService() {
+			const v = state.service
+			if (!v.company.trim()) { v.error = t('serviceNeed'); render(); return }
+			if (!v.consent) { v.error = t('consentRequired'); render(); return }
+			go('busy')
+			const res = await post(cfg.serviceUrl, {
+				kind: v.kind, company: v.company, guestPhone: v.phone, consent: true, language: state.lang,
+			})
+			if (!res.ok && (res.error === 'invalid' || res.error === 'consent')) {
+				v.error = t(res.error === 'consent' ? 'required' : 'invalid')
+				go('service')
+				return
+			}
+			showResult(Object.assign({ kind: 'service' }, res))
 		}
 
 		function showResult(res) {
@@ -469,7 +512,7 @@
 					clock(),
 					message ? h('p', { class: 'kk-message' }, message) : null,
 				),
-				h('div', { class: 'kk-choices' + (look.walkIn === false ? ' kk-choices--single' : '') },
+				h('div', { class: 'kk-choices' + ((look.walkIn === false) === !look.service ? ' kk-choices--single' : '') + (look.walkIn !== false && look.service ? ' kk-choices--three' : '') },
 					h('button', { type: 'button', class: 'kk-choice kk-choice--primary', onclick: () => go('scan', { purpose: 'in' }) },
 						h('span', { class: 'kk-choice__icon', 'aria-hidden': 'true' }, '▣'),
 						h('span', { class: 'kk-choice__label' }, t('havePass')),
@@ -478,6 +521,10 @@
 						h('span', { class: 'kk-choice__icon', 'aria-hidden': 'true' }, '✎'),
 						h('span', { class: 'kk-choice__label' }, t('walkIn')),
 						h('span', { class: 'kk-choice__sub' }, t('walkInSub'))),
+					look.service ? h('button', { type: 'button', class: 'kk-choice', onclick: () => go('service') },
+						h('span', { class: 'kk-choice__icon', 'aria-hidden': 'true' }, '📦'),
+						h('span', { class: 'kk-choice__label' }, t('service')),
+						h('span', { class: 'kk-choice__sub' }, t('serviceSub'))) : null,
 				),
 				look.checkOut === false ? null : h('button', { type: 'button', class: 'kk-leave', onclick: () => go('scan', { purpose: 'out' }) }, t('leaving')),
 			)
@@ -629,6 +676,48 @@
 			)
 		}
 
+		/** Courier, supplier, technician, building service: pick the kind, then the company; no name needed. */
+		function serviceView() {
+			const v = state.service
+			const kinds = look.serviceKinds || {}
+			if (!v.kind) {
+				const order = ['delivery', 'supplier', 'technician', 'building']
+				return h('main', { class: 'kk-main' },
+					h('h1', { class: 'kk-subtitle' }, t('serviceKind')),
+					h('div', { class: 'kk-tiles' }, order.map(k => h('button', { type: 'button', class: 'kk-tile', onclick: () => { v.kind = k; v.error = ''; render() } },
+						h('span', { class: 'kk-tile__label' }, t('k_' + k)),
+						h('span', { class: 'kk-tile__sub' }, t('k_' + k + '_sub'))))),
+					h('button', { type: 'button', class: 'kk-button kk-button--ghost', onclick: () => go('welcome') }, t('back')),
+				)
+			}
+			const companies = kinds[v.kind] || []
+			const pick = (name, other) => { v.other = other; v.company = other ? '' : name; v.error = ''; render(); if (other) { const box = document.querySelector('#kv-kiosk .kk-service-other'); if (box) box.focus() } }
+			return h('main', { class: 'kk-main kk-main--form' },
+				h('h1', { class: 'kk-subtitle' }, t('k_' + v.kind)),
+				h('form', { class: 'kk-form', novalidate: true, onsubmit: e => { e.preventDefault(); submitService() } },
+					h('div', { class: 'kk-field' },
+						h('span', { class: 'kk-field__label' }, t('serviceCompany'), h('span', { class: 'kk-req', 'aria-hidden': 'true' }, ' *')),
+						h('div', { class: 'kk-chips' },
+							companies.map(name => h('button', { type: 'button', class: 'kk-chip' + (!v.other && v.company === name ? ' is-on' : ''), onclick: () => pick(name, false) }, name)),
+							h('button', { type: 'button', class: 'kk-chip' + (v.other ? ' is-on' : ''), onclick: () => pick('', true) }, t('serviceOther'))),
+						v.other || !companies.length ? h('input', {
+							class: 'kk-input kk-service-other', type: 'text', maxlength: 255, autocomplete: 'off', value: v.company, placeholder: t('serviceOtherHint'),
+							oninput: e => { v.company = e.target.value; v.error = '' },
+						}) : null),
+					h('label', { class: 'kk-field' },
+						h('span', { class: 'kk-field__label' }, t('servicePhone'), h('span', { class: 'kk-opt' }, ' ' + t('optional'))),
+						h('input', { class: 'kk-input', type: 'tel', maxlength: 64, autocomplete: 'off', value: v.phone, oninput: e => { v.phone = e.target.value } })),
+					h('label', { class: 'kk-consent' },
+						h('input', { type: 'checkbox', checked: v.consent, onchange: e => { v.consent = e.target.checked; if (v.error) { v.error = ''; render() } } }),
+						h('span', {}, t('consent'))),
+					v.error ? h('p', { class: 'kk-error', role: 'alert' }, v.error) : null,
+					h('div', { class: 'kk-row' },
+						h('button', { type: 'button', class: 'kk-button kk-button--ghost', onclick: () => { v.kind = ''; v.company = ''; v.other = false; render() } }, t('back')),
+						h('button', { type: 'submit', class: 'kk-button' }, t('serviceSend'))),
+				),
+			)
+		}
+
 		function resultView() {
 			const res = state.result
 			let lines
@@ -639,6 +728,8 @@
 				lines = [h('p', { class: 'kk-text' }, t(T.en[res.error] ? res.error : 'network', { time }))]
 			} else if (res.kind === 'out') {
 				lines = [h('p', { class: 'kk-big' }, t('bye', { guest: res.guestName }))]
+			} else if (res.kind === 'service') {
+				lines = [h('p', { class: 'kk-big' }, t('serviceDone'))]
 			} else if (res.kind === 'walkin') {
 				lines = [
 					h('p', { class: 'kk-big' }, t('walkDone')),
@@ -667,6 +758,7 @@
 				scan: scanView,
 				code: codeView,
 				walkin: walkInView,
+				service: serviceView,
 				busy: () => h('main', { class: 'kk-main' }, h('p', { class: 'kk-text kk-muted', role: 'status' }, t('checking'))),
 				result: resultView,
 			}[state.screen]()

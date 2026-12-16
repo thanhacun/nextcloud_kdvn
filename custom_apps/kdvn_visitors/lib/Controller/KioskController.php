@@ -56,8 +56,8 @@ class KioskController extends Controller {
 		}
 
 		Util::addScript(Application::APP_ID, 'jsQR');
-		Util::addScript(Application::APP_ID, 'kiosk');
-		Util::addStyle(Application::APP_ID, 'kiosk');
+		Util::addScript(Application::APP_ID, 'kiosk-2');
+		Util::addStyle(Application::APP_ID, 'kiosk-2');
 
 		$url = fn (string $route) => $this->urlGenerator->linkToRoute('kdvn_visitors.kiosk.' . $route, ['key' => $key]);
 		$response = new TemplateResponse(Application::APP_ID, 'kiosk', [
@@ -67,6 +67,7 @@ class KioskController extends Controller {
 			'checkOutUrl' => $url('check_out'),
 			'hostsUrl' => $url('hosts'),
 			'walkInUrl' => $url('walk_in'),
+			'serviceUrl' => $url('service'),
 			'tab' => $this->settings->kioskTab(),
 			'purposes' => $this->settings->purposes(),
 			'maskHosts' => $this->settings->hostNamePrivacy() === 'masked',
@@ -134,6 +135,29 @@ class KioskController extends Controller {
 			try {
 				$office = $this->settings->kioskOffice($key); // this tablet's office
 				$result = $this->visits->walkIn($this->request->getParams(), $office['building'] ?? null);
+				if (!empty($result['hostName']) && $this->settings->hostNamePrivacy() === 'masked') {
+					$result['hostName'] = StaffDirectory::mask($result['hostName']);
+				}
+				return $result;
+			} catch (UserError $e) {
+				return ['ok' => false, 'error' => $e->getMessage() === 'consent' ? 'consent' : 'invalid', 'message' => $e->getMessage()];
+			}
+		});
+	}
+
+	/** Courier, supplier, technician or building service: the "Delivery and service" button on the tablet. */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[BruteForceProtection(action: 'kdvn_visitors_kiosk')]
+	#[AnonRateLimit(limit: 20, period: 60)]
+	public function service(string $key): DataResponse {
+		return $this->guarded($key, function () use ($key) {
+			if (!$this->settings->serviceEnabled()) {
+				return ['ok' => false, 'error' => 'invalid', 'message' => 'This button is switched off.'];
+			}
+			try {
+				$office = $this->settings->kioskOffice($key);
+				$result = $this->visits->serviceVisit($this->request->getParams(), $office['building'] ?? null);
 				if (!empty($result['hostName']) && $this->settings->hostNamePrivacy() === 'masked') {
 					$result['hostName'] = StaffDirectory::mask($result['hostName']);
 				}

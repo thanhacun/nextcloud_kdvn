@@ -69,6 +69,8 @@
 						showLogo: f.showLogo.checked,
 						walkIn: f.walkIn.checked,
 						checkOut: f.checkOut.checked,
+						service: f.service.checked,
+						serviceCompanies: Object.fromEntries(['delivery', 'supplier', 'technician', 'building'].map(k => [k, f['svc_' + k].value.split('\n')])),
 						texts: Object.fromEntries(['vi', 'en', 'ja'].map(lang => [lang, {
 							title: f['title_' + lang].value,
 							message: f['message_' + lang].value,

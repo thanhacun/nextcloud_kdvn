@@ -391,6 +391,59 @@ class VisitService {
 		return ['ok' => true, 'guestName' => $visit['guest_name']];
 	}
 
+	/** What a service visit is called on the desk (reception reads Vietnamese). */
+	public const SERVICE_KINDS = [
+		'delivery' => 'Bưu điện / Giao hàng',
+		'supplier' => 'Nhà cung cấp',
+		'technician' => 'Kỹ thuật / Bảo trì',
+		'building' => 'Dịch vụ tòa nhà',
+	];
+	/** A service visit is a walk-in whose purpose starts with this mark (no extra column, no schema change). */
+	public const SERVICE_MARK = '📦 ';
+
+	/**
+	 * Courier, supplier, technician or building service at the tablet: one tap for the kind, one for the company, no name needed.
+	 * Stored as a walk-in (guest_name = the company, guest_company = the kind, purpose = mark + kind), so the desk, the retention and
+	 * the reception message work as for any walk-in. The phone is optional; who it is for is optional (empty = reception).
+	 */
+	public function serviceVisit(array $in, ?int $buildingId = null): array {
+		if (empty($in['consent'])) {
+			throw new UserError('consent');
+		}
+		$kind = (string)($in['kind'] ?? '');
+		if (!isset(self::SERVICE_KINDS[$kind])) {
+			throw new UserError('Choose what kind of visit this is.');
+		}
+		$hostUid = trim((string)($in['hostUid'] ?? ''));
+		if ($hostUid !== '' && !$this->userManager->get($hostUid)?->isEnabled()) {
+			$hostUid = '';
+		}
+		$phone = trim((string)($in['guestPhone'] ?? ''));
+		if ($phone !== '' && !preg_match('/^[0-9+()\-.\s]{6,64}$/', $phone)) {
+			throw new UserError('The phone number may only contain digits, spaces and + ( ) - .');
+		}
+		$now = time();
+		$visit = $this->insertWithToken([
+			'kind' => 'walk_in',
+			'host_uid' => $hostUid !== '' ? $hostUid : null,
+			'guest_name' => $this->text($in, 'company', 'Company', 255, true),
+			'guest_company' => self::SERVICE_KINDS[$kind],
+			'guest_email' => null,
+			'guest_phone' => $phone,
+			'purpose' => self::SERVICE_MARK . self::SERVICE_KINDS[$kind],
+			'room_name' => null,
+			'building_id' => $buildingId,
+			'language' => Texts::normalize($in['language'] ?? 'vi'),
+			'status' => 'waiting',
+			'start_at' => $now,
+			'end_at' => null,
+			'consent_at' => $now,
+			'created_at' => $now,
+		]);
+		$this->messenger->walkInArrived($visit);
+		return ['ok' => true, 'hostName' => $visit['host_uid'] ? $this->hostName($visit) : ''];
+	}
+
 	/** A guest without an appointment registers at the tablet. */
 	public function walkIn(array $in, ?int $buildingId = null): array {
 		if (empty($in['consent'])) {

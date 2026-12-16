@@ -307,7 +307,7 @@
 					h('span', { class: 'kv-visit__name' }, v.guestName),
 					meta ? h('span', { class: 'kv-visit__meta' }, meta) : null,
 					desk ? h('span', { class: 'kv-visit__meta' }, 'Host: ' + (v.hostName || 'not chosen')) : null,
-					walkIn ? h('span', { class: 'kv-visit__meta' }, 'Phone: ' + v.guestPhone) : null,
+					walkIn && v.guestPhone ? h('span', { class: 'kv-visit__meta' }, 'Phone: ' + v.guestPhone) : null,
 					v.purpose ? h('span', { class: 'kv-visit__meta' }, v.purpose) : null,
 				),
 				h('div', { class: 'kv-visit__side' },

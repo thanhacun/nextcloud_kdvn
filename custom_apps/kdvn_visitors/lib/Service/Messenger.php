@@ -87,10 +87,13 @@ class Messenger {
 
 	public function walkInArrived(array $visit): void {
 		$host = $visit['host_uid'];
+		$service = str_starts_with((string)($visit['purpose'] ?? ''), VisitService::SERVICE_MARK); // courier / supplier / technician button
 		if ($host !== null && $host !== '') {
 			$lang = $this->langOf($host);
-			$lines = [$this->t($lang, 'talk_walkin_host', $visit)];
-			$lines[] = Texts::get($lang, 'talk_phone', ['phone' => $visit['guest_phone']]);
+			$lines = [$this->t($lang, $service ? 'talk_service_host' : 'talk_walkin_host', $visit)];
+			if (($visit['guest_phone'] ?? '') !== '') {
+				$lines[] = Texts::get($lang, 'talk_phone', ['phone' => $visit['guest_phone']]);
+			}
 			if (!empty($visit['purpose'])) {
 				$lines[] = Texts::get($lang, 'talk_purpose', ['purpose' => $visit['purpose']]);
 			}
@@ -99,7 +102,7 @@ class Messenger {
 				$this->bell($host, 'walkin_waiting', $visit);
 			}
 		}
-		$this->toReception($host ? 'rc_walkin' : 'rc_walkin_nohost', $visit, [], true);
+		$this->toReception($service ? ($host ? 'rc_service' : 'rc_service_nohost') : ($host ? 'rc_walkin' : 'rc_walkin_nohost'), $visit, [], true);
 	}
 
 	public function decided(array $visit, bool $approved, string $decidedBy): void {
@@ -152,7 +155,9 @@ class Messenger {
 		$lang = $this->receptionLang();
 		$lines = [$this->t($lang, $key, $visit, $extra)];
 		if ($withDetails) {
-			$lines[] = Texts::get($lang, 'talk_phone', ['phone' => $visit['guest_phone']]);
+			if (($visit['guest_phone'] ?? '') !== '') {
+				$lines[] = Texts::get($lang, 'talk_phone', ['phone' => $visit['guest_phone']]);
+			}
 			if (!empty($visit['purpose'])) {
 				$lines[] = Texts::get($lang, 'talk_purpose', ['purpose' => $visit['purpose']]);
 			}

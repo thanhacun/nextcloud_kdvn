@@ -8,6 +8,7 @@
 	data-check-out-url="<?php p($_['checkOutUrl']); ?>"
 	data-hosts-url="<?php p($_['hostsUrl']); ?>"
 	data-walk-in-url="<?php p($_['walkInUrl']); ?>"
+	data-service-url="<?php p($_['serviceUrl']); ?>"
 	data-purposes="<?php p(json_encode($_['purposes'])); ?>"
 	data-tab-label="<?php p($_['tab']['label']); ?>"
 	data-tab-url="<?php p($_['tab']['url']); ?>"

@@ -25,6 +25,7 @@ return [
 		['name' => 'kiosk#check_out', 'url' => '/kiosk/{key}/check-out', 'verb' => 'POST'],
 		['name' => 'kiosk#hosts', 'url' => '/kiosk/{key}/hosts', 'verb' => 'GET'],
 		['name' => 'kiosk#walk_in', 'url' => '/kiosk/{key}/walk-in', 'verb' => 'POST'],
+		['name' => 'kiosk#service', 'url' => '/kiosk/{key}/service', 'verb' => 'POST'],
 
 		// Room display for screens in front of the meeting rooms (public, secret display key)
 		['name' => 'display#show', 'url' => '/display/{key}', 'verb' => 'GET'],

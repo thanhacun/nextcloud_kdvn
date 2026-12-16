@@ -67,6 +67,13 @@ alerts, passes created from Calendar, and public meeting-room displays.
   browser. Unknown, withdrawn, malformed and user-less tags all answer `unknown` and are throttled (BruteForceProtection action kdvn_visitors_badge);
   the token is never logged. A booking made with a tag also sends the owner a Talk message (Messenger::touchBookedByBadge, text talk_touch_badge).
   The tag must carry a random token, NOT the Badge ID (hr.employee.barcode is short and guessable = "type a name").
+- "Delivery and service" button on the reception tablet (written 2026-12-16, mockup docs/mockups/kdvn_visitors-courier-mockup.html, part A only; the
+  regulars card = part B is not built). Appconfig `kiosk_service` (off by default; checkbox in Administration settings > Visitors) and `service_companies`
+  (JSON kind => company chips; defaults in AppSettings::SERVICE_DEFAULTS). Route POST /kiosk/{key}/service -> KioskController::service ->
+  VisitService::serviceVisit: stored as a walk-in (kind walk_in, guest_name = company, guest_company = kind label, purpose starts with the mark
+  VisitService::SERVICE_MARK, phone optional, no schema change, no version bump). Messenger::walkInArrived recognises the mark and uses the
+  rc_service / talk_service_host texts. No "who is it for" picker yet: always Reception. The tablet files were renamed kiosk-2.js / kiosk-2.css and the
+  desk script visitors-2.js for cache busting.
 - Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-2.js,
   css/pass-2.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-2.css) follows the mockup "Visitor card"
   (option D): accent band with VISITOR, logo, name, ruled facts, QR, dark footer with the typed code.

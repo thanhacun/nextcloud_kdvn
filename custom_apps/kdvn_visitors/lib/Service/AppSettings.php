@@ -324,6 +324,8 @@ class AppSettings {
 			'showLogo' => $get('show_logo', '1') === '1',
 			'walkIn' => $get('kiosk_walk_in', '1') === '1',
 			'checkOut' => $get('kiosk_check_out', '1') === '1',
+			'service' => $this->serviceEnabled(),
+			'serviceKinds' => $this->serviceCompanies(),
 			'texts' => $texts,
 		];
 	}
@@ -342,6 +344,32 @@ class AppSettings {
 		return (1.05 / ($luminance + 0.05)) >= 4.5 ? '#ffffff' : '#141614';
 	}
 
+	// ------------------------------------------------ "Delivery and service" button on the reception tablet
+
+	/** The kinds of service visit, in the order shown on the tablet. */
+	public const SERVICE_KINDS = ['delivery', 'supplier', 'technician', 'building'];
+	private const SERVICE_DEFAULTS = [
+		'delivery' => ['Vietnam Post', 'Viettel Post', 'GHN', 'J&T Express', 'Grab', 'ShopeeFood'],
+		'supplier' => [],
+		'technician' => ['Viettel', 'VNPT', 'FPT'],
+		'building' => [],
+	];
+
+	public function serviceEnabled(): bool {
+		return $this->config->getValueString(self::APP, 'kiosk_service', '0') === '1';
+	}
+
+	/** @return array<string, list<string>> kind => company names shown as one-tap chips (an empty list = only "Other") */
+	public function serviceCompanies(): array {
+		$raw = json_decode($this->config->getValueString(self::APP, 'service_companies', ''), true);
+		$out = [];
+		foreach (self::SERVICE_KINDS as $kind) {
+			$list = is_array($raw) && isset($raw[$kind]) && is_array($raw[$kind]) ? $raw[$kind] : self::SERVICE_DEFAULTS[$kind];
+			$out[$kind] = array_values(array_filter(array_map(fn ($x) => is_string($x) ? trim($x) : '', $list), fn ($x) => $x !== ''));
+		}
+		return $out;
+	}
+
 	public function setAppearance(array $in): void {
 		$accent = (string)($in['accent'] ?? self::DEFAULT_ACCENT);
 		if (!preg_match('/^#[0-9a-fA-F]{6}$/', $accent)) {
@@ -352,6 +380,22 @@ class AppSettings {
 		$set('show_logo', !empty($in['showLogo']) ? '1' : '0');
 		$set('kiosk_walk_in', !empty($in['walkIn']) ? '1' : '0');
 		$set('kiosk_check_out', !empty($in['checkOut']) ? '1' : '0');
+		$set('kiosk_service', !empty($in['service']) ? '1' : '0');
+		if (isset($in['serviceCompanies']) && is_array($in['serviceCompanies'])) {
+			$clean = [];
+			foreach (self::SERVICE_KINDS as $kind) {
+				$lines = is_array($in['serviceCompanies'][$kind] ?? null) ? $in['serviceCompanies'][$kind] : [];
+				$names = [];
+				foreach ($lines as $line) {
+					$name = mb_substr(trim((string)$line), 0, 60);
+					if ($name !== '' && !in_array($name, $names, true)) {
+						$names[] = $name;
+					}
+				}
+				$clean[$kind] = array_slice($names, 0, 12);
+			}
+			$set('service_companies', json_encode($clean, JSON_UNESCAPED_UNICODE));
+		}
 		foreach (Texts::LANGUAGES as $lang) {
 			$text = $in['texts'][$lang] ?? [];
 			$set('kiosk_title_' . $lang, mb_substr(trim((string)($text['title'] ?? '')), 0, 120));

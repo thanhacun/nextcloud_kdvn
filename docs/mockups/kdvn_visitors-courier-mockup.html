@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Visitors: "Delivery and service" button and the regulars card (mockup)</title>
+<style>
+:root{--g:#017101;--ink:#141614;--muted:#545a54;--line:#dde1dc;--amber:#f59e0b}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe3de;font:15px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#222;padding:24px 32px 56px}
+h1{margin:0 0 4px;font-size:22px}p.lead{margin:0 0 22px;color:#555;max-width:980px}
+h2{margin:30px 0 4px;font-size:17px}h2 span{display:inline-block;background:var(--g);color:#fff;border-radius:4px;font-size:11px;padding:1px 7px;margin-right:6px;vertical-align:2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,560px));gap:26px 32px;align-items:start}
+figure{margin:0}figcaption{margin:8px 2px 0;font-size:13px;color:#444}figcaption b{color:#111}
+.tab{background:#fff;color:var(--ink);border-radius:18px;padding:22px 26px;min-height:380px;box-shadow:0 2px 10px #0004,0 0 0 8px #111;position:relative}
+.tab h3{margin:0 0 2px;font-size:22px}.tab .sub{margin:0 0 14px;color:var(--muted)}
+.choices{display:grid;gap:12px;margin-top:14px}
+.choice{display:flex;align-items:center;gap:14px;border:2px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.choice .ic{width:46px;height:46px;border-radius:12px;background:#e8f3e8;display:flex;align-items:center;justify-content:center;font-size:24px}
+.choice b{display:block;font-size:18px}.choice small{color:var(--muted)}
+.choice.new{border-color:var(--g);box-shadow:0 0 0 3px #01710122}
+.tag{display:inline-block;background:var(--g);color:#fff;border-radius:999px;font-size:11px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.tile{border:2px solid var(--line);border-radius:14px;padding:16px;text-align:center;background:#fff}
+.tile .ic{font-size:30px}.tile b{display:block;margin-top:4px}.tile small{color:var(--muted)}
+.tile.on{border-color:var(--g);background:#e8f3e8}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.chip{border:2px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:700;background:#fff}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.lab{font-weight:700;margin:10px 0 2px;font-size:14px}.lab small{font-weight:400;color:var(--muted)}
+.input{border:2px solid var(--line);border-radius:10px;padding:10px 12px;color:#888;background:#fafbfa}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:13px;color:var(--muted)}.check i{flex:0 0 20px;height:20px;border:2px solid var(--g);border-radius:5px;background:var(--g);color:#fff;font-style:normal;text-align:center;line-height:16px}
+.btn{display:inline-block;border:2px solid var(--line);border-radius:12px;padding:12px 24px;font-weight:700;font-size:16px;background:#fff}
+.btn.p{background:var(--g);border-color:var(--g);color:#fff}.row{display:flex;gap:10px;margin-top:16px}
+.ok{text-align:center;padding-top:26px}.ok .big{font-size:56px}.ok h3{font-size:26px}
+.desk{background:#f6f7f5;border-radius:14px;padding:16px 18px;box-shadow:0 1px 4px #0003}
+.desk h4{margin:0 0 8px;font-size:15px}.item{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-left:6px solid var(--amber);border-radius:10px;padding:10px 12px;margin:8px 0}
+.item.reg{border-left-color:var(--g)}.item .t{flex:1}.item small{color:var(--muted)}.b2{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-weight:700;background:#fff;font-size:13px}.b2.p{background:var(--g);color:#fff;border-color:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600}
+.card{width:216px;height:342px;border-radius:12px;background:#fff;box-shadow:0 2px 8px #0003,0 0 0 1px #0001;overflow:hidden;text-align:center;font-family:Arial,sans-serif;position:relative}
+.card .top{background:var(--amber);height:78px;padding-top:12px}.card .top b{font-size:20px;letter-spacing:.05em}.card .top small{display:block;font-size:9px;letter-spacing:.2em;font-weight:700;margin-top:4px}
+.card .logo{font-weight:800;color:var(--g);margin-top:10px;font-size:14px;letter-spacing:.04em}.card .nm{margin-top:10px;font-weight:700;font-size:16px}.card .co{color:#555;font-size:11px;margin-top:2px}
+.card .qr{width:96px;height:96px;margin:12px auto 0;border:1px solid #ccc;padding:4px}.card .ft{position:absolute;left:0;right:0;bottom:0;background:#141614;color:#fff;font-size:9px;padding:6px 8px}
+ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}.rules{background:#fff;border-radius:14px;padding:16px 22px;box-shadow:0 1px 4px #0003}
+</style></head><body>
+<h1>Visitors: "Delivery and service" button and the regulars card</h1>
+<p class="lead">Mockup only, nothing is built. Goal: couriers, suppliers and technicians check in with about three taps and no typing, and daily regulars (the postman, cleaners) with one scan of a card. Reception hears about every one of them. The tablet keeps the look of the existing walk-in screens; texts are vi with en below, names are placeholders.</p>
+
+<h2><span>A</span>Delivery and service button (no database change)</h2>
+<div class="grid">
+<figure><div class="tab"><h3>Xin chào! Bạn đến để làm gì?</h3><p class="sub">Welcome! How can we help?</p>
+<div class="choices">
+<div class="choice"><div class="ic">📅</div><div><b>Tôi có lịch hẹn</b><small>I have an appointment · quét mã QR hoặc nhập mã</small></div></div>
+<div class="choice"><div class="ic">📝</div><div><b>Khách chưa có lịch hẹn</b><small>Walk-in guest · đăng ký tại đây</small></div></div>
+<div class="choice new"><div class="ic">📦</div><div><b>Giao hàng / dịch vụ <span class="tag">mới · new</span></b><small>Delivery or service · bưu điện, giao hàng, kỹ thuật viên, nhà cung cấp</small></div></div>
+</div><p class="sub" style="margin-top:14px">Có thẻ thường xuyên? Đưa thẻ vào camera. · Regular visitor card? Hold it to the camera.</p></div>
+<figcaption><b>1. Home.</b> A third big choice. Shown only when the admin switches it on in Visitors settings.</figcaption></figure>
+
+<figure><div class="tab"><h3>Bạn thuộc nhóm nào?</h3><p class="sub">What kind of visit?</p>
+<div class="tiles"><div class="tile on"><div class="ic">📮</div><b>Bưu điện / Giao hàng</b><small>Post, courier, food delivery</small></div>
+<div class="tile"><div class="ic">💧</div><b>Nhà cung cấp</b><small>Water, stationery, supplies</small></div>
+<div class="tile"><div class="ic">🔧</div><b>Kỹ thuật / Bảo trì</b><small>Technician, maintenance</small></div>
+<div class="tile"><div class="ic">🧹</div><b>Dịch vụ tòa nhà</b><small>Cleaning, security, building</small></div></div>
+<div class="row"><span class="btn">Quay lại</span></div></div>
+<figcaption><b>2. One tap for the kind.</b> The kinds and their icons are set by the admin. It sets the purpose that reception sees.</figcaption></figure>
+
+<figure><div class="tab"><h3>Bưu điện / Giao hàng</h3><p class="sub">Post, courier, food delivery</p>
+<div class="lab">Công ty <small>Company</small></div><div class="chips"><span class="chip on">Vietnam Post</span><span class="chip">GHN</span><span class="chip">J&amp;T</span><span class="chip">Grab</span><span class="chip">ShopeeFood</span><span class="chip">Khác · Other…</span></div>
+<div class="lab">Giao cho ai? <small>Who is it for? (optional, default: Reception)</small></div><div class="input">Lễ tân · Reception ▾</div>
+<div class="lab">Số điện thoại <small>optional</small></div><div class="input">—</div>
+<div class="check"><i>✓</i><span>Tôi đồng ý cho lưu thông tin này 90 ngày để quản lý ra vào. · I agree that this is kept for 90 days for building access records.</span></div>
+<div class="row"><span class="btn p">Gửi · Send</span><span class="btn">Quay lại</span></div></div>
+<figcaption><b>3. Company chip, nothing to type.</b> The company list is set by the admin; "Other" opens one text field. No name needed for a plain delivery; "who is it for" is optional and defaults to Reception. The consent tick stays, the wording is for HR / legal to confirm.</figcaption></figure>
+
+<figure><div class="tab"><div class="ok"><div class="big">✅</div><h3>Đã báo cho lễ tân</h3><p class="sub">Reception has been told. Please wait a moment.</p>
+<p class="sub">Giao cho: <b>Lễ tân · Reception</b> · Vietnam Post</p></div></div>
+<figcaption><b>4. Done.</b> The tablet returns to the home screen after a few seconds, as for walk-ins.</figcaption></figure>
+</div>
+
+<h2><span>B</span>Regulars card (needs a new table = a version bump and occ upgrade)</h2>
+<div class="grid">
+<figure><div class="card"><div class="top"><b>REGULAR</b><small>THƯỜNG XUYÊN · 常連</small></div><div class="logo">KINDEN VIETNAM</div><div class="nm">Trần Văn B</div><div class="co">Vietnam Post · Bưu tá</div>
+<div class="qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 1h2v2H9zM8 5h3v1H8zM9 9h3v2H9zM13 9h2v3h-2zM16 10h4v2h-4zM9 14h2v3H9zM12 15h3v2h-3zM17 14h3v3h-3zM10 18h3v2h-3zM15 19h4v2h-4z"/></svg></div>
+<div class="ft">Hold to the tablet camera at reception · Đưa thẻ vào camera tại lễ tân</div></div>
+<figcaption><b>5. The card.</b> Same look as the visitor card but marked REGULAR. The QR is a long random token (like the staff tags), never a name or number. Reception prints it once; the holder keeps it.</figcaption></figure>
+
+<figure><div class="tab"><div class="ok"><div class="big">👋</div><h3>Xin chào Trần Văn B</h3><p class="sub">Vietnam Post · Bưu tá — đã báo lễ tân · reception has been told</p><p class="sub">Hết hạn thẻ · valid until 31/12/2027</p></div></div>
+<figcaption><b>6. One scan.</b> The tablet recognises the card, creates today's visit (check-in; the usual auto check-out after 60 minutes applies) and alerts reception. A withdrawn or expired card shows the same "card cannot be used, ask reception" message as the staff tag.</figcaption></figure>
+
+<figure><div class="desk"><h4>Quầy lễ tân · Reception desk</h4>
+<div class="item"><div class="t"><b>📦 Vietnam Post · giao hàng</b> <small>for Reception · 1 phút trước · 1 min ago</small></div><span class="b2 p">Tôi nhận · I'm on it</span></div>
+<div class="item reg"><div class="t"><b>🔁 Trần Văn B · Vietnam Post</b> <small>regular · 2 phút trước · quét thẻ · by card</small></div><span class="b2">Xong · Done</span></div>
+<div class="item"><div class="t"><b>🔧 Viettel · kỹ thuật viên</b> <small>for IT · 6 phút trước · 6 min ago</small></div><span class="b2">Xong · Done</span></div></div>
+<figcaption><b>7. Reception desk.</b> These visits appear in the same list as guests, with the kind and a "regular" marker. They join the waiting-guest alert (chime, banner, reminder) we discussed; delivery items are the ones most likely to be missed.</figcaption></figure>
+
+<figure><div class="desk"><h4>Khách thường xuyên · Regular visitors (reception / admin)</h4>
+<table><tr><th>Name</th><th>Company</th><th>Kind</th><th>Valid until</th><th></th></tr>
+<tr><td>Trần Văn B</td><td>Vietnam Post</td><td>Delivery</td><td>31/12/2027</td><td><span class="b2">Print card</span> <span class="b2">Withdraw</span></td></tr>
+<tr><td>Lê Thị C</td><td>Clean Co.</td><td>Building services</td><td>30/06/2027</td><td><span class="b2">Print card</span> <span class="b2">Withdraw</span></td></tr></table>
+<div class="row"><span class="b2 p">+ Add regular visitor</span></div></div>
+<figcaption><b>8. The list.</b> Reception adds a person once (name, company, kind, valid until). Print gives the card; Withdraw kills it at once (here no nightly sync is involved, the list lives in Nextcloud). A new card for the same person withdraws the older one.</figcaption></figure>
+</div>
+
+<h2>Rules behind it</h2>
+<div class="rules"><ul>
+<li>Delivery and regulars are visits like any other: same list, same 90-day retention, same reception alert, same auto check-out.</li>
+<li>No ID card is read and no photo is taken. A plain delivery stores only company, kind, who it is for and the time.</li>
+<li>The regulars QR carries a random token (a different prefix from the staff tags, so one can never be used as the other). Only its hash is stored. A lost card is withdrawn in the list and stops working at once.</li>
+<li>Every check-in by card tells reception, so a copied card shows up; a limit per minute applies to bad scans.</li>
+<li>Step A can go live alone; step B follows once the list and the card look right to reception.</li>
+</ul></div>
+</body></html>

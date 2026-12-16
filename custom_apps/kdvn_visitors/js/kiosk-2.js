@@ -21,7 +21,8 @@
 			havePass: 'Tôi có thẻ khách', havePassSub: 'Đã có lịch hẹn và mã QR',
 			walkIn: 'Khách chưa có lịch hẹn', walkInSub: 'Đăng ký tại đây',
 			leaving: 'Ra về? Check-out',
-			scanIn: 'Đưa mã QR trên thẻ khách vào camera.',
+			scanIn: 'Đưa mã QR trên thẻ khách hoặc thẻ thường xuyên vào camera.',
+			card_invalid: 'Thẻ này không còn dùng được. Vui lòng liên hệ lễ tân.', regularDone: 'Đã báo cho lễ tân.', regularAlready: 'Bạn đã check-in rồi.',
 			scanOut: 'Đưa mã QR trên thẻ khách vào camera để check-out.',
 			typeCode: 'Nhập mã', codeTitle: 'Nhập mã 6 ký tự trong email của bạn',
 			checkIn: 'Check-in', checkOut: 'Check-out', back: 'Quay lại', send: 'Gửi',
@@ -69,7 +70,8 @@
 			havePass: 'I have a visitor pass', havePassSub: 'Invited, with a QR code',
 			walkIn: 'Walk-in guest', walkInSub: 'No appointment? Register here',
 			leaving: 'Leaving? Check out',
-			scanIn: 'Hold the QR code on your visitor pass up to the camera.',
+			scanIn: 'Hold the QR code on your visitor pass or regular card up to the camera.',
+			card_invalid: 'This card can no longer be used. Please see reception.', regularDone: 'Reception has been told.', regularAlready: 'You are already checked in.',
 			scanOut: 'Hold your visitor pass QR code up to the camera to check out.',
 			typeCode: 'Type my code', codeTitle: 'Type the 6-character code from your email',
 			checkIn: 'Check in', checkOut: 'Check out', back: 'Back', send: 'Send',
@@ -117,7 +119,8 @@
 			havePass: '来訪者パスをお持ちの方', havePassSub: '事前にご招待いただいた方（QRコード）',
 			walkIn: 'ご予約のないお客様', walkInSub: 'こちらで受付してください',
 			leaving: 'お帰りの方（退館）',
-			scanIn: '来訪者パスのQRコードをカメラにかざしてください。',
+			scanIn: '来訪者パスまたは常連カードのQRコードをカメラにかざしてください。',
+			card_invalid: 'このカードは使用できません。受付にお声がけください。', regularDone: '受付に連絡しました。', regularAlready: 'すでにチェックイン済みです。',
 			scanOut: '退館の際は来訪者パスのQRコードをカメラにかざしてください。',
 			typeCode: 'コードを入力する', codeTitle: 'メールに記載された6文字のコードを入力してください',
 			checkIn: '受付する', checkOut: '退館する', back: '戻る', send: '送信',
@@ -728,6 +731,11 @@
 				lines = [h('p', { class: 'kk-text' }, t(T.en[res.error] ? res.error : 'network', { time }))]
 			} else if (res.kind === 'out') {
 				lines = [h('p', { class: 'kk-big' }, t('bye', { guest: res.guestName }))]
+			} else if (res.regular) {
+				lines = [
+					h('p', { class: 'kk-big' }, t('hello', { guest: res.guestName })),
+					h('p', { class: 'kk-text' }, t(res.already ? 'regularAlready' : 'regularDone')),
+				]
 			} else if (res.kind === 'service') {
 				lines = [h('p', { class: 'kk-big' }, t('serviceDone'))]
 			} else if (res.kind === 'walkin') {

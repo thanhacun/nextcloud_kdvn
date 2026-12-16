@@ -509,6 +509,18 @@ PHP inside the container. To read the real error behind an empty `verify` messag
   kdvn_badge_scan 19.0.0.1.0, tag token `KDVN1.<token>`, API POST /kdvn_face/ext/badge): worked well. The Visitors `face_url` on .247 now points at the demo
   Odoo; `badge_enabled` was switched on by Thanh for the test. Production decision for tags in Odoo 12 (kderp_employee_card still prints the Badge ID as QR) is open.
   Known limit: Odoo counts 10 unknown answers per minute per client = all screens together. Pass look not yet checked live on a phone; Vision print not checked in Nextcloud.
+- 2026-12-16 night: kdvn_visitors "Delivery and service" button (part A) DEPLOYED to .247 (commit ebac4da, no version bump, rollback copy
+  /home/kdvn_admin/rollback-20261216-1445): third choice on the reception tablet for post / delivery, suppliers, technicians, building services; company chips
+  set in Administration settings > Visitors (appconfig service_companies), off by default (kiosk_service); stored as a walk-in with the mark "📦 ". Thanh: "Look good".
+- 2026-12-16 night: kdvn_visitors REGULARS CARD (part B) WRITTEN, version 0.7.0, NOT committed, NOT deployed (needs backup.sh + maintenance mode + occ upgrade, wait for Thanh's approval).
+  New table oc_kdvnv_regulars (migration Version000700Date20261216000000: name, company, kind, building_id, token_hash, token_enc, valid_until, status, created_by,
+  last_used_at, ended_at). Reception tab "Regular visitors" on the Visitors page: add (name, company, kind, office, valid until, max 5 years), Print card (54 x 86 mm,
+  /regulars/{id}/card, QR text `KDVNR1.<32 chars>`, different prefix from the staff tag KDVN1.), Withdraw (works at once, no sync). Tablet: the existing QR scan screen
+  accepts the card (KioskController::checkIn / checkOut route texts starting KDVNR1. to RegularService): creates a checked-in visit (purpose mark "🔁 ", end_at = now so the
+  usual auto check-out applies), tells the Reception desk conversation (rc_regular), a second scan while the visit is open adds nothing, scanning at "Leaving?" checks out.
+  Unknown code = throttled not_found; withdrawn or expired = card_invalid message. Housekeeping deletes cards that ended more than the retention period ago.
+  Tested: php -l, node --check, 29 PHP logic checks with in-memory stand-ins (scratchpad regtest.php), tablet result screens in headless Chrome, card page render with QR.
+  NOT tested: the real database queries, the migration, the desk tab in a browser, printing on a real printer, a real camera reading the card, Talk message.
 - Open (2026-12-16): the receptionist may miss the Talk message about a waiting guest. Proposed, not built: chime + banner + tab title on the reception desk page
   (it already refreshes every 10 s, no sound today), a reminder after about 3 minutes (flag in the distributed cache, no migration), Talk settings for the
   receptionists (All messages, sounds, Important conversation; Vietnamese steps given to Thanh), `@all` untested. Mockup first, waiting for Thanh's answer on which

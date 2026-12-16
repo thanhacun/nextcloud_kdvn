@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\KdvnVisitors\BackgroundJob;
 
 use OCA\KdvnVisitors\Service\AppSettings;
+use OCA\KdvnVisitors\Service\RegularStore;
 use OCA\KdvnVisitors\Service\VisitStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
@@ -25,6 +26,7 @@ class Housekeeping extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private VisitStore $store,
+		private RegularStore $regulars,
 		private AppSettings $settings,
 		private LoggerInterface $logger,
 	) {
@@ -55,6 +57,8 @@ class Housekeeping extends TimedJob {
 		foreach ($this->store->listStale('waiting', 'start_at', $startOfToday) as $visit) {
 			$this->store->update($visit['id'], ['status' => 'declined', 'decided_by' => 'auto']);
 		}
+
+		$this->regulars->deleteEndedBefore($now - $this->settings->retentionDays() * 86400); // old expired / withdrawn cards
 
 		$deleted = $this->store->deleteStartedBefore($now - $this->settings->retentionDays() * 86400);
 		if ($deleted > 0) {

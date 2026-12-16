@@ -74,6 +74,12 @@ alerts, passes created from Calendar, and public meeting-room displays.
   VisitService::SERVICE_MARK, phone optional, no schema change, no version bump). Messenger::walkInArrived recognises the mark and uses the
   rc_service / talk_service_host texts. No "who is it for" picker yet: always Reception. The tablet files were renamed kiosk-2.js / kiosk-2.css and the
   desk script visitors-2.js for cache busting.
+- Regular visitors card (part B, written 2026-12-16, version 0.7.0, table kdvnv_regulars, mockup docs/mockups/kdvn_visitors-courier-mockup.html): RegularService (reception
+  only: add / withdraw / print card, permission by VisitService::canHandle), RegularStore (SQL), RegularApiController (routes /api/regulars, /regulars/{id}/card, view js in
+  js/visitors-2.js tab "Regular visitors", card template templates/regular-card.php + css/regular-card.css + js/regular-card.js). The QR text is `KDVNR1.<32 alphanumerics>`;
+  only sha256 of the token is looked up, an ICrypto copy lets reception print again; never log it. The tablet needs no new screen: the scan screen sends the text to
+  /kiosk/{key}/check-in (or check-out) and KioskController hands texts starting with RegularService::PREFIX to RegularService::scan / scanOut. VisitService::regularVisit
+  makes the visit (checked_in at once, purpose starts with REGULAR_MARK, end_at = now); Messenger::regularArrived tells reception.
 - Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-2.js,
   css/pass-2.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-2.css) follows the mockup "Visitor card"
   (option D): accent band with VISITOR, logo, name, ruled facts, QR, dark footer with the typed code.

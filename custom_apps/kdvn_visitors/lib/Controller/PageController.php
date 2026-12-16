@@ -41,6 +41,7 @@ class PageController extends Controller {
 			'apiUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.list'),
 			'receptionUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.reception'),
 			'usersUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.users'),
+			'regularsUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.regular_api.list'),
 			'purposes' => $this->settings->purposes(),
 			'defaultLanguage' => Texts::normalize($this->config->getUserValue($uid, 'core', 'lang', 'en')),
 		]);

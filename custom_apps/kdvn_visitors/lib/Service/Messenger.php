@@ -105,6 +105,11 @@ class Messenger {
 		$this->toReception($service ? ($host ? 'rc_service' : 'rc_service_nohost') : ($host ? 'rc_walkin' : 'rc_walkin_nohost'), $visit, [], true);
 	}
 
+	/** A regular visitor checked in with a card at the tablet. */
+	public function regularArrived(array $visit): void {
+		$this->toReception('rc_regular', $visit);
+	}
+
 	public function decided(array $visit, bool $approved, string $decidedBy): void {
 		$key = $approved ? 'talk_decided_in' : 'talk_decided_out';
 		$who = ['who' => $this->nameOf($decidedBy)];

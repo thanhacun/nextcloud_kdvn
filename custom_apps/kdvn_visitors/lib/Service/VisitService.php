@@ -444,6 +444,53 @@ class VisitService {
 		return ['ok' => true, 'hostName' => $visit['host_uid'] ? $this->hostName($visit) : ''];
 	}
 
+	/** A visit made by scanning a regular visitor's card has a purpose that starts with this mark. */
+	public const REGULAR_MARK = '🔁 ';
+
+	/**
+	 * A regular visitor's card was scanned: today's visit, checked in at once (no approval), checked out automatically after the
+	 * usual grace time (end_at = now). A second scan while the visit is still open adds nothing.
+	 * @return array{already: bool}
+	 */
+	public function regularVisit(array $regular, ?int $buildingId): array {
+		$purpose = self::REGULAR_MARK . (self::SERVICE_KINDS[$regular['kind']] ?? '');
+		if ($this->store->findOpenRegular($regular['name'], $regular['company'], $purpose) !== null) {
+			return ['already' => true];
+		}
+		$now = time();
+		$visit = $this->insertWithToken([
+			'kind' => 'walk_in',
+			'host_uid' => null,
+			'guest_name' => $regular['name'],
+			'guest_company' => $regular['company'],
+			'guest_email' => null,
+			'guest_phone' => '',
+			'purpose' => $purpose,
+			'room_name' => null,
+			'building_id' => $buildingId ?? $regular['building_id'],
+			'language' => 'vi',
+			'status' => 'checked_in',
+			'start_at' => $now,
+			'end_at' => $now,
+			'checked_in_at' => $now,
+			'consent_at' => $now,
+			'created_at' => $now,
+		]);
+		$this->messenger->regularArrived($visit);
+		return ['already' => false];
+	}
+
+	/** Leaving with the card. False when there is no open visit. */
+	public function regularCheckOut(array $regular): bool {
+		$purpose = self::REGULAR_MARK . (self::SERVICE_KINDS[$regular['kind']] ?? '');
+		$visit = $this->store->findOpenRegular($regular['name'], $regular['company'], $purpose);
+		if ($visit === null) {
+			return false;
+		}
+		$this->store->update($visit['id'], ['status' => 'checked_out', 'checked_out_at' => time()]);
+		return true;
+	}
+
 	/** A guest without an appointment registers at the tablet. */
 	public function walkIn(array $in, ?int $buildingId = null): array {
 		if (empty($in['consent'])) {

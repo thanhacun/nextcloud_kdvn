@@ -53,13 +53,14 @@
 		try { purposes = JSON.parse(cfg.purposes || '[]') } catch (e) { /* only free text */ }
 
 		const state = {
-			tab: 'mine',          // mine | reception
+			tab: 'mine',          // mine | reception | regulars
 			visits: [],
 			rooms: [],
 			offices: [],
 			defaultOffice: null,
 			isReception: false,
 			desk: { date: dayKey(new Date()), visits: [], filter: '' },
+			regulars: { list: [], kinds: [], offices: [] },
 		}
 		const status = h('p', { class: 'kv-status', role: 'status', 'aria-live': 'polite' })
 		let statusTimer = null
@@ -89,6 +90,11 @@
 			status.textContent = message
 			status.classList.toggle('is-error', !!isError)
 			if (!isError) statusTimer = setTimeout(() => { status.textContent = '' }, 5000)
+		}
+
+		async function loadRegulars() {
+			const data = await request('GET', cfg.regularsUrl)
+			state.regulars = { list: data.regulars || [], kinds: data.kinds || [], offices: data.offices || [] }
 		}
 
 		let lastSignature = ''
@@ -139,14 +145,17 @@
 			const tabs = state.isReception
 				? h('nav', { class: 'kv-tabs', role: 'tablist' },
 					tabButton('mine', 'My visitors'),
-					tabButton('reception', 'Reception'))
+					tabButton('reception', 'Reception'),
+					tabButton('regulars', 'Regular visitors'))
 				: null
 
 			root.replaceChildren(...[
 				h('header', { class: 'kv-head' },
 					h('div', {},
 						h('h2', {}, 'Visitors'),
-						h('p', { class: 'kv-sub' }, state.tab === 'reception'
+						h('p', { class: 'kv-sub' }, state.tab === 'regulars'
+							? 'People who come often (postman, couriers, cleaners). Each gets a permanent QR card that checks them in at the reception tablet.'
+							: state.tab === 'reception'
 							? 'All guests for the day. Walk-ins waiting need someone to let them in.'
 							: 'Invite a guest and they get a QR pass by email. You get a Talk message when they check in at reception.'),
 					),
@@ -154,7 +163,7 @@
 				),
 				tabs,
 				status,
-				...(state.tab === 'reception' ? deskView() : mineView()),
+				...(state.tab === 'regulars' ? regularsView() : state.tab === 'reception' ? deskView() : mineView()),
 			].filter(Boolean))
 
 			if (keepSearch) {
@@ -173,7 +182,10 @@
 				type: 'button', role: 'tab', class: 'kv-tab' + (active ? ' is-active' : ''), 'aria-selected': String(active),
 				onclick: async () => {
 					state.tab = tab
-					try { if (tab === 'reception') await loadDesk() } catch (e) { say(e.message, true) }
+					try {
+						if (tab === 'reception') await loadDesk()
+						if (tab === 'regulars') await loadRegulars()
+					} catch (e) { say(e.message, true) }
 					render()
 				},
 			}, label)
@@ -242,6 +254,81 @@
 				section('In the building', inside, 'Nobody in the building.', '', true),
 				done.length ? section('Left, declined or cancelled', done, '', 'kv-section--quiet', true) : null,
 			]
+		}
+
+		// ------------------------------------------------ regular visitors (permanent QR cards)
+
+		function regularsView() {
+			const r = state.regulars
+			const statusText = x => x.status === 'withdrawn' ? 'Withdrawn' : x.status === 'expired' ? 'Expired' : 'Valid until ' + dateText(x.validUntil) + ' ' + new Date(x.validUntil * 1000).getFullYear()
+			const rows = r.list.map(x => h('li', { class: 'kv-visit kv-regular' + (x.status !== 'active' ? ' kv-visit--cancelled' : '') },
+				h('div', { class: 'kv-visit__time' }, x.kindLabel),
+				h('div', {},
+					h('div', { class: 'kv-visit__name' }, x.name),
+					h('div', { class: 'kv-visit__meta' }, x.company + ' · ' + statusText(x) + (x.lastUsedAt ? ' · last scan ' + dateText(x.lastUsedAt) + ' ' + timeText(x.lastUsedAt) : ''))),
+				h('div', { class: 'kv-visit__actions' },
+					x.status === 'active' ? h('button', { type: 'button', class: 'kv-small', onclick: () => window.open(cfg.regularsUrl.replace(/\/?$/, '') + '/' + x.id + '/card', '_blank', 'noopener') }, 'Print card') : null,
+					x.status === 'active' ? h('button', { type: 'button', class: 'kv-link kv-danger', onclick: () => withdrawRegular(x) }, 'Withdraw') : null)))
+			return [
+				h('div', { class: 'kv-desk-bar', style: 'margin-top:16px' }, h('button', { type: 'button', class: 'primary', onclick: () => regularDialog() }, 'Add regular visitor')),
+				h('section', { class: 'kv-section' },
+					rows.length ? h('ul', { class: 'kv-list' }, rows) : h('p', { class: 'kv-empty' }, 'No regular visitors yet.'),
+					h('p', { class: 'kv-hint' }, 'The card carries a long random code. Withdraw a lost card here and it stops working at once. Each scan at the tablet tells reception.')),
+			]
+		}
+
+		async function withdrawRegular(x) {
+			if (!window.confirm('Withdraw the card of ' + x.name + '? It stops working at once.')) return
+			try {
+				await request('POST', cfg.regularsUrl.replace(/\/?$/, '') + '/' + x.id + '/withdraw', {})
+				await loadRegulars()
+				say('The card of ' + x.name + ' was withdrawn.')
+				render()
+			} catch (e) { say(e.message, true) }
+		}
+
+		function regularDialog() {
+			const r = state.regulars
+			const next = new Date()
+			next.setFullYear(next.getFullYear() + 1)
+			const error = h('p', { class: 'kv-error', role: 'alert', hidden: true })
+			const officeSelect = r.offices.length === 1 ? null : h('select', { name: 'officeId' },
+				h('option', { value: '' }, 'Choose an office…'),
+				r.offices.map(o => h('option', { value: o.id, selected: o.id === state.defaultOffice }, o.name)))
+			const form = h('form', { class: 'kv-form', novalidate: true },
+				h('h3', {}, 'Add regular visitor'),
+				field('Name', h('input', { type: 'text', name: 'name', maxlength: 255, required: true, autocomplete: 'off' })),
+				field('Company', h('input', { type: 'text', name: 'company', maxlength: 255, required: true, autocomplete: 'off' })),
+				field('Kind', h('select', { name: 'kind' }, r.kinds.map(k => h('option', { value: k.id }, k.label)))),
+				officeSelect ? field('Office', officeSelect) : null,
+				field('Valid until', h('input', { type: 'date', name: 'validUntil', value: dayKey(next), required: true }), 'After this day the card stops working. Up to 5 years.'),
+				error,
+				h('div', { class: 'kv-actions' },
+					h('button', { type: 'button', onclick: () => dialog.close() }, 'Cancel'),
+					h('button', { type: 'submit', class: 'primary' }, 'Create card')))
+			const dialog = h('dialog', { class: 'kv-dialog' }, form)
+			form.addEventListener('submit', async event => {
+				event.preventDefault()
+				const f = form.elements
+				error.hidden = true
+				try {
+					const res = await request('POST', cfg.regularsUrl, {
+						name: f.name.value, company: f.company.value, kind: f.kind.value,
+						officeId: f.officeId ? f.officeId.value : '', validUntil: f.validUntil.value,
+					})
+					dialog.close()
+					await loadRegulars()
+					render()
+					say('Card created for ' + res.regular.name + '. Use "Print card".')
+				} catch (e) {
+					error.textContent = e.message
+					error.hidden = false
+				}
+			})
+			dialog.addEventListener('close', () => dialog.remove())
+			document.body.append(dialog)
+			dialog.showModal()
+			form.querySelector('input[name="name"]').focus()
 		}
 
 		function count(n, label, extra) {

@@ -119,6 +119,19 @@ class VisitStore {
 		return $this->fetch($qb);
 	}
 
+	/** A regular visitor already checked in (same name, company and kind mark): scanning the card again must not add another visit. */
+	public function findOpenRegular(string $name, string $company, string $purpose): ?array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from(self::TABLE)
+			->where($qb->expr()->eq('status', $qb->createNamedParameter('checked_in')))
+			->andWhere($qb->expr()->eq('guest_name', $qb->createNamedParameter($name)))
+			->andWhere($qb->expr()->eq('guest_company', $qb->createNamedParameter($company)))
+			->andWhere($qb->expr()->eq('purpose', $qb->createNamedParameter($purpose)))
+			->orderBy('start_at', 'DESC')
+			->setMaxResults(1);
+		return $this->fetch($qb)[0] ?? null;
+	}
+
 	/** @return array[] visits with this status whose $column is before $before */
 	public function listStale(string $status, string $column, int $before): array {
 		$qb = $this->db->getQueryBuilder();

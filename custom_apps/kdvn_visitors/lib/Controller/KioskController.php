@@ -9,6 +9,7 @@ use OCA\KdvnVisitors\Service\AppSettings;
 use OCA\KdvnVisitors\Service\Branding;
 use OCA\KdvnVisitors\Service\StaffDirectory;
 use OCA\KdvnVisitors\Service\UserError;
+use OCA\KdvnVisitors\Service\RegularService;
 use OCA\KdvnVisitors\Service\VisitService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -38,6 +39,7 @@ class KioskController extends Controller {
 		IRequest $request,
 		private AppSettings $settings,
 		private VisitService $visits,
+		private RegularService $regulars,
 		private IURLGenerator $urlGenerator,
 		private LoggerInterface $logger,
 		private Branding $branding,
@@ -102,6 +104,13 @@ class KioskController extends Controller {
 	#[BruteForceProtection(action: 'kdvn_visitors_kiosk')]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function checkIn(string $key, string $value = ''): DataResponse {
+		if (RegularService::isCard($value)) { // a regular visitor's permanent card
+			$response = $this->guarded($key, fn () => $this->regulars->scan($value, $this->settings->kioskOffice($key)['building'] ?? null));
+			if (($response->getData()['error'] ?? '') === 'not_found') {
+				$response->throttle(); // guessing card codes
+			}
+			return $response;
+		}
 		return $this->guarded($key, fn () => $this->visits->checkIn($value));
 	}
 
@@ -110,6 +119,13 @@ class KioskController extends Controller {
 	#[BruteForceProtection(action: 'kdvn_visitors_kiosk')]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	public function checkOut(string $key, string $value = ''): DataResponse {
+		if (RegularService::isCard($value)) {
+			$response = $this->guarded($key, fn () => $this->regulars->scanOut($value));
+			if (($response->getData()['error'] ?? '') === 'not_found') {
+				$response->throttle();
+			}
+			return $response;
+		}
 		return $this->guarded($key, fn () => $this->visits->checkOut($value));
 	}
 

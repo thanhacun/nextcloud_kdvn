@@ -496,7 +496,7 @@ PHP inside the container. To read the real error behind an empty `verify` messag
   site data cleared (6-month cache gotcha, deploy-apps.md). Not yet seen on the real iPad; checked with `node --check` only.
 - Open: test on the iPad with and without `&sensors=1`, in vi/en/ja.
 
-- 2026-12-16 (evening, not deployed): kdvn_visitors guest pass restyled like the "Visitor card" mockup (option D); name tag QR as a room-booking
+- 2026-12-16 (evening, DEPLOYED to .247 08:57 UTC, commits d0acd8b and 49dd0b8, rollback copy /home/kdvn_admin/rollback-20261216-0857; graceful restart done): kdvn_visitors guest pass restyled like the "Visitor card" mockup (option D); name tag QR as a room-booking
   fallback on the touch screen (face, tag, phone in that order; mockup docs/mockups/kdvn_visitors-badge-mockup.html, Odoo prompt
   docs/odoo-badge-token-prompt.md). Nextcloud side written and tested in headless Chrome with a fake camera and mock answers (valid tag, refused tag,
   foreign QR, tag only, face and tag together, face answering late, server error): one booking each time, no request for a foreign QR. NOT tested:
@@ -505,3 +505,11 @@ PHP inside the container. To read the real error behind an empty `verify` messag
   and pass files renamed for the cache. The `.git` marker directory in each kdvn_ app folder on .247 (created by hand 2026-12-16 with approval)
   hides the apps from the "Apps missing compatible version" list; see docs/deploy-apps.md. Deploy of all of this: pending Thanh's word; new route
   touch#badge needs `apachectl -k graceful` after the copy (as on 2026-11-27).
+  Result 2026-12-16 late: Thanh tested the name tag QR end to end against the Odoo demo (thcn-demo, https://demo-odoo19.kinden.com.vn, module
+  kdvn_badge_scan 19.0.0.1.0, tag token `KDVN1.<token>`, API POST /kdvn_face/ext/badge): worked well. The Visitors `face_url` on .247 now points at the demo
+  Odoo; `badge_enabled` was switched on by Thanh for the test. Production decision for tags in Odoo 12 (kderp_employee_card still prints the Badge ID as QR) is open.
+  Known limit: Odoo counts 10 unknown answers per minute per client = all screens together. Pass look not yet checked live on a phone; Vision print not checked in Nextcloud.
+- Open (2026-12-16): the receptionist may miss the Talk message about a waiting guest. Proposed, not built: chime + banner + tab title on the reception desk page
+  (it already refreshes every 10 s, no sound today), a reminder after about 3 minutes (flag in the distributed cache, no migration), Talk settings for the
+  receptionists (All messages, sounds, Important conversation; Vietnamese steps given to Thanh), `@all` untested. Mockup first, waiting for Thanh's answer on which
+  device she watches (desk PC or phone).

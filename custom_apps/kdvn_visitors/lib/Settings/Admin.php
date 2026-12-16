@@ -28,7 +28,7 @@ class Admin implements ISettings {
 	}
 
 	public function getForm(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'admin');
+		Util::addScript(Application::APP_ID, 'admin-2');
 		Util::addStyle(Application::APP_ID, 'admin');
 
 		return new TemplateResponse(Application::APP_ID, 'admin', [
@@ -61,6 +61,7 @@ class Admin implements ISettings {
 			'displayCreatedAt' => $this->settings->displayKeyCreatedAt(),
 			'faceEnabled' => $this->settings->faceEnabled(),
 			'faceUrl' => $this->settings->faceUrl(),
+			'badgeEnabled' => $this->settings->badgeEnabled(),
 			'hasFaceKey' => $this->settings->hasFaceKey(),
 			'faceSettingsUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.save_face'),
 			'testFaceUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.test_face'),

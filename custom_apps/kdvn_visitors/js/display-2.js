@@ -20,19 +20,19 @@
 			title: 'Lịch phòng họp', comingUp: 'Sắp tới', bookings: '{n} lịch đặt', oneBooking: '1 lịch đặt', noMoreToday: 'Hôm nay không còn cuộc họp nào', nextDays: 'Những ngày tới', guestVisit: 'Tiếp khách', free: 'Trống', freeUntil: 'Trống đến {time}', freeRest: 'Trống đến hết ngày', guestWaiting: 'Khách đã đến, họp lúc {time}',
 			busyUntil: 'Đang họp đến {time}', today: 'Hôm nay', tomorrow: 'Ngày mai', none: 'Chưa có lịch đặt phòng',
 			guests: 'Khách: {list}', guestCount: '{n} khách', arrived: '{n} đã đến', booked: 'Đã đặt', allDay: 'Cả ngày',
-			seats: '{n} chỗ', details: 'Chi tiết', bookNow: 'Đặt ngay', close: 'Đóng', bookTitle: 'Đặt {room}', freeUntilLong: 'Trống đến {time}', roomFreeRest: 'Trống đến hết ngày', howLong: 'Họp bao lâu?', minutes: '{n} phút', tryAgain: 'Thử lại', faceFailed: 'Chưa nhận ra bạn', noPhoto: 'Ảnh chỉ được dùng để nhận diện rồi bỏ đi, không được lưu ở đâu cả.', bookingOnly: 'Chỉ lịch đặt phòng được lưu, trong lịch của bạn.', identFace: 'Camera sẽ nhận diện khuôn mặt của bạn', identPhone: 'Bạn sẽ quét mã QR bằng điện thoại và xác nhận', qrTitle: 'Quét bằng điện thoại', qrHelp: 'Mở camera hoặc ứng dụng Nextcloud, quét mã, rồi bấm Xác nhận trên điện thoại ({from}–{to}).', waitingPhone: 'Đang chờ điện thoại…', qrExpired: 'Mã đã hết hạn, hãy thử lại', back: 'Quay lại', cancel: 'Hủy', usePhone: 'Dùng điện thoại', faceHint: 'Hãy nhìn vào camera', faceUnknown: 'Chưa nhận ra, hãy nhìn thẳng vào camera', faceMany: 'Chỉ một người trước camera', faceAmbiguous: 'Có người trông giống nhau: hãy dùng điện thoại', hello: 'Xin chào {name}', confirmBook: 'Đặt phòng {from}–{to}', booking: 'Đang đặt…', bookedOk: 'Đã đặt xong', bookedOkLine: '{room} là của bạn đến {time}', takenNow: 'Vừa có người đặt phòng này', bookFailed: 'Không đặt được', tooShort: 'Phòng sắp có cuộc họp, không đủ thời gian', today2: 'Hôm nay', updated: 'Cập nhật {time}', offline: 'Mất kết nối – đang thử lại', noRooms: 'Chưa có phòng họp nào.',
+			seats: '{n} chỗ', details: 'Chi tiết', bookNow: 'Đặt ngay', close: 'Đóng', bookTitle: 'Đặt {room}', freeUntilLong: 'Trống đến {time}', roomFreeRest: 'Trống đến hết ngày', howLong: 'Họp bao lâu?', minutes: '{n} phút', badgeHint: 'Hoặc đưa mặt sau thẻ nhân viên (mã QR) vào camera', identBoth: 'Camera nhận diện khuôn mặt hoặc đọc mã QR trên thẻ nhân viên của bạn', identBadge: 'Đưa mặt sau thẻ nhân viên (mã QR) vào camera', noPhotoBadge: 'Ảnh chỉ dùng để nhận diện rồi bỏ đi. Với thẻ, chỉ nội dung mã QR được gửi đi.', badgeOnlyNote: 'Chỉ nội dung mã QR được gửi đi, không gửi ảnh.', faceFailedBadge: 'Thử lại, hoặc đưa mặt sau thẻ nhân viên (mã QR) vào camera.', badgeBad: 'Thẻ này không dùng được. Hãy liên hệ Hành chính (GA) để lấy thẻ mới. Bạn vẫn có thể dùng khuôn mặt hoặc điện thoại.', badgeUsed: 'Bằng thẻ nhân viên', tryAgain: 'Thử lại', faceFailed: 'Chưa nhận ra bạn', noPhoto: 'Ảnh chỉ được dùng để nhận diện rồi bỏ đi, không được lưu ở đâu cả.', bookingOnly: 'Chỉ lịch đặt phòng được lưu, trong lịch của bạn.', identFace: 'Camera sẽ nhận diện khuôn mặt của bạn', identPhone: 'Bạn sẽ quét mã QR bằng điện thoại và xác nhận', qrTitle: 'Quét bằng điện thoại', qrHelp: 'Mở camera hoặc ứng dụng Nextcloud, quét mã, rồi bấm Xác nhận trên điện thoại ({from}–{to}).', waitingPhone: 'Đang chờ điện thoại…', qrExpired: 'Mã đã hết hạn, hãy thử lại', back: 'Quay lại', cancel: 'Hủy', usePhone: 'Dùng điện thoại', faceHint: 'Hãy nhìn vào camera', faceUnknown: 'Chưa nhận ra, hãy nhìn thẳng vào camera', faceMany: 'Chỉ một người trước camera', faceAmbiguous: 'Có người trông giống nhau: hãy dùng điện thoại', hello: 'Xin chào {name}', confirmBook: 'Đặt phòng {from}–{to}', booking: 'Đang đặt…', bookedOk: 'Đã đặt xong', bookedOkLine: '{room} là của bạn đến {time}', takenNow: 'Vừa có người đặt phòng này', bookFailed: 'Không đặt được', tooShort: 'Phòng sắp có cuộc họp, không đủ thời gian', today2: 'Hôm nay', updated: 'Cập nhật {time}', offline: 'Mất kết nối – đang thử lại', noRooms: 'Chưa có phòng họp nào.',
 		},
 		en: {
 			title: 'Meeting rooms', comingUp: 'Coming up', bookings: '{n} bookings', oneBooking: '1 booking', noMoreToday: 'No more meetings today', nextDays: 'Next days', guestVisit: 'Guest visit', free: 'Free', freeUntil: 'Free until {time}', freeRest: 'Free for today', guestWaiting: 'Guest waiting, meeting at {time}',
 			busyUntil: 'In use until {time}', today: 'Today', tomorrow: 'Tomorrow', none: 'No bookings',
 			guests: 'Guests: {list}', guestCount: '{n} guests', arrived: '{n} arrived', booked: 'Booked', allDay: 'All day',
-			seats: '{n} seats', details: 'Details', bookNow: 'Book now', close: 'Close', bookTitle: 'Book {room}', freeUntilLong: 'Free until {time}', roomFreeRest: 'Free for the rest of the day', howLong: 'How long?', minutes: '{n} min', tryAgain: 'Try again', faceFailed: 'We could not recognise you', noPhoto: 'Your picture is only used to recognise you, then discarded. It is not saved anywhere.', bookingOnly: 'Only the booking is saved, in your calendar.', identFace: 'The camera will recognise your face', identPhone: 'You will scan a QR code with your phone and confirm', qrTitle: 'Scan with your phone', qrHelp: 'Open the camera or the Nextcloud app, scan, then tap Confirm on your phone ({from}–{to}).', waitingPhone: 'Waiting for your phone…', qrExpired: 'The code expired, try again', back: 'Back', cancel: 'Cancel', usePhone: 'Use my phone instead', faceHint: 'Look at the camera', faceUnknown: 'Not recognised yet, look straight at the camera', faceMany: 'One person in front of the camera, please', faceAmbiguous: 'Several people look alike: use your phone', hello: 'Hello {name}', confirmBook: 'Book {from}–{to}', booking: 'Booking…', bookedOk: 'Booked', bookedOkLine: '{room} is yours until {time}', takenNow: 'Someone just booked this room', bookFailed: 'Could not book', tooShort: 'A meeting starts soon, not enough time to book', today2: 'Today', updated: 'Updated {time}', offline: 'Connection lost, retrying', noRooms: 'No meeting rooms yet.',
+			seats: '{n} seats', details: 'Details', bookNow: 'Book now', close: 'Close', bookTitle: 'Book {room}', freeUntilLong: 'Free until {time}', roomFreeRest: 'Free for the rest of the day', howLong: 'How long?', minutes: '{n} min', badgeHint: 'Or hold the QR side of your name tag in front of the camera', identBoth: 'The camera recognises your face or reads the QR code on your name tag', identBadge: 'Hold the QR side of your name tag in front of the camera', noPhotoBadge: 'Your picture is only used to recognise you, then discarded. For a name tag only the text of its QR code is sent.', badgeOnlyNote: 'Only the text of the QR code is sent, never a picture.', faceFailedBadge: 'Try again, or hold the QR side of your name tag in front of the camera.', badgeBad: 'This name tag cannot be used. Contact General Affairs for a new one. You can still use your face or your phone.', badgeUsed: 'By name tag', tryAgain: 'Try again', faceFailed: 'We could not recognise you', noPhoto: 'Your picture is only used to recognise you, then discarded. It is not saved anywhere.', bookingOnly: 'Only the booking is saved, in your calendar.', identFace: 'The camera will recognise your face', identPhone: 'You will scan a QR code with your phone and confirm', qrTitle: 'Scan with your phone', qrHelp: 'Open the camera or the Nextcloud app, scan, then tap Confirm on your phone ({from}–{to}).', waitingPhone: 'Waiting for your phone…', qrExpired: 'The code expired, try again', back: 'Back', cancel: 'Cancel', usePhone: 'Use my phone instead', faceHint: 'Look at the camera', faceUnknown: 'Not recognised yet, look straight at the camera', faceMany: 'One person in front of the camera, please', faceAmbiguous: 'Several people look alike: use your phone', hello: 'Hello {name}', confirmBook: 'Book {from}–{to}', booking: 'Booking…', bookedOk: 'Booked', bookedOkLine: '{room} is yours until {time}', takenNow: 'Someone just booked this room', bookFailed: 'Could not book', tooShort: 'A meeting starts soon, not enough time to book', today2: 'Today', updated: 'Updated {time}', offline: 'Connection lost, retrying', noRooms: 'No meeting rooms yet.',
 		},
 		ja: {
 			title: '会議室予約状況', comingUp: '今後の予定', bookings: '予約{n}件', oneBooking: '予約1件', noMoreToday: '本日の予定はこれ以上ありません', nextDays: '今後の日程', guestVisit: '来客対応', free: '空き', freeUntil: '{time}まで空き', freeRest: '本日は空き', guestWaiting: '来訪者到着済み、{time}開始',
 			busyUntil: '{time}まで使用中', today: '今日', tomorrow: '明日', none: '予約はありません',
 			guests: '来訪者：{list}', guestCount: '来訪者{n}名', arrived: '{n}名到着', booked: '予約済み', allDay: '終日',
-			seats: '{n}名', details: '詳細', bookNow: '今すぐ予約', close: '閉じる', bookTitle: '{room}を予約', freeUntilLong: '{time}まで空き', roomFreeRest: '本日は空き', howLong: '利用時間', minutes: '{n}分', tryAgain: 'もう一度', faceFailed: '認識できませんでした', noPhoto: '写真は本人確認にのみ使用し、すぐに破棄します。どこにも保存されません。', bookingOnly: '保存されるのは予約のみ（あなたのカレンダー）です。', identFace: 'カメラで顔を認識します', identPhone: 'スマートフォンでQRコードを読み取り、確定します', qrTitle: 'スマートフォンで読み取り', qrHelp: 'カメラまたはNextcloudアプリで読み取り、スマートフォンで「確定」を押してください（{from}–{to}）。', waitingPhone: 'スマートフォンを待っています…', qrExpired: 'コードの期限が切れました。もう一度お試しください', back: '戻る', cancel: 'キャンセル', usePhone: 'スマートフォンを使う', faceHint: 'カメラを見てください', faceUnknown: 'まだ認識できません。カメラをまっすぐ見てください', faceMany: 'カメラの前は一人でお願いします', faceAmbiguous: '似た人がいます。スマートフォンを使ってください', hello: 'こんにちは、{name}さん', confirmBook: '{from}–{to}を予約', booking: '予約中…', bookedOk: '予約しました', bookedOkLine: '{room}を{time}まで使用できます', takenNow: 'たった今、予約されました', bookFailed: '予約できませんでした', tooShort: 'まもなく予定があり、予約できません', today2: '今日', updated: '{time}更新', offline: '接続が切れました。再試行中…', noRooms: '会議室がまだありません。',
+			seats: '{n}名', details: '詳細', bookNow: '今すぐ予約', close: '閉じる', bookTitle: '{room}を予約', freeUntilLong: '{time}まで空き', roomFreeRest: '本日は空き', howLong: '利用時間', minutes: '{n}分', badgeHint: '社員証の裏面（QRコード）をカメラにかざしても利用できます', identBoth: 'カメラで顔認識、または社員証のQRコードを読み取ります', identBadge: '社員証の裏面（QRコード）をカメラにかざしてください', noPhotoBadge: '写真は本人確認にのみ使用し、すぐに破棄します。社員証の場合、QRコードの文字列のみ送信されます。', badgeOnlyNote: 'QRコードの文字列のみ送信され、写真は送信されません。', faceFailedBadge: 'もう一度お試しください。または社員証の裏面（QRコード）をカメラにかざしてください。', badgeBad: 'この社員証は使用できません。総務で新しい社員証を受け取ってください。顔認証またはスマートフォンは引き続き使えます。', badgeUsed: '社員証で認証', tryAgain: 'もう一度', faceFailed: '認識できませんでした', noPhoto: '写真は本人確認にのみ使用し、すぐに破棄します。どこにも保存されません。', bookingOnly: '保存されるのは予約のみ（あなたのカレンダー）です。', identFace: 'カメラで顔を認識します', identPhone: 'スマートフォンでQRコードを読み取り、確定します', qrTitle: 'スマートフォンで読み取り', qrHelp: 'カメラまたはNextcloudアプリで読み取り、スマートフォンで「確定」を押してください（{from}–{to}）。', waitingPhone: 'スマートフォンを待っています…', qrExpired: 'コードの期限が切れました。もう一度お試しください', back: '戻る', cancel: 'キャンセル', usePhone: 'スマートフォンを使う', faceHint: 'カメラを見てください', faceUnknown: 'まだ認識できません。カメラをまっすぐ見てください', faceMany: 'カメラの前は一人でお願いします', faceAmbiguous: '似た人がいます。スマートフォンを使ってください', hello: 'こんにちは、{name}さん', confirmBook: '{from}–{to}を予約', booking: '予約中…', bookedOk: '予約しました', bookedOkLine: '{room}を{time}まで使用できます', takenNow: 'たった今、予約されました', bookFailed: '予約できませんでした', tooShort: 'まもなく予定があり、予約できません', today2: '今日', updated: '{time}更新', offline: '接続が切れました。再試行中…', noRooms: '会議室がまだありません。',
 		},
 	}
 
@@ -310,6 +310,8 @@
 
 		const DURATIONS = [15, 30, 60]
 		const faceUrl = root.dataset.faceUrl || ''
+		const badgeUrl = root.dataset.badgeUrl || '' // set when the name tag QR is switched on (needs jsQR on the page)
+		const BADGE_FORMAT = /^KDVN1\.[A-Za-z0-9_-]{16,64}$/ // the text a name tag QR carries; anything else is ignored in the browser
 		const isFree = (room, now) => !room.bookings.some(b => b.start <= now && b.end > now)
 			&& !room.bookings.some(b => b.start > now && b.start - now <= EARLY_WINDOW && b.arrived && b.arrivedAt && b.arrivedAt <= now)
 		/** Seconds the room stays free from now (null = for the rest of the shown period). */
@@ -402,13 +404,14 @@
 							type: 'button', class: 'kd-chip' + (sheet.minutes === m ? ' is-on' : ''), disabled: !fits(m),
 							onclick: () => { sheet.minutes = m; drawSheet() },
 						}, t('minutes', { n: m })))),
-						h('p', { class: 'kd-sheet__hint' }, faceUrl ? t('identFace') : t('identPhone')),
-						h('p', { class: 'kd-sheet__hint kd-privacy' }, faceUrl ? t('noPhoto') : t('bookingOnly')))
+						h('p', { class: 'kd-sheet__hint' }, faceUrl && badgeUrl ? t('identBoth') : faceUrl ? t('identFace') : badgeUrl ? t('identBadge') : t('identPhone')),
+						h('p', { class: 'kd-sheet__hint kd-privacy' }, faceUrl ? t(badgeUrl ? 'noPhotoBadge' : 'noPhoto') : badgeUrl ? t('badgeOnlyNote') : t('bookingOnly')))
 					foot.push(h('button', { type: 'button', class: 'kd-btn kd-btn--primary kd-btn--big', onclick: startIdentify },
 						t('confirmBook', { from: fmtTime(now), to: fmtTime(end) })))
 				}
 			} else if (sheet.step === 'facefail') {
 				body.push(h('p', { class: 'kd-sheet__sub kd-failmsg' }, sheet.failMsg || t('faceFailed')))
+				if (badgeUrl && sheet.failMsg !== t('badgeBad')) body.push(h('p', { class: 'kd-sheet__sub kd-failmsg' }, t('faceFailedBadge')))
 				foot.push(h('div', { class: 'kd-split' },
 					h('button', { type: 'button', class: 'kd-btn kd-btn--primary kd-btn--big', onclick: startFace }, t('tryAgain')),
 					h('button', { type: 'button', class: 'kd-btn kd-btn--big', onclick: startQr }, t('usePhone'))))
@@ -424,9 +427,10 @@
 				foot.push(h('button', { type: 'button', class: 'kd-btn kd-btn--big', onclick: () => backToChoose() }, t('back')))
 			} else if (sheet.step === 'face') {
 				sheet.refs.video = h('video', { class: 'kd-cam__video', autoplay: true, muted: true, playsinline: true })
-				sheet.refs.hint = h('p', { class: 'kd-sheet__sub kd-cam__hint' }, t('faceHint'))
+				sheet.refs.hint = h('p', { class: 'kd-sheet__sub kd-cam__hint' }, faceUrl ? t('faceHint') : t('identBadge'))
 				body.push(h('div', { class: 'kd-cam' }, h('div', { class: 'kd-cam__oval' }, sheet.refs.video), sheet.refs.hint,
-					h('p', { class: 'kd-sheet__hint kd-privacy' }, t('noPhoto'))))
+					faceUrl && badgeUrl ? h('p', { class: 'kd-sheet__sub kd-cam__hint kd-cam__hint2' }, t('badgeHint')) : null,
+					h('p', { class: 'kd-sheet__hint kd-privacy' }, faceUrl ? t(badgeUrl ? 'noPhotoBadge' : 'noPhoto') : t('badgeOnlyNote'))))
 				foot.push(h('div', { class: 'kd-split' },
 					h('button', { type: 'button', class: 'kd-btn kd-btn--big', onclick: () => backToChoose() }, t('cancel')),
 					h('button', { type: 'button', class: 'kd-btn kd-btn--big', onclick: startQr }, t('usePhone'))))
@@ -443,7 +447,7 @@
 
 		function startIdentify() {
 			lastTouch = Date.now()
-			if (faceUrl) startFace(); else startQr()
+			if (faceUrl || badgeUrl) startFace(); else startQr()
 		}
 
 		// ---- QR code + phone
@@ -499,7 +503,8 @@
 			drawSheet()
 		}
 
-		// ---- face (needs data-face-url: the server compares the picture with the enrolled faces; nothing is kept here)
+		// ---- camera: face (needs data-face-url: the server compares the picture with the enrolled faces; nothing is kept here)
+		// and/or name tag (needs data-badge-url: the QR is read here in the browser, only its text goes to the server)
 
 		async function startFace() {
 			stopIdentify()
@@ -510,7 +515,10 @@
 			let stopped = false
 			let stream = null
 			let timer = null
-			sheet.cancel = () => { stopped = true; clearTimeout(timer); if (stream) stream.getTracks().forEach(track => track.stop()) }
+			let badgeTimer = null
+			let identified = false // a name tag is being checked: pause the face pictures
+			let helloStarted = false // the first of face / tag that is accepted wins; the other is ignored
+			sheet.cancel = () => { stopped = true; clearTimeout(timer); clearTimeout(badgeTimer); if (stream) stream.getTracks().forEach(track => track.stop()) }
 			try {
 				stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false })
 				if (stopped || sheet !== mine) { stream.getTracks().forEach(track => track.stop()); return }
@@ -524,6 +532,8 @@
 			const giveUpAt = Date.now() + 15 * 1000 // Odoo's advice: about one frame a second, stop after 10-15 s
 			const tick = async () => {
 				if (stopped || sheet !== mine) return
+				if (helloStarted) return
+				if (identified) { timer = setTimeout(tick, 500); return } // a tag is being checked: pause the face pictures, keep the chain
 				if (Date.now() > giveUpAt) { faceFailed(t('faceFailed')); return }
 				try {
 					const video = mine.refs.video
@@ -539,8 +549,10 @@
 					const res = await post(faceUrl, form)
 					const answer = await res.json()
 					if (stopped || sheet !== mine) return
+					if (helloStarted) return // a tag was accepted meanwhile: the countdown is running
+					if (identified) { timer = setTimeout(tick, 500); return } // a tag is being checked meanwhile: its answer decides
 					if (answer.state === 'ok') { hello(answer); return }
-					if (answer.state === 'error' || answer.state === 'off') { startQr(); return } // face service unavailable: the phone still works
+					if (answer.state === 'error' || answer.state === 'off') { if (badgeUrl) return; startQr(); return } // face service unavailable: the tag (if on) keeps looking, else the phone
 					if (answer.state === 'ambiguous') { faceFailed(t('faceAmbiguous')); return }
 					if (answer.state !== 'wait') mine.refs.hint.textContent = answer.state === 'many' ? t('faceMany') : answer.state === 'none' ? t('faceHint') : t('faceUnknown')
 				} catch (e) { /* try again */ }
@@ -548,17 +560,65 @@
 			}
 			// "Hello X (3, 2, 1)": a moment to cancel before the room is booked, like the attendance kiosk.
 			const hello = answer => {
+				if (helloStarted) return
+				helloStarted = true
+				identified = true
 				let n = 3
 				const count = () => {
 					if (stopped || sheet !== mine) return
-					if (n === 0) { stopped = true; if (stream) stream.getTracks().forEach(track => track.stop()); submitBooking(answer.ticket, answer.name); return }
-					mine.refs.hint.textContent = t('hello', { name: answer.name }) + ' (' + n + ')'
+					if (n === 0) { stopped = true; clearTimeout(badgeTimer); if (stream) stream.getTracks().forEach(track => track.stop()); submitBooking(answer.ticket, answer.name); return }
+					mine.refs.hint.textContent = t('hello', { name: answer.name }) + ' (' + n + ')' + (answer.via === 'badge' ? ' · ' + t('badgeUsed') : '')
 					n--
 					timer = setTimeout(count, 1000)
 				}
 				count()
 			}
-			tick()
+			// Name tag: look for a QR about four times a second, in the browser. A QR that is not ours is ignored without a word.
+			const scan = document.createElement('canvas')
+			const scanCtx = scan.getContext('2d', { willReadFrequently: true })
+			const lookForBadge = async () => {
+				if (stopped || sheet !== mine || identified) return
+				if (Date.now() > giveUpAt) { faceFailed(t('faceFailed')); return }
+				const video = mine.refs.video
+				if (video.readyState >= 2 && window.jsQR && video.videoWidth > 0) {
+					const w = Math.min(640, video.videoWidth)
+					const hgt = Math.round(w * video.videoHeight / video.videoWidth)
+					scan.width = w
+					scan.height = hgt
+					scanCtx.drawImage(video, 0, 0, w, hgt)
+					const found = window.jsQR(scanCtx.getImageData(0, 0, w, hgt).data, w, hgt, { inversionAttempts: 'dontInvert' })
+					if (found && BADGE_FORMAT.test(found.data)) {
+						identified = true // stop the face pictures while the tag is checked
+						const answer = await checkBadge(found.data)
+						if (stopped || sheet !== mine) return
+						if (answer.state === 'ok') { answer.via = 'badge'; hello(answer); return }
+						if (answer.state === 'unknown') { faceFailed(t('badgeBad')); return }
+						identified = false // wait / error / off: keep looking (the face chain carries on by itself)
+						if (answer.state === 'error' || answer.state === 'off') {
+							if (!faceUrl) { startQr(); return } // tag only and Odoo not answering: the phone still works
+							answerPause = 5000 // face carries on; do not hammer the server while the tag stays in view
+						}
+					}
+				}
+				badgeTimer = setTimeout(lookForBadge, answerPause)
+				answerPause = 250
+			}
+			let answerPause = 250
+			async function checkBadge(token) {
+				try {
+					const form = new FormData()
+					form.set('token', token)
+					form.set('roomId', String(mine.roomId))
+					form.set('minutes', String(mine.minutes))
+					if (params.get('building')) form.set('building', params.get('building'))
+					const res = await post(badgeUrl, form)
+					const answer = await res.json()
+					if (answer.state === 'wait') answerPause = 1000
+					return answer
+				} catch (e) { return { state: 'wait' } }
+			}
+			if (faceUrl) tick()
+			if (badgeUrl) lookForBadge()
 		}
 
 		// ---- the booking itself

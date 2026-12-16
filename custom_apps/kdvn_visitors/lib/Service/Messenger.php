@@ -128,6 +128,20 @@ class Messenger {
 		$this->toReception('rc_problem', $visit, ['reason' => $reasonText]);
 	}
 
+	/** Tells a person that their name tag just booked a room on a touch screen (so a lost or copied tag shows up). Never blocks the booking. */
+	public function touchBookedByBadge(string $uid, string $roomName, int $start, int $end): void {
+		try {
+			$lang = $this->langOf($uid);
+			$this->talk->send($uid, Texts::get($lang, 'talk_touch_badge', [
+				'room' => $roomName,
+				'from' => $this->formatter->time($start, $uid, $lang),
+				'to' => $this->formatter->time($end, $uid, $lang),
+			]));
+		} catch (\Throwable) {
+			// a failed message must not undo a booking
+		}
+	}
+
 	// ------------------------------------------------------------ helpers
 
 	private function toReception(string $key, array $visit, array $extra = [], bool $withDetails = false): void {

@@ -268,6 +268,7 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 	</p>
 	<div class="kv-face-form">
 		<label class="kv-admin-check"><input type="checkbox" id="kv-face-enabled" <?php if ($_['faceEnabled']) { p('checked'); } ?>> Use face recognition on touch screens</label>
+		<label class="kv-admin-check"><input type="checkbox" id="kv-badge-enabled" <?php if ($_['badgeEnabled']) { p('checked'); } ?>> Also accept the QR code on the back of the name tag (works without face recognition; uses the same Odoo address and key; Odoo has its own switch "Badge API")</label>
 		<label>Odoo address (no path)
 			<input type="text" id="kv-face-url" placeholder="https://odoo.example.com" autocomplete="off" value="<?php p($_['faceUrl']); ?>">
 		</label>

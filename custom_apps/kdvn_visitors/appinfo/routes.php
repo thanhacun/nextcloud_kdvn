@@ -34,6 +34,7 @@ return [
 		['name' => 'touch#show', 'url' => '/touch/{key}', 'verb' => 'GET'],
 		['name' => 'touch#data', 'url' => '/touch/{key}/data', 'verb' => 'GET'],
 		['name' => 'touch#face', 'url' => '/touch/{key}/face', 'verb' => 'POST'],
+		['name' => 'touch#badge', 'url' => '/touch/{key}/badge', 'verb' => 'POST'],
 		['name' => 'touch#claim', 'url' => '/touch/{key}/claim', 'verb' => 'POST'],
 		['name' => 'touch#claim_status', 'url' => '/touch/{key}/claim/{nonce}', 'verb' => 'GET'],
 		['name' => 'touch#book', 'url' => '/touch/{key}/book', 'verb' => 'POST'],

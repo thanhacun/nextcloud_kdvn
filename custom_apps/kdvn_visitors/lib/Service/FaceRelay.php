@@ -19,7 +19,11 @@ use OCP\IUser;
 class FaceRelay {
 	public const PATH = '/kdvn_face/ext/identify';
 	public const MAX_BYTES = 300000;
+	public const BADGE_PATH = '/kdvn_face/ext/badge';
+	/** The text a name tag QR carries: a prefix and a long random code (never the staff code). */
+	public const BADGE_FORMAT = '/^KDVN1\.[A-Za-z0-9_-]{16,64}$/';
 	private const STATES = ['none', 'many', 'unknown', 'ambiguous', 'ok'];
+	private const BADGE_STATES = ['unknown', 'ok'];
 
 	public function __construct(
 		private AppSettings $settings,
@@ -45,16 +49,43 @@ class FaceRelay {
 			// Odoo is on the company network; Nextcloud blocks private addresses unless allowed per request (as for Talk).
 			'nextcloud' => ['allow_local_address' => true],
 		]);
+		return $this->read($response, self::STATES);
+	}
+
+	/**
+	 * Asks Odoo who owns a name tag token (POST /kdvn_face/ext/badge, form field `token`). Odoo answers {state: ok|unknown, login, name};
+	 * "unknown" covers unknown, withdrawn and user-less tags alike. The token is never logged.
+	 *
+	 * @return array{state: string, login?: string, name?: string}
+	 * @throws \RuntimeException as for identify()
+	 */
+	public function lookupBadge(string $token): array {
+		$key = $this->settings->faceKey();
+		if (!$this->settings->badgeReady() || $key === '') {
+			throw new \RuntimeException('Name tag scanning is not set up.');
+		}
+		$response = $this->clientService->newClient()->request('POST', $this->settings->faceUrl() . self::BADGE_PATH, [
+			'headers' => ['X-KDVN-Key' => $key, 'Accept' => 'application/json'],
+			'form_params' => ['token' => $token],
+			'timeout' => 6,
+			'http_errors' => false,
+			'nextcloud' => ['allow_local_address' => true],
+		]);
+		return $this->read($response, self::BADGE_STATES);
+	}
+
+	/** @param list<string> $states */
+	private function read(\OCP\Http\Client\IResponse $response, array $states): array {
 		$status = $response->getStatusCode();
 		if ($status === 403) {
-			throw new \RuntimeException('Odoo refused the key, or face recognition is switched off in Odoo.');
+			throw new \RuntimeException('Odoo refused the key, or this feature is switched off in Odoo.');
 		}
 		if ($status === 429) {
-			throw new \RuntimeException('Odoo says too many requests.', 429); // the screen just waits for the next frame
+			throw new \RuntimeException('Odoo says too many requests.', 429); // the screen just waits and tries again
 		}
 		$body = $response->getBody();
 		$data = json_decode(is_string($body) ? $body : (string)stream_get_contents($body), true);
-		if ($status !== 200 || !is_array($data) || !in_array($data['state'] ?? null, self::STATES, true)) {
+		if ($status !== 200 || !is_array($data) || !in_array($data['state'] ?? null, $states, true)) {
 			throw new \RuntimeException('Odoo answered with an unexpected reply (HTTP ' . $status . ').');
 		}
 		return $data;

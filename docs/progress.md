@@ -495,3 +495,13 @@ PHP inside the container. To read the real error behind an empty `verify` messag
 - Deploy: git pull + docker cp of js/kiosk.js, js/display.js, css/kiosk.css; no version bump, no occ upgrade. Devices need
   site data cleared (6-month cache gotcha, deploy-apps.md). Not yet seen on the real iPad; checked with `node --check` only.
 - Open: test on the iPad with and without `&sensors=1`, in vi/en/ja.
+
+- 2026-12-16 (evening, not deployed): kdvn_visitors guest pass restyled like the "Visitor card" mockup (option D); name tag QR as a room-booking
+  fallback on the touch screen (face, tag, phone in that order; mockup docs/mockups/kdvn_visitors-badge-mockup.html, Odoo prompt
+  docs/odoo-badge-token-prompt.md). Nextcloud side written and tested in headless Chrome with a fake camera and mock answers (valid tag, refused tag,
+  foreign QR, tag only, face and tag together, face answering late, server error): one booking each time, no request for a foreign QR. NOT tested:
+  PHP at run time (only `php -l`), the real Odoo endpoint (does not exist yet), a real camera and a printed tag, the Talk message.
+  kdvn_notice: sticky widgets locked (lock-2.js, checkbox disabled in Customize; worked on production), admin-2.js renamed (cache). Visitors admin
+  and pass files renamed for the cache. The `.git` marker directory in each kdvn_ app folder on .247 (created by hand 2026-12-16 with approval)
+  hides the apps from the "Apps missing compatible version" list; see docs/deploy-apps.md. Deploy of all of this: pending Thanh's word; new route
+  touch#badge needs `apachectl -k graceful` after the copy (as on 2026-11-27).

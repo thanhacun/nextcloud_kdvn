@@ -525,14 +525,24 @@ class AppSettings {
 		return $this->faceEnabled() && $this->faceUrl() !== '' && $this->hasFaceKey();
 	}
 
+	/** The name tag QR is accepted on touch screens (same Odoo address and key as the face check; Odoo has its own switch too). */
+	public function badgeEnabled(): bool {
+		return $this->config->getValueString(self::APP, 'badge_enabled', '0') === '1';
+	}
+
+	public function badgeReady(): bool {
+		return $this->badgeEnabled() && $this->faceUrl() !== '' && $this->hasFaceKey();
+	}
+
 	/** @param string|null $key null or '' keeps the saved key */
-	public function setFace(bool $enabled, string $url, ?string $key): void {
+	public function setFace(bool $enabled, string $url, ?string $key, bool $badge = false): void {
 		$url = rtrim(trim($url), '/');
 		if ($url !== '' && !preg_match('#^https?://[^/\s]+$#i', $url)) {
 			throw new UserError('Use the Odoo address without a path, for example https://odoo.example.com');
 		}
 		$this->config->setValueString(self::APP, 'face_url', $url);
 		$this->config->setValueString(self::APP, 'face_enabled', $enabled ? '1' : '0');
+		$this->config->setValueString(self::APP, 'badge_enabled', $badge ? '1' : '0');
 		if ($key !== null && trim($key) !== '') {
 			$this->config->setValueString(self::APP, 'face_key', $this->crypto->encrypt(trim($key)), false, true);
 		}

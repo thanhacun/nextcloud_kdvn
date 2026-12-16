@@ -197,9 +197,9 @@ class SettingsApiController extends Controller {
 	}
 
 	/** Face recognition (Odoo) settings. An empty key keeps the saved one. */
-	public function saveFace(bool $faceEnabled = false, string $faceUrl = '', string $faceKey = ''): DataResponse {
+	public function saveFace(bool $faceEnabled = false, string $faceUrl = '', string $faceKey = '', bool $badgeEnabled = false): DataResponse {
 		try {
-			$this->settings->setFace($faceEnabled, $faceUrl, $faceKey);
+			$this->settings->setFace($faceEnabled, $faceUrl, $faceKey, $badgeEnabled);
 		} catch (UserError $e) {
 			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -213,7 +213,16 @@ class SettingsApiController extends Controller {
 		} catch (\Throwable $e) {
 			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);
 		}
-		return new DataResponse(['ok' => true, 'state' => $answer['state']]);
+		$result = ['ok' => true, 'state' => $answer['state']];
+		if ($this->settings->badgeReady()) {
+			// A made-up tag: Odoo answers "unknown" when the Badge API is on; a 403 means it is switched off there.
+			try {
+				$result['badge'] = $this->face->lookupBadge('KDVN1.connection-test-not-a-real-tag')['state'];
+			} catch (\Throwable $e) {
+				return new DataResponse(['message' => 'Face check works, but the name tag check failed: ' . $e->getMessage()], Http::STATUS_BAD_GATEWAY);
+			}
+		}
+		return new DataResponse($result);
 	}
 
 	/** Sends a test Talk message to the admin who clicks the button. */

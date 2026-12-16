@@ -58,6 +58,19 @@ alerts, passes created from Calendar, and public meeting-room displays.
   the 30 s redraw never reloads it. https or a /path only. Stored apart from appearance() because the address can hold a secret
   touch key and appearance() also feeds the public guest pass. Other websites work only if they allow framing.
 
+- Name tag QR on the touch screen (written 2026-12-16, mockup docs/mockups/kdvn_visitors-badge-mockup.html, NOT deployed, Odoo side not built yet:
+  prompt in docs/odoo-badge-token-prompt.md). Appconfig `badge_enabled` (Administration settings > Visitors, next to the face switch; same Odoo
+  address and key; Odoo has its own switch). The touch page then loads jsQR and js/display-2.js looks for a QR about 4 times a second while the camera
+  is open (also when face recognition is off). Only text of the form `KDVN1.<16-64 chars of A-Za-z0-9_->` is accepted in the browser and POSTed to
+  /touch/{key}/badge (TouchController::badge): the server relays it to Odoo `POST /kdvn_face/ext/badge` (form field `token`, header X-KDVN-Key,
+  FaceRelay::lookupBadge) and gets `{state: ok|unknown, login, name}`; ok issues a TouchTicket with via='badge'. The picture of the tag never leaves the
+  browser. Unknown, withdrawn, malformed and user-less tags all answer `unknown` and are throttled (BruteForceProtection action kdvn_visitors_badge);
+  the token is never logged. A booking made with a tag also sends the owner a Talk message (Messenger::touchBookedByBadge, text talk_touch_badge).
+  The tag must carry a random token, NOT the Badge ID (hr.employee.barcode is short and guessable = "type a name").
+- Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-2.js,
+  css/pass-2.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-2.css) follows the mockup "Visitor card"
+  (option D): accent band with VISITOR, logo, name, ruled facts, QR, dark footer with the typed code.
+
 ## Decisions
 - Touch booking has no typed names and no shared login: only a ticket from a verified identity books a room. Do not add a
   "type your name" path back: anyone could then book in any colleague's name (the old first version did, and was dropped).

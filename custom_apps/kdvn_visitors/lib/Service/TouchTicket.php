@@ -29,9 +29,9 @@ class TouchTicket {
 	) {
 	}
 
-	public function issue(string $uid, int $roomId, int $minutes, ?int $building): string {
+	public function issue(string $uid, int $roomId, int $minutes, ?int $building, ?string $via = null): string {
 		$payload = json_encode([
-			'u' => $uid, 'r' => $roomId, 'm' => $minutes, 'b' => $building,
+			'u' => $uid, 'r' => $roomId, 'm' => $minutes, 'b' => $building, 'v' => $via,
 			'e' => time() + self::TICKET_SECONDS,
 			'j' => $this->random->generate(16, ISecureRandom::CHAR_ALPHANUMERIC),
 		], JSON_THROW_ON_ERROR);
@@ -40,7 +40,7 @@ class TouchTicket {
 	}
 
 	/**
-	 * @return array{uid: string, roomId: int, minutes: int, building: ?int}|null null when forged, expired or already used
+	 * @return array{uid: string, roomId: int, minutes: int, building: ?int, via: ?string}|null null when forged, expired or already used
 	 */
 	public function redeem(string $ticket): ?array {
 		$parts = explode('.', $ticket);
@@ -56,7 +56,7 @@ class TouchTicket {
 			return null; // used before
 		}
 		$cache->set('jti-' . $data['j'], 1, self::TICKET_SECONDS + 5);
-		return ['uid' => (string)$data['u'], 'roomId' => (int)$data['r'], 'minutes' => (int)$data['m'], 'building' => $data['b'] === null ? null : (int)$data['b']];
+		return ['uid' => (string)$data['u'], 'roomId' => (int)$data['r'], 'minutes' => (int)$data['m'], 'building' => $data['b'] === null ? null : (int)$data['b'], 'via' => isset($data['v']) ? (string)$data['v'] : null];
 	}
 
 	// ----------------------------------------------------------- claims behind the QR code

@@ -43,7 +43,7 @@ class PassController extends Controller {
 	#[BruteForceProtection(action: 'kdvn_visitors_pass')]
 	#[AnonRateLimit(limit: 30, period: 60)]
 	public function show(string $token): TemplateResponse {
-		Util::addStyle(Application::APP_ID, 'pass');
+		Util::addStyle(Application::APP_ID, 'pass-2');
 		$visit = $this->visits->findByToken($token);
 
 		if ($visit === null) {

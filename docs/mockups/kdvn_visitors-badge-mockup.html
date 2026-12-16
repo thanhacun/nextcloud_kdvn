@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><title>Touch screen: name-tag (badge) scan as the fallback to face ID (mockup)</title>
+<style>
+:root{--bg:#0e110e;--panel:#181c18;--panel2:#212621;--ink:#f2f4f2;--muted:#a3aba3;--line:#2c332c;--green:#017101;--amber:#f0b429}
+*{box-sizing:border-box}
+body{margin:0;background:#dfe3de;font:15px/1.45 system-ui,"Segoe UI",Arial,sans-serif;color:#222;padding:24px 32px 48px}
+h1{margin:0 0 4px;font-size:22px}p.lead{margin:0 0 22px;color:#555;max-width:960px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,560px));gap:30px 34px;align-items:start}
+figure{margin:0}figcaption{margin:8px 2px 0;font-size:13px;color:#444}figcaption b{color:#111}
+.tablet{background:var(--bg);color:var(--ink);border-radius:18px;padding:26px 28px 24px;min-height:410px;box-shadow:0 2px 10px #0004,0 0 0 8px #111;position:relative;overflow:hidden}
+.tablet h3{margin:0 0 2px;font-size:23px}.tablet .sub{margin:0 0 14px;color:var(--muted)}
+.cam{position:relative;height:210px;border-radius:14px;background:#0a0c0a;border:1px solid var(--line);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.cam svg.person{position:absolute;left:18%;bottom:-6px;height:96%;opacity:.55}
+.card{position:absolute;right:11%;top:26%;width:92px;height:138px;border-radius:8px;background:#fff;color:#111;box-shadow:0 2px 8px #0008;padding:8px;text-align:center;transform:rotate(6deg)}
+.card .logo{font-size:9px;font-weight:800;color:var(--green);letter-spacing:.04em;margin-bottom:5px}
+.card .qr{width:62px;height:62px;margin:0 auto;border:1px solid #bbb;padding:3px}
+.card small{display:block;margin-top:6px;font-size:8px;line-height:1.2;color:#555}
+.frame{position:absolute;right:calc(11% - 10px);top:calc(26% - 10px);width:112px;height:158px;border:3px solid var(--amber);border-radius:14px;opacity:.95}
+.frame.ok{border-color:#3ddc84}
+.hint{margin:12px 0 0;font-size:19px;font-weight:700}
+.hint2{margin:4px 0 0;color:var(--muted)}
+.row{display:flex;gap:12px;margin-top:16px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:12px;padding:13px 22px;font-size:17px;font-weight:700}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.privacy{margin-top:14px;color:var(--muted);font-size:13px}
+.chip{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:13px}
+.ok-box{margin-top:16px;padding:18px 20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.ok-box .big{font-size:26px;font-weight:800}.count{font-size:46px;font-weight:800;color:#3ddc84;float:right;line-height:1}
+.warn{margin-top:16px;padding:16px 18px;border-radius:14px;background:#2a2108;border:1px solid #5b4710;color:#ffe29a}
+.back{background:#fff;color:#111;width:216px;height:342px;border-radius:12px;box-shadow:0 2px 8px #0003,0 0 0 1px #0001;padding:16px;text-align:center;font-family:Arial,sans-serif}
+.back .qr{width:112px;height:112px;margin:6px auto;border:1px solid #ccc;padding:4px}
+.back h4{margin:8px 0 2px;font-size:11px}.back p{margin:0;font-size:8.5px;color:#444;line-height:1.35}
+ul{margin:6px 0 0;padding-left:18px}li{margin:3px 0}
+</style></head><body>
+<h1>Touch screen: name tag (QR on the back) as the fallback to face ID</h1>
+<p class="lead">Mockup only, nothing is built. The camera that looks for a face also looks for the QR on the back of the name tag at the same time (read in the browser, no extra device). Only the text of the QR is sent to the server, never a picture of the badge. Order for the person: face, or show the tag, and the phone as the last resort. Names and codes are placeholders; wording follows the screen's vi / en / ja texts (vi shown, en below).</p>
+<div class="grid">
+
+<figure><div class="tablet"><h3>Đặt Phòng họp 3 · 30 phút</h3><p class="sub">Book Meeting room 3 · 30 min</p>
+<div class="cam"><svg class="person" viewBox="0 0 100 125"><circle cx="50" cy="42" r="20" fill="#8d99a3"/><path d="M10 125c0-32 17-46 40-46s40 14 40 46z" fill="#8d99a3"/></svg>
+<div class="frame"></div><div class="card"><div class="logo">KINDEN</div><div class="qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 1h2v2H9zM8 5h3v1H8zM9 9h3v2H9zM13 9h2v3h-2zM16 10h4v2h-4zM9 14h2v3H9zM12 15h3v2h-3zM17 14h3v3h-3zM10 18h3v2h-3zM15 19h4v2h-4z"/></svg></div><small>Mặt sau thẻ<br>Back of the tag</small></div></div>
+<p class="hint">Hãy nhìn vào camera hoặc đưa thẻ nhân viên vào camera</p>
+<p class="hint2">Look at the camera, or hold your name tag (QR side) in front of it</p>
+<div class="row"><button class="btn">Dùng điện thoại</button><button class="btn">Hủy</button></div>
+<p class="privacy">Ảnh chỉ dùng để nhận diện rồi bỏ đi. Với thẻ, chỉ nội dung mã QR được gửi đi.</p></div>
+<figcaption><b>1. Waiting.</b> Same screen as today, plus one line and a small card picture. The camera works on both at once: the face frames go to Odoo as before, and each frame is also checked locally for a QR starting with the company tag prefix.</figcaption></figure>
+
+<figure><div class="tablet"><h3>Đặt Phòng họp 3 · 30 phút</h3><p class="sub">Book Meeting room 3 · 30 min</p>
+<div class="cam"><svg class="person" viewBox="0 0 100 125"><circle cx="50" cy="42" r="20" fill="#8d99a3"/><path d="M10 125c0-32 17-46 40-46s40 14 40 46z" fill="#8d99a3"/></svg><div class="frame ok"></div><div class="card"><div class="logo">KINDEN</div><div class="qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 1h2v2H9zM8 5h3v1H8zM9 9h3v2H9zM13 9h2v3h-2zM16 10h4v2h-4zM9 14h2v3H9zM12 15h3v2h-3zM17 14h3v3h-3zM10 18h3v2h-3zM15 19h4v2h-4z"/></svg></div><small>Mặt sau thẻ<br>Back of the tag</small></div></div>
+<div class="ok-box"><span class="count">3</span><div class="big">Xin chào Nguyễn Văn An</div><div class="hint2">Đặt phòng 14:05–14:35 · Book 14:05–14:35</div><div class="chip">Bằng thẻ nhân viên · by name tag</div></div>
+<div class="row"><button class="btn">Hủy</button></div></div>
+<figcaption><b>2. Tag recognised.</b> Same "Hello X (3, 2, 1) Cancel" as the face path, then the same booking in the person's calendar. The chip says the tag was used. The person also gets a Talk / Nextcloud notice: "Room 3 booked for you 14:05–14:35 from touch screen A".</figcaption></figure>
+
+<figure><div class="tablet"><h3>Chưa nhận ra bạn</h3><p class="sub">We could not recognise you</p>
+<div class="warn">Thử lại, hoặc đưa mặt sau thẻ nhân viên (mã QR) vào camera.<br><span style="opacity:.8">Try again, or hold the QR side of your name tag in front of the camera.</span></div>
+<div class="row"><button class="btn primary">Thử lại</button><button class="btn">Dùng điện thoại</button></div>
+<p class="privacy">Không tự động chuyển sang điện thoại: người dùng chọn.</p></div>
+<figcaption><b>3. Face not recognised after 15 s.</b> Today's screen, with one extra sentence that points to the tag. Try again re-opens the camera (face and tag).</figcaption></figure>
+
+<figure><div class="tablet"><h3>Thẻ này không dùng được</h3><p class="sub">This name tag cannot be used</p>
+<div class="warn">Thẻ đã bị thu hồi hoặc không đúng. Vui lòng liên hệ Hành chính (GA) để lấy thẻ mới. Bạn vẫn có thể dùng khuôn mặt hoặc điện thoại.<br><span style="opacity:.8">The tag was withdrawn or is not valid. Contact General Affairs for a new one. You can still use your face or your phone.</span></div>
+<div class="row"><button class="btn primary">Thử lại</button><button class="btn">Dùng điện thoại</button></div></div>
+<figcaption><b>4. Tag not valid.</b> Revoked (lost and reissued), unknown, or a QR that is not ours. The reason shown is the same for all three on purpose, so the screen does not tell a stranger which tags exist. Repeated bad scans slow down (the server answers "wait"); the number of tries per minute is limited.</figcaption></figure>
+
+<figure><div class="back"><h4 style="margin-top:0">Mặt sau thẻ nhân viên</h4><div class="qr"><svg viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#111" d="M0 0h7v7H0zM14 0h7v7h-7zM0 14h7v7H0zM9 1h2v2H9zM8 5h3v1H8zM9 9h3v2H9zM13 9h2v3h-2zM16 10h4v2h-4zM9 14h2v3H9zM12 15h3v2h-3zM17 14h3v3h-3zM10 18h3v2h-3zM15 19h4v2h-4z"/></svg></div><h4>Mã NV: S1234</h4><p>Thẻ nhân viên Kinden Việt Nam.<br>Employee identification card.</p><p style="margin-top:8px;font-size:7.5px;color:#666">Nếu nhặt được, xin liên hệ / If found, please return to:<br><b>Công ty TNHH Kinden Việt Nam</b></p></div>
+<figcaption><b>The back of the tag (option B).</b> The QR no longer holds the Badge ID (a short number anyone can guess). It holds a long random code made when General Affairs prints the tag; the Badge ID stays printed as text. Lost tag: General Affairs withdraws it and prints a new one.</figcaption></figure>
+
+<figure><div style="background:#fff;border-radius:14px;padding:18px 22px;box-shadow:0 1px 4px #0003"><b>Rules behind this (so it stays "loose but safe enough")</b><ul>
+<li>The QR is a random code, stored in Odoo only as a hash, never the staff code or login.</li>
+<li>It identifies a person for room booking only (15 / 30 / 60 minutes from now); it is not the door-access or attendance code.</li>
+<li>Only the decoded text is sent to the server, the camera picture of the tag is not.</li>
+<li>The person is told every time the tag books a room; limits per minute apply; the audit line shows who and from which screen.</li>
+<li>Withdraw a lost tag in Odoo and it stops working at once.</li></ul></div></figure>
+</div></body></html>

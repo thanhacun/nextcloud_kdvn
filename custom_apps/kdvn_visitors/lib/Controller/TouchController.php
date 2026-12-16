@@ -10,6 +10,7 @@ use OCA\KdvnVisitors\Service\Branding;
 use OCA\KdvnVisitors\Service\CalendarBooking;
 use OCA\KdvnVisitors\Service\DisplayService;
 use OCA\KdvnVisitors\Service\FaceRelay;
+use OCA\KdvnVisitors\Service\Messenger;
 use OCA\KdvnVisitors\Service\RoomCatalog;
 use OCA\KdvnVisitors\Service\TouchTicket;
 use OCA\KdvnVisitors\Service\UserError;
@@ -56,6 +57,7 @@ class TouchController extends Controller {
 		private RoomCatalog $rooms,
 		private TouchTicket $tickets,
 		private FaceRelay $face,
+		private Messenger $messenger,
 		private IUserManager $userManager,
 		private IURLGenerator $urlGenerator,
 		private LoggerInterface $logger,
@@ -73,7 +75,10 @@ class TouchController extends Controller {
 			return $response;
 		}
 		Util::addScript(Application::APP_ID, 'qrcode-generator');
-		Util::addScript(Application::APP_ID, 'display');
+		if ($this->settings->badgeReady()) {
+			Util::addScript(Application::APP_ID, 'jsQR'); // reads the name tag QR in the browser; only its text is sent
+		}
+		Util::addScript(Application::APP_ID, 'display-2');
 		Util::addStyle(Application::APP_ID, 'display');
 		$look = $this->settings->appearance();
 		return new TemplateResponse(Application::APP_ID, 'display', [
@@ -83,6 +88,8 @@ class TouchController extends Controller {
 			'bookUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.touch.book', ['key' => $key]),
 			// Only when face recognition is switched on and set up (Administration settings > Visitors).
 			'faceUrl' => $this->settings->faceReady() ? $this->urlGenerator->linkToRoute('kdvn_visitors.touch.face', ['key' => $key]) : '',
+			// Only when the name tag QR is switched on (same Odoo address and key).
+			'badgeUrl' => $this->settings->badgeReady() ? $this->urlGenerator->linkToRoute('kdvn_visitors.touch.badge', ['key' => $key]) : '',
 			'company' => $this->settings->companyName(),
 			'accent' => $look['accent'],
 			'accentText' => $look['accentText'],
@@ -145,9 +152,60 @@ class TouchController extends Controller {
 			return [
 				'state' => 'ok',
 				'name' => $user->getDisplayName(),
-				'ticket' => $this->tickets->issue($user->getUID(), $room['id'], $minutes, $this->buildingParam()),
+				'ticket' => $this->tickets->issue($user->getUID(), $room['id'], $minutes, $this->buildingParam(), 'face'),
 			];
 		});
+	}
+
+	/**
+	 * A name tag QR (the text the browser decoded) in, "who is it" out. The token goes to Odoo (FaceRelay::lookupBadge), is never
+	 * logged and never stored here. Same answer shape as face(): state ok (name, ticket) | unknown | wait | error | off.
+	 * "unknown" is the one answer for an unknown, withdrawn or foreign tag, and it slows the caller down (brute force protection).
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[BruteForceProtection(action: 'kdvn_visitors_badge')]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function badge(string $key): DataResponse {
+		return $this->guarded($key, function () {
+			if (!$this->settings->badgeReady()) {
+				return ['state' => 'off'];
+			}
+			$room = $this->roomFor((int)$this->request->getParam('roomId', 0), $this->buildingParam());
+			$minutes = (int)$this->request->getParam('minutes', 0);
+			$token = trim((string)$this->request->getParam('token', ''));
+			if ($room === null || !in_array($minutes, self::DURATIONS, true)) {
+				return ['state' => 'error'];
+			}
+			if (!preg_match(FaceRelay::BADGE_FORMAT, $token)) {
+				return $this->badgeRefused('format');
+			}
+			try {
+				$answer = $this->face->lookupBadge($token);
+			} catch (\Throwable $e) {
+				if ($e->getCode() === 429) {
+					return ['state' => 'wait'];
+				}
+				$this->logger->warning('kdvn_visitors touch badge: ' . $e->getMessage()); // the reason is for the admin; never the token
+				return ['state' => 'error'];
+			}
+			$user = $answer['state'] === 'ok' ? $this->face->userForLogin((string)($answer['login'] ?? '')) : null;
+			if ($user === null) {
+				return $this->badgeRefused($answer['state'] === 'ok' ? 'no Nextcloud account' : 'not accepted');
+			}
+			return [
+				'state' => 'ok',
+				'name' => $user->getDisplayName(),
+				'ticket' => $this->tickets->issue($user->getUID(), $room['id'], $minutes, $this->buildingParam(), 'badge'),
+			];
+		});
+	}
+
+	private function badgeRefused(string $why): DataResponse {
+		$this->logger->info('kdvn_visitors touch badge: refused (' . $why . ')');
+		$response = new DataResponse(['state' => 'unknown']);
+		$response->throttle(['action' => 'kdvn_visitors_badge']);
+		return $response;
 	}
 
 	/**
@@ -223,7 +281,12 @@ class TouchController extends Controller {
 			}
 			$this->display->forgetCache();
 			// Audit trail without the key: who booked which room for how long.
-			$this->logger->info('kdvn_visitors touch booking: room ' . $room['id'] . ' by ' . $ticket['uid'] . ' for ' . $ticket['minutes'] . ' min');
+			$this->logger->info('kdvn_visitors touch booking: room ' . $room['id'] . ' by ' . $ticket['uid'] . ' for ' . $ticket['minutes'] . ' min'
+				. ($ticket['via'] !== null ? ' via ' . $ticket['via'] : ''));
+			if ($ticket['via'] === 'badge') {
+				// A tag can be lost or photographed: the owner hears about every booking made with it.
+				$this->messenger->touchBookedByBadge($ticket['uid'], (string)($room['name'] ?? ''), $start, $end);
+			}
 			return ['ok' => true, 'start' => $start, 'end' => $end];
 		});
 	}
@@ -249,7 +312,8 @@ class TouchController extends Controller {
 			return $response;
 		}
 		try {
-			return new DataResponse($action());
+			$result = $action();
+			return $result instanceof DataResponse ? $result : new DataResponse($result);
 		} catch (\Throwable $e) {
 			$this->logger->error('kdvn_visitors touch: ' . $e->getMessage(), ['exception' => $e]);
 			return new DataResponse(['ok' => false, 'error' => 'network'], Http::STATUS_INTERNAL_SERVER_ERROR);

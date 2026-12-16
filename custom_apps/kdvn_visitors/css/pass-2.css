@@ -30,22 +30,20 @@ body#body-public.layout-base {
 
 .kv-card--empty { padding: 24px; text-align: start; line-height: 1.6; }
 
-/* The band at the top reads like a printed visitor badge. */
+/* Look of the "Visitor card" mockup (option D): coloured top band with the big VISITOR word, logo, name, ruled facts, QR, dark footer with the code. */
 .kv-card__head {
-	display: flex;
-	justify-content: space-between;
-	align-items: baseline;
-	gap: 12px;
-	padding: 14px 20px;
+	padding: 16px 20px 14px;
 	background: var(--kv-accent, #141614);
 	color: var(--kv-accent-text, #ffffff);
 }
-.kv-card__company { display: flex; align-items: center; gap: 10px; font-weight: 700; text-align: start; }
-/* The logo sits on a white chip so any logo color stays visible on the accent band. */
-.kv-card__logo { height: 34px; width: auto; max-width: 120px; padding: 4px 6px; border-radius: 6px; background: #fff; }
-.kv-card__title { font-size: 0.9em; opacity: 0.85; white-space: nowrap; }
+.kv-card__type { display: block; font-size: 2em; line-height: 1.1; letter-spacing: 0.08em; }
+.kv-card__type-sub { display: block; margin-top: 6px; font-size: 0.78em; font-weight: 700; letter-spacing: 0.2em; }
 
-.kv-card__guest { margin: 22px 20px 0; font-size: 1.7em; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
+.kv-card__brand { display: flex; justify-content: center; margin: 18px 20px 0; }
+.kv-card__logo { height: 44px; width: auto; max-width: 180px; }
+.kv-card__company { font-weight: 700; }
+
+.kv-card__guest { margin: 16px 20px 0; font-size: 1.6em; line-height: 1.25; font-weight: 700; overflow-wrap: anywhere; }
 .kv-card__guest-company { margin: 4px 20px 0; color: #545a54; }
 
 .kv-card__notice {
@@ -56,30 +54,26 @@ body#body-public.layout-base {
 	color: #0b4f0b;
 }
 
-.kv-card__qr { width: min(260px, 72vw); margin: 18px auto 0; }
+.kv-card__facts { margin: 18px 20px 0; text-align: start; }
+.kv-card__facts div { display: flex; gap: 14px; padding: 6px 0; border-bottom: 1px solid #e2e5e0; }
+.kv-card__facts dt { flex: 0 0 7.5em; color: #6b716b; }
+.kv-card__facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+.kv-card__qr { width: min(240px, 66vw); margin: 20px auto 0; border: 1px solid #cdd2cc; border-radius: 6px; background: #fff; }
 .kv-card__qr svg { display: block; width: 100%; height: auto; }
 
-.kv-card__hint { margin: 10px 24px 0; line-height: 1.5; }
+.kv-card__hint { margin: 12px 24px 0; line-height: 1.5; }
+.kv-card__tip { margin: 8px 24px 0; font-size: 0.85em; color: #545a54; }
 
-.kv-card__code { margin: 12px 0 0; color: #545a54; }
-.kv-card__code strong {
-	display: inline-block;
-	margin-inline-start: 6px;
-	color: #141614;
-	font-size: 1.35em;
-	letter-spacing: 0.18em;
+.kv-card__foot {
+	margin: 20px 0 -20px;
+	padding: 10px 16px;
+	background: #141614;
+	color: #fff;
+	display: flex;
+	justify-content: center;
+	align-items: baseline;
+	gap: 10px;
 }
-
-.kv-card__facts {
-	display: grid;
-	grid-template-columns: auto 1fr;
-	gap: 6px 14px;
-	margin: 20px 20px 0;
-	padding-top: 16px;
-	border-top: 1px dashed #cdd2cc;
-	text-align: start;
-}
-.kv-card__facts dt { color: #545a54; }
-.kv-card__facts dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
-
-.kv-card__tip { margin: 16px 20px 0; font-size: 0.85em; color: #545a54; }
+.kv-card__foot span { font-size: 0.8em; opacity: 0.8; }
+.kv-card__foot strong { font-size: 1.35em; letter-spacing: 0.18em; }

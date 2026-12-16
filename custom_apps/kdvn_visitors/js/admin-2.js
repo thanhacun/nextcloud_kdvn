@@ -208,6 +208,7 @@
 			try {
 				const res = await post(root.dataset.faceSettingsUrl, {
 					faceEnabled: document.getElementById('kv-face-enabled').checked,
+					badgeEnabled: document.getElementById('kv-badge-enabled').checked,
 					faceUrl: document.getElementById('kv-face-url').value,
 					faceKey: faceKey.value,
 				})
@@ -219,8 +220,8 @@
 		document.getElementById('kv-test-face').addEventListener('click', async () => {
 			faceSay('Testing…')
 			try {
-				await post(root.dataset.testFaceUrl)
-				faceSay('Connected: Odoo accepted the key and answered.')
+				const res = await post(root.dataset.testFaceUrl)
+				faceSay('Connected: Odoo accepted the key and answered.' + (res && res.badge ? ' Name tag check answered too.' : ''))
 			} catch (e) { faceSay(e.message, true) }
 		})
 

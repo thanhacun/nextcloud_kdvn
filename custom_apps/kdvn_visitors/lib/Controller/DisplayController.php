@@ -54,7 +54,7 @@ class DisplayController extends Controller {
 			$response->throttle();
 			return $response;
 		}
-		Util::addScript(Application::APP_ID, 'display');
+		Util::addScript(Application::APP_ID, 'display-2');
 		Util::addStyle(Application::APP_ID, 'display');
 		$look = $this->settings->appearance();
 		return new TemplateResponse(Application::APP_ID, 'display', [

@@ -10,16 +10,18 @@
 	</div>
 <?php else: $L = $_['labels']; ?>
 	<div class="kv-card" lang="<?php p($_['lang']); ?>" style="--kv-accent: <?php p($_['accent']); ?>; --kv-accent-text: <?php p($_['accentText']); ?>">
-		<header class="kv-card__head">
-			<span class="kv-card__company">
-				<?php if ($_['logoUrl'] !== ''): ?>
-					<img class="kv-card__logo" src="<?php p($_['logoUrl']); ?>" alt="<?php p($_['company']); ?>">
-				<?php else: ?>
-					<?php p($_['company']); ?>
-				<?php endif; ?>
-			</span>
-			<span class="kv-card__title"><?php p($L['pass_title']); ?></span>
+		<header class="kv-card__head" aria-label="<?php p($L['pass_title']); ?>">
+			<b class="kv-card__type">VISITOR</b>
+			<span class="kv-card__type-sub">KHÁCH · 来訪者</span>
 		</header>
+
+		<div class="kv-card__brand">
+			<?php if ($_['logoUrl'] !== ''): ?>
+				<img class="kv-card__logo" src="<?php p($_['logoUrl']); ?>" alt="<?php p($_['company']); ?>">
+			<?php else: ?>
+				<span class="kv-card__company"><?php p($_['company']); ?></span>
+			<?php endif; ?>
+		</div>
 
 		<h1 class="kv-card__guest"><?php p($_['guestName']); ?></h1>
 		<p class="kv-card__guest-company"><?php p($_['guestCompany']); ?></p>
@@ -28,25 +30,22 @@
 			<p class="kv-card__notice"><?php p($_['notice']); ?></p>
 		<?php endif; ?>
 
-		<?php if ($_['showQr']): ?>
-			<div id="kv-qr" class="kv-card__qr" data-value="<?php p($_['qrValue']); ?>" role="img" aria-label="QR code"></div>
-			<p class="kv-card__hint"><?php p($L['pass_show']); ?></p>
-			<p class="kv-card__code"><span><?php p($L['pass_code']); ?></span> <strong><?php p($_['code']); ?></strong></p>
-		<?php endif; ?>
-
 		<dl class="kv-card__facts">
-			<dt><?php p($L['when']); ?></dt><dd><?php p($_['when']); ?></dd>
-			<dt><?php p($L['host']); ?></dt><dd><?php p($_['hostName']); ?></dd>
+			<div><dt><?php p($L['host']); ?></dt><dd><?php p($_['hostName']); ?></dd></div>
+			<div><dt><?php p($L['when']); ?></dt><dd><?php p($_['when']); ?></dd></div>
 			<?php if ($_['roomName'] !== ''): ?>
-				<dt><?php p($L['room']); ?></dt><dd><?php p($_['roomName']); ?></dd>
+				<div><dt><?php p($L['room']); ?></dt><dd><?php p($_['roomName']); ?></dd></div>
 			<?php endif; ?>
 			<?php if ($_['address'] !== ''): ?>
-				<dt><?php p($L['address']); ?></dt><dd><?php p($_['address']); ?></dd>
+				<div><dt><?php p($L['address']); ?></dt><dd><?php p($_['address']); ?></dd></div>
 			<?php endif; ?>
 		</dl>
 
 		<?php if ($_['showQr']): ?>
+			<div id="kv-qr" class="kv-card__qr" data-value="<?php p($_['qrValue']); ?>" role="img" aria-label="QR code"></div>
+			<p class="kv-card__hint"><?php p($L['pass_show']); ?></p>
 			<p class="kv-card__tip"><?php p($L['pass_brightness']); ?></p>
+			<footer class="kv-card__foot"><span><?php p($L['pass_code']); ?></span> <strong><?php p($_['code']); ?></strong></footer>
 		<?php endif; ?>
 	</div>
 <?php endif; ?>

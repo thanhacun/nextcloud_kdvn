@@ -36,7 +36,7 @@ class NoticeListener implements IEventListener {
 		}
 		$event->offer(Application::APP_ID, 'Vision (company vision)');
 		if ($this->settings->forceWidget()) {
-			$event->addStickyWidget(Application::APP_ID, Application::APP_ID);
+			$event->addStickyWidget(Application::APP_ID, Application::APP_ID, 10); // default position; the admin's number in Notices overrides
 		}
 		$user = $event->getUser();
 		if ($user === null || !$this->settings->bannerEnabled() || !$this->access->mayRead($user)) {

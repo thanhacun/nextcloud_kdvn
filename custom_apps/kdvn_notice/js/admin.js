@@ -45,13 +45,16 @@
 			const apps = d.offers.map(o => {
 				const c = h('input', { type: 'checkbox', id: 'kn-app-' + o.app, className: 'checkbox', checked: d.settings.allowed.includes(o.app) })
 				c.dataset.app = o.app
-				return { c, row: h('p', {}, c, h('label', { htmlFor: c.id, textContent: ' ' + o.label + ' (' + o.app + ')' })) }
+				const pos = h('input', { type: 'number', min: 1, max: 999, value: o.position || '', style: 'width:5em' })
+				pos.title = 'Position of its sticky widget in the dashboard: 1 = first (top left), 2 = next…'
+				return { c, pos, row: h('p', {}, c, h('label', { htmlFor: c.id, textContent: ' ' + o.label + ' (' + o.app + ')   ' }), h('label', {}, 'Position ', pos)) }
 			})
 			const save = h('button', { type: 'button', class: 'primary', textContent: 'Save' })
 			save.onclick = async () => {
 				try {
 					const r = await call('POST', api.replace(/\/admin$/, '') + '/settings', {
 						bar: bar.checked, allowed: apps.filter(a => a.c.checked).map(a => a.c.dataset.app), deniedGroup: denied.value,
+						order: Object.fromEntries(apps.filter(a => a.pos.value).map(a => [a.c.dataset.app, parseInt(a.pos.value, 10)])),
 					})
 					say('Saved. Dashboards changed: ' + r.dashboardsChanged + '.')
 				} catch (e) { say(e.message, true) }
@@ -59,7 +62,7 @@
 			body.append(
 				h('h3', {}, 'Bar and sticky dashboard'),
 				h('p', {}, bar, h('label', { htmlFor: 'kn-bar', textContent: ' Show the thin bar under the header on every page' })),
-				h('p', { class: 'settings-hint' }, 'Apps that offer the bar or a sticky dashboard widget. Untick an app to stop showing and pinning its items:'),
+				h('p', { class: 'settings-hint' }, 'Apps that offer the bar or a sticky dashboard widget. Untick an app to stop showing and pinning its items. Position = where its sticky widget goes in everyone\'s dashboard (1 = first, top left, then 2, 3…); the users\' own widgets follow:'),
 				...(apps.length ? apps.map(a => a.row) : [h('p', { class: 'settings-hint', textContent: 'No app offers anything yet (kdvn_vision and kdvn_opinion appear here once updated).' })]),
 				h('p', {}, h('label', {}, 'Denied group (these accounts see no bar and get no sticky widgets; empty = nobody) ', denied)),
 				h('p', {}, save, ' ', status),

@@ -33,15 +33,29 @@ class Sources {
 		return array_values(array_filter($this->collect($user)->getSlides(), fn ($s) => in_array($s['app'], $allowed, true)));
 	}
 
-	/** @return list<string> widget ids to keep in every dashboard */
+	/** @return list<string> widget ids to keep at the front of every dashboard, in the order they are pinned (lowest position first) */
 	public function stickyWidgets(): array {
 		$allowed = $this->settings->allowedApps();
-		$ids = [];
-		foreach ($this->collect(null)->getSticky() as $s) {
-			if (in_array($s['app'], $allowed, true) && $s['widget'] !== '') {
-				$ids[] = $s['widget'];
-			}
+		$order = $this->settings->appOrder();
+		$sticky = array_filter($this->collect(null)->getSticky(), fn ($s) => in_array($s['app'], $allowed, true) && $s['widget'] !== '');
+		foreach ($sticky as &$s) {
+			$s['pos'] = $order[$s['app']] ?? $s['priority']; // the admin's number wins over the app's default
 		}
-		return array_values(array_unique($ids));
+		unset($s);
+		usort($sticky, fn ($a, $b) => [$a['pos'], $a['app']] <=> [$b['pos'], $b['app']]);
+		return array_values(array_unique(array_column($sticky, 'widget')));
+	}
+
+	/** @return array<string, int> app id => the position it would get now (the admin's number, else the app's default), for the settings page */
+	public function positions(): array {
+		$order = $this->settings->appOrder();
+		$out = [];
+		foreach ($this->collect(null)->getSticky() as $s) {
+			$out[$s['app']] = $order[$s['app']] ?? $s['priority'];
+		}
+		foreach ($order as $app => $n) {
+			$out[$app] = $n;
+		}
+		return $out;
 	}
 }

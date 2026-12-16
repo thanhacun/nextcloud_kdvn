@@ -10,7 +10,8 @@ Design: docs/mockups/kdvn_vision-announce-mockup.html. Status 2026-12-17: writte
 - Two keys: an app's items reach the bar / everyone's dashboard only if the admin ticked the app here (`allowed_apps`) AND that app's own
   editors switched their item on in that app. Apps tell Notices through ONE event, `Event\CollectNoticeItemsEvent` (offer, addSlides,
   addStickyWidget); they listen by class name and never import Notices code. Sources::slidesFor / stickyWidgets filter by allowed_apps.
-- Sticky widgets: DashboardForcer puts them first in the default layout (app config dashboard/layout) and in each reader's saved layout
+- Sticky widgets: DashboardForcer pins them at the very FRONT in a fixed order (position = the admin's number per app in Administration settings > Notices, app config `app_order`; 1 = top left; if the admin set none, the app's own default priority passed to addStickyWidget is used: Vision 10, Opinion 20),
+  the user's other widgets follow; a dragged sticky widget is put back at the next run. It writes the default layout (app config dashboard/layout) and in each reader's saved layout
   (user pref dashboard/layout) on Save and hourly (StickyJob). Keys read from DashboardService::getLayout on the 35.0.3 server. Users
   in the denied group (default `Limit`) and disabled users are skipped.
 - The bar JS skips pages without #header and iframes; css pushes #content down 30 px (core: margin-top var(--header-height)).

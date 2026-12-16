@@ -11,7 +11,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 
 /**
- * Keeps the sticky widgets first in the dashboard layout of every enabled reader. Nextcloud stores a layout as the comma list in the
+ * Pins the sticky widgets at the front of the dashboard layout of every enabled reader, Vision first (top left). Nextcloud stores a layout as the comma list in the
  * user preference dashboard/layout and the default as app config dashboard/layout (read from DashboardService::getLayout on the 35.0.3
  * server). A user who removed a sticky widget gets it back at the next run (hourly job). Users who never saved a layout follow the
  * default, which is changed here.
@@ -28,10 +28,14 @@ class DashboardForcer {
 	) {
 	}
 
-	/** @param list<string> $list @param list<string> $widgets @return list<string>|null the new list, or null when nothing is missing */
+	/**
+	 * The sticky widgets go to the very front in their fixed order (first = top left of the dashboard), the user's other widgets follow
+	 * in their own order. A user who dragged a sticky widget elsewhere gets it back at the next run.
+	 * @param list<string> $list @param list<string> $widgets @return list<string>|null the new list, or null when it already is right
+	 */
 	private function withWidgets(array $list, array $widgets): ?array {
-		$missing = array_values(array_diff($widgets, $list));
-		return $missing === [] ? null : array_merge($missing, $list);
+		$new = array_merge($widgets, array_values(array_diff($list, $widgets)));
+		return $new === $list ? null : $new;
 	}
 
 	/** @return int number of users whose saved layout was changed */

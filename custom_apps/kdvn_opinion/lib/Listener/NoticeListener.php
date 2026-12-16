@@ -28,7 +28,7 @@ class NoticeListener implements IEventListener {
 		}
 		$event->offer(Application::APP_ID, 'Opinion boxes');
 		if ($this->config->getValueString(Application::APP_ID, 'sticky_widget', '0') === '1') {
-			$event->addStickyWidget(Application::APP_ID, Application::APP_ID);
+			$event->addStickyWidget(Application::APP_ID, Application::APP_ID, 20); // default position; the admin's number in Notices overrides
 		}
 	}
 }

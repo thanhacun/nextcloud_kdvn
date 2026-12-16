@@ -28,8 +28,9 @@ class ApiController extends Controller {
 
 	public function admin(): JSONResponse {
 		$offers = [];
+		$positions = $this->sources->positions();
 		foreach ($this->sources->offers() as $app => $label) {
-			$offers[] = ['app' => $app, 'label' => $label];
+			$offers[] = ['app' => $app, 'label' => $label, 'position' => $positions[$app] ?? null];
 		}
 		return new JSONResponse([
 			'settings' => ['bar' => $this->settings->barEnabled(), 'allowed' => $this->settings->allowedApps(), 'deniedGroup' => $this->settings->deniedGroup()],
@@ -38,8 +39,8 @@ class ApiController extends Controller {
 		]);
 	}
 
-	public function saveSettings(bool $bar = false, array $allowed = [], string $deniedGroup = ''): JSONResponse {
-		$this->settings->save($bar, $allowed, $deniedGroup);
+	public function saveSettings(bool $bar = false, array $allowed = [], string $deniedGroup = '', array $order = []): JSONResponse {
+		$this->settings->save($bar, $allowed, $deniedGroup, $order);
 		return new JSONResponse(['ok' => true, 'dashboardsChanged' => $this->forcer->apply()]);
 	}
 

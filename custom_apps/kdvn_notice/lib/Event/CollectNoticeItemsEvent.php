@@ -15,7 +15,8 @@ use OCP\IUser;
  *  - offer($appId, $label)                    always: the app appears in Notices settings with an "Allowed" tick;
  *  - addSlides($appId, $tag, $url, $items)    only when $getUser() is not null, the app's own "show in the bar" switch is on and
  *                                             there is something to show for that user; $items = list of ['n' => '1', 'ja' => '', 'vi' => ''];
- *  - addStickyWidget($appId, $widgetId)       only when the app's own "keep in every dashboard" switch is on.
+ *  - addStickyWidget($appId, $widgetId, $priority)  only when the app's own "keep in every dashboard" switch is on; the sticky
+ *                                             widgets are pinned at the front of the dashboard in ascending priority (10 = first, top left).
  * Notices uses the slides and the widget only if an admin has allowed that app.
  */
 class CollectNoticeItemsEvent extends Event {
@@ -23,7 +24,7 @@ class CollectNoticeItemsEvent extends Event {
 	private array $offers = [];
 	/** @var list<array{app: string, tag: string, url: string, items: list<array>}> */
 	private array $slides = [];
-	/** @var list<array{app: string, widget: string}> */
+	/** @var list<array{app: string, widget: string, priority: int}> */
 	private array $sticky = [];
 
 	public function __construct(private ?IUser $user) {
@@ -42,8 +43,8 @@ class CollectNoticeItemsEvent extends Event {
 		$this->slides[] = ['app' => $appId, 'tag' => $tag, 'url' => $url, 'items' => array_values($items)];
 	}
 
-	public function addStickyWidget(string $appId, string $widgetId): void {
-		$this->sticky[] = ['app' => $appId, 'widget' => $widgetId];
+	public function addStickyWidget(string $appId, string $widgetId, int $priority = 50): void {
+		$this->sticky[] = ['app' => $appId, 'widget' => $widgetId, 'priority' => $priority];
 	}
 
 	/** @return array<string, string> */

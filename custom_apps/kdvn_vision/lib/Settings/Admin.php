@@ -22,8 +22,6 @@ class Admin implements ISettings {
 	public function getForm(): TemplateResponse {
 		Util::addScript(Application::APP_ID, 'admin');
 		return new TemplateResponse(Application::APP_ID, 'admin', [
-			'banner' => $this->settings->bannerEnabled(),
-			'force' => $this->settings->forceWidget(),
 			'editorGroup' => $this->settings->editorGroup(),
 			'deniedGroup' => $this->settings->deniedGroup(),
 			'saveUrl' => $this->urlGenerator->linkToRoute('kdvn_vision.settings_api.save'),

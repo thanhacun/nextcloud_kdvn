@@ -6,6 +6,7 @@ namespace OCA\KdvnVision\Controller;
 
 use OCA\KdvnVision\Service\Access;
 use OCA\KdvnVision\Service\VersionStore;
+use OCA\KdvnVision\Service\VisionSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -21,6 +22,7 @@ class ApiController extends Controller {
 		private IUserSession $userSession,
 		private VersionStore $store,
 		private Access $access,
+		private VisionSettings $settings,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -56,6 +58,16 @@ class ApiController extends Controller {
 		} catch (\InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
+	}
+
+	/** The editors' two switches: show the vision in the Notices bar, keep the Vision widget in every dashboard. */
+	#[NoAdminRequired]
+	public function switches(bool $bar = false, bool $sticky = false): JSONResponse {
+		if ($r = $this->forbidden()) {
+			return $r;
+		}
+		$this->settings->saveSwitches($bar, $sticky);
+		return new JSONResponse(['ok' => true]);
 	}
 
 	#[NoAdminRequired]

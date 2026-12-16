@@ -1,6 +1,6 @@
 # KDVN Nextcloud custom apps
 
-Six apps: kdvn_vision (yearly company vision page + dashboard widget, new, written, not deployed), kdvn_opinion (opinion boxes, new, all 4 steps written, not deployed), kdvn_rooms (meeting-room admin page), kdvn_sensors (indoor air display, new, not deployed), kdvn_directory (staff directory, new, not deployed) and kdvn_visitors (guest passes, reception
+Seven apps: kdvn_vision (yearly company vision page + dashboard widget, deployed 2026-12-16), kdvn_notice (thin bar + sticky dashboard widgets, admin-only, new, written, not deployed), kdvn_opinion (opinion boxes, new, all 4 steps written, not deployed), kdvn_rooms (meeting-room admin page), kdvn_sensors (indoor air display, new, not deployed), kdvn_directory (staff directory, new, not deployed) and kdvn_visitors (guest passes, reception
 tablet, room displays). Each has its own CLAUDE.md, loaded when working in that folder.
 Status: docs/progress.md. Before any deploy, read docs/deploy-apps.md.
 

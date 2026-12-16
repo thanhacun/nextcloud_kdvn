@@ -1,4 +1,22 @@
-# Nextcloud stack and apps: status (dated 2026-12-11)
+# Nextcloud stack and apps: status (dated 2026-12-17)
+
+## 2026-12-17: kdvn_vision (company vision), kdvn_notice (thin bar, sticky widgets) and an opinion widget
+- kdvn_vision 0.1.0 deployed to .247 on 2026-12-16 (backup `backup/2026-12-16_03-45`, all five files not empty, maintenance mode about 2 min 15 s).
+  Yearly versions (2027 published, 2026 and 2025 archived, transcribed from the board's PDFs: read them against the PDFs), full page with
+  JA / VI / both switch, one-page A4 print layout, dashboard widget, readers = everyone except group `Limit`, editors = admins + group
+  `vision_admin` (create the group by hand). Mockups and the video: docs/mockups/. Commits 75dad14, 84eb273, ef11913 (later: 2025 seed, widget file rename).
+- Deploy lessons: `app:disable` + `app:enable` re-reads info.xml without a version bump (a bump forces `occ upgrade`); Nextcloud caches custom_apps
+  css/js for about 6 months at the same URL, so after a css/js change users need Cmd+Shift+R (private window to test); `null` initial state is
+  rejected ("Invalid widget data" warning), pass an array; a user who opens the full page gets pref kdvn_vision/seen_version and the bar stops for them.
+- Decision 2026-12-17: the thin bar and the sticky dashboard do NOT belong in Vision. New app kdvn_notice (admin-only configuration): bar with announcements
+  (info / warn / urgent, JA/VI, start and end) and a list of sticky dashboard widgets. Two keys: an admin ticks an app in Administration settings > Notices
+  AND that app's own editors switch their item on (Vision editors on the Vision editor page, opinion in Administration settings > Opinion boxes).
+  Apps talk to Notices through one event matched by class name (custom_apps/kdvn_notice/lib/Event/CollectNoticeItemsEvent.php).
+- Written, NOT deployed, only syntax-linted (php -l in a php:8.3-cli container, node --check): kdvn_notice 0.1.0 (new table kdvn_notice_items),
+  the Vision refactor (bar and forcing code removed, NoticeListener, switches), kdvn_opinion widget + NoticeListener + sticky switch.
+  Deploy order: backup.sh; git pull; kdvn_notice (cp, chown, app:enable, set bar_enabled=1 and allowed_apps=["kdvn_vision"]); Vision (delete the 5 obsolete files in the
+  container, cp, chown, disable/enable, delete the stale ForceWidgetJob row, apachectl graceful); opinion (cp, chown, graceful for the new route).
+- Not verified in a browser: the bar position on every app (Collabora, Talk), the Notices settings page, sticky layouts, the opinion widget.
 
 ## 2026-12-11: health check of .247, indices added, db shm_size 256mb
 - Check (setupchecks, nextcloud.log, `docker compose logs`): Nextcloud 35.0.3 up, cron fine, disk 66% (31 GB free), memory fine.

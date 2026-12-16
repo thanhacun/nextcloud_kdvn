@@ -152,7 +152,21 @@
 			ctl.append(status)
 			status.textContent = ''
 			main.textContent = ''
+			const swStatus = h('span', { class: 'kv-status' })
+			const barBox = h('input', { type: 'checkbox', checked: st.bar })
+			const stickyBox = h('input', { type: 'checkbox', checked: st.sticky })
+			async function saveSwitches() {
+				try { await call('POST', st.switchesUrl, { bar: barBox.checked, sticky: stickyBox.checked }); swStatus.textContent = 'Đã lưu / Saved.'; swStatus.classList.remove('is-error') }
+				catch (err) { swStatus.textContent = err.message; swStatus.classList.add('is-error') }
+			}
+			barBox.onchange = saveSwitches
+			stickyBox.onchange = saveSwitches
+			const switches = h('div', { class: 'kv-switches' },
+				h('p', { class: 'kv-hint' }, 'Hiển thị / Display (cần quản trị viên cho phép Vision trong Notices / needs the admin to allow Vision in Notices):'),
+				h('p', {}, h('label', {}, barBox, ' Hiện tầm nhìn trên thanh mỏng phía trên mọi trang, cho đến khi người dùng mở trang đầy đủ / Show the vision in the thin bar until the user opens the full page')),
+				h('p', {}, h('label', {}, stickyBox, ' Ghim widget Vision lên đầu Dashboard của mọi người / Keep the Vision widget first in everyone\'s dashboard'), ' ', swStatus))
 			main.append(
+				switches,
 				h('p', { class: 'kv-hint' }, 'Trạng thái / Status: ' + v.status + (v.status === 'published' ? ' (đang hiển thị / live)' : '')),
 				h('div', { class: 'kv-two' }, year.el, date.el, sJa.el, sVi.el),
 				h('div', { class: 'kv-two' }, tJa.el, tVi.el),

@@ -50,3 +50,9 @@ No QR generator here: Thanh makes QR codes with another Nextcloud app from the b
   (BoxStore::seedDefaultsIfEmpty, called when the admin page opens), not from the migration. Found on .247, 2026-12-02.
 - Pages sit on the user's theme background image: every page is a solid `.ko-wrap` card (var(--color-main-background)). The "union" look
   (box field `theme`, added in 0.2.0) is a light card in the Union poster's tone: sky blue to white, green title, pastel topic tiles.
+
+## Dashboard widget (written 2026-12-17, not deployed)
+- `Dashboard\OpinionWidget`: one button per box that is switched on (any signed-in user; no opinions are shown). Admin switch in Administration settings > Opinion boxes
+  (app config `sticky_widget`, route POST /api/sticky, admins only) asks kdvn_notice to keep the widget first in every dashboard; it works only if an admin also ticked
+  "Opinion boxes" in Administration settings > Notices. `Listener\NoticeListener` answers kdvn_notice's event by class name (no code dependency).
+- UNVERIFIED: the widget in a real dashboard. A new route (api/sticky) needs `apachectl -k graceful` after docker cp (docs/deploy-apps.md).

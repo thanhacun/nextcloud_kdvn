@@ -12,6 +12,9 @@ $data = json_encode([
 	<p class="settings-hint">Each box has its own wording, topics and readers. Only members of a box's reader group can open its
 		opinions: Nextcloud administrators can NOT, unless they are in that group. A box stays switched off until it has a
 		reader group. The address of a box is locked after its first opinion, because it may be printed on a poster.</p>
+	<p><input type="checkbox" id="ko-sticky" class="checkbox" data-url="<?php p($_['stickyUrl']); ?>" <?php if ($_['sticky']) { p('checked'); } ?>>
+		<label for="ko-sticky">Keep the Opinion boxes widget first in everyone's dashboard</label> <span id="ko-sticky-status"></span><br>
+		<span class="settings-hint">Takes effect only after you tick "Opinion boxes" in Administration settings &gt; Notices (the other key).</span></p>
 	<div id="ko-boxes"></div>
 	<button type="button" id="ko-new">Add a box</button>
 </div>

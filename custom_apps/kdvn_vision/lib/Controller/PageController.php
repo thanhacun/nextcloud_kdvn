@@ -7,6 +7,7 @@ namespace OCA\KdvnVision\Controller;
 use OCA\KdvnVision\AppInfo\Application;
 use OCA\KdvnVision\Service\Access;
 use OCA\KdvnVision\Service\VersionStore;
+use OCA\KdvnVision\Service\VisionSettings;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -30,6 +31,7 @@ class PageController extends Controller {
 		private IURLGenerator $urlGenerator,
 		private IInitialState $initialState,
 		private IUserConfig $userConfig,
+		private VisionSettings $settings,
 	) {
 		parent::__construct($appName, $request);
 	}
@@ -75,6 +77,9 @@ class PageController extends Controller {
 		$this->initialState->provideInitialState('editor', [
 			'apiUrl' => $this->urlGenerator->linkToRoute('kdvn_vision.api.list'),
 			'pageUrl' => $this->urlGenerator->linkToRoute('kdvn_vision.page.index'),
+			'switchesUrl' => $this->urlGenerator->linkToRoute('kdvn_vision.api.switches'),
+			'bar' => $this->settings->bannerEnabled(),
+			'sticky' => $this->settings->forceWidget(),
 		]);
 		Util::addScript(Application::APP_ID, 'edit');
 		Util::addStyle(Application::APP_ID, 'vision');

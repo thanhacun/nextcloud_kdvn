@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>kdvn_notice</id>
+	<name>Notices</name>
+	<summary>Thin notice bar and sticky dashboard widgets</summary>
+	<description>A thin bar under the Nextcloud header (company announcements with a level and an end time, plus slides that other apps such as Vision offer) and a list of dashboard widgets that are kept first in everyone's dashboard. Only Nextcloud admins configure it; other apps are shown or pinned only when an admin has allowed them and their own editors have switched their item on.</description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author>KDVN IT</author>
+	<namespace>KdvnNotice</namespace>
+	<category>organization</category>
+	<dependencies>
+		<nextcloud min-version="30" max-version="35"/>
+	</dependencies>
+	<background-jobs>
+		<job>OCA\KdvnNotice\BackgroundJob\StickyJob</job>
+	</background-jobs>
+	<settings>
+		<admin>OCA\KdvnNotice\Settings\Admin</admin>
+		<admin-section>OCA\KdvnNotice\Settings\Section</admin-section>
+	</settings>
+</info>

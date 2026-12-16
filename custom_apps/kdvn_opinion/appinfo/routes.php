@@ -12,5 +12,6 @@ return [
 		['name' => 'reader#update', 'url' => '/api/items/{id}', 'verb' => 'POST', 'requirements' => ['id' => '\\d+']],
 		['name' => 'api#submit', 'url' => '/api/b/{slug}/submit', 'verb' => 'POST', 'requirements' => ['slug' => '[a-z0-9-]+']],
 		['name' => 'settings_api#save', 'url' => '/api/boxes', 'verb' => 'POST'],
+		['name' => 'settings_api#sticky', 'url' => '/api/sticky', 'verb' => 'POST'],
 	],
 ];

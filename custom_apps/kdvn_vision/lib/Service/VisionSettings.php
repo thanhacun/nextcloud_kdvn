@@ -14,12 +14,12 @@ class VisionSettings {
 	) {
 	}
 
-	/** Thin bar under the Nextcloud header, shown until the user has opened the full page. */
+	/** Offer the vision to the thin bar of kdvn_notice (until the user has opened the full page). */
 	public function bannerEnabled(): bool {
 		return $this->config->getValueString(Application::APP_ID, 'banner_enabled', '0') === '1';
 	}
 
-	/** The dashboard widget is kept in every user's dashboard layout (daily job + on save). */
+	/** Ask kdvn_notice to keep the Vision widget first in every dashboard. */
 	public function forceWidget(): bool {
 		return $this->config->getValueString(Application::APP_ID, 'force_widget', '0') === '1';
 	}
@@ -32,10 +32,15 @@ class VisionSettings {
 		return $this->config->getValueString(Application::APP_ID, 'denied_group', 'Limit');
 	}
 
-	public function save(bool $banner, bool $force, string $editorGroup, string $deniedGroup): void {
-		$this->config->setValueString(Application::APP_ID, 'banner_enabled', $banner ? '1' : '0');
-		$this->config->setValueString(Application::APP_ID, 'force_widget', $force ? '1' : '0');
+	/** Nextcloud admins (Administration settings > Vision). */
+	public function saveGroups(string $editorGroup, string $deniedGroup): void {
 		$this->config->setValueString(Application::APP_ID, 'editor_group', mb_substr(trim($editorGroup), 0, 64) ?: 'vision_admin');
 		$this->config->setValueString(Application::APP_ID, 'denied_group', mb_substr(trim($deniedGroup), 0, 64));
+	}
+
+	/** Vision editors (editor page). They only take effect when an admin has allowed Vision in Notices. */
+	public function saveSwitches(bool $bar, bool $sticky): void {
+		$this->config->setValueString(Application::APP_ID, 'banner_enabled', $bar ? '1' : '0');
+		$this->config->setValueString(Application::APP_ID, 'force_widget', $sticky ? '1' : '0');
 	}
 }

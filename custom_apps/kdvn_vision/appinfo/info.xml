@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>kdvn_vision</id>
+	<name>Vision</name>
+	<summary>Company vision and priority policies, in Japanese and Vietnamese</summary>
+	<description>Shows the yearly company vision and priority policies written by the board: a dashboard widget, a full page with a Japanese / Vietnamese / both switch, and a one-page A4 print layout. Content is entered in a form (not a PDF), kept per year, and only the editor group can change it.</description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author>KDVN IT</author>
+	<namespace>KdvnVision</namespace>
+	<category>organization</category>
+	<dependencies>
+		<nextcloud min-version="30" max-version="35"/>
+	</dependencies>
+	<navigations>
+		<navigation>
+			<name>Vision</name>
+			<route>kdvn_vision.page.index</route>
+			<icon>app.svg</icon>
+		</navigation>
+	</navigations>
+</info>

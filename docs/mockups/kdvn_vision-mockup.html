@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>kdvn_vision: mockup (not the real app)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --green:#2e9e3f; --green-dark:#1f7a2e; --green-soft:#eaf6ec; --ink:#1b1b1b; --bg:#f1f3f4; --nc:#0082c9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans JP","Noto Sans",system-ui,"Hiragino Sans","Yu Gothic",Arial,sans-serif; background:var(--bg); color:var(--ink); }
+
+  /* ---- mockup chrome (not printed) ---- */
+  .topbar { background:var(--nc); color:#fff; padding:10px 20px; display:flex; gap:18px; align-items:center; }
+  .topbar b { font-size:16px; }
+  .tabs { display:flex; gap:6px; margin-left:auto; }
+  .tabs button { background:rgba(255,255,255,.18); color:#fff; border:0; padding:8px 14px; border-radius:8px; cursor:pointer; font-size:14px; }
+  .tabs button.on { background:#fff; color:var(--nc); font-weight:600; }
+  .note { max-width:1180px; margin:14px auto 0; padding:0 20px; font-size:13px; color:#555; }
+  .view { display:none; max-width:1180px; margin:16px auto 40px; padding:0 20px; }
+  .view.on { display:block; }
+  .langbar { display:flex; gap:6px; align-items:center; margin-bottom:12px; font-size:14px; }
+  .langbar button { border:1px solid #bbb; background:#fff; padding:6px 14px; border-radius:20px; cursor:pointer; }
+  .langbar button.on { background:var(--green); color:#fff; border-color:var(--green); }
+  .langbar .spacer { flex:1; }
+  .btn { border:0; background:var(--nc); color:#fff; padding:8px 16px; border-radius:8px; cursor:pointer; font-size:14px; }
+  .btn.alt { background:#fff; color:#333; border:1px solid #bbb; }
+
+  /* ---- language switching: body[data-lang] = ja | vi | both ---- */
+  body[data-lang="ja"]  .vi { display:none; }
+  body[data-lang="vi"]  .ja { display:none; }
+
+  /* ---- dashboard widget ---- */
+  .dash { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .dash .ph { background:#fff; border-radius:16px; min-height:170px; padding:14px 16px; color:#999; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .widget { grid-column:span 2; grid-row:span 2; background:#fff; border-radius:16px; padding:16px 18px; box-shadow:0 1px 4px rgba(0,0,0,.12); border-top:5px solid var(--green); }
+  .widget h3 { margin:0 0 2px; font-size:15px; color:var(--green-dark); display:flex; justify-content:space-between; }
+  .widget h3 small { font-weight:400; color:#777; }
+  .widget .stmt { margin:8px 0 12px; padding:10px 12px; background:var(--green-soft); border-radius:10px; font-size:14px; line-height:1.55; }
+  .widget .stmt .vi { color:var(--green-dark); font-weight:600; display:block; margin-top:4px; }
+  .chips { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  .chip { display:flex; gap:10px; align-items:center; padding:8px 10px; border:1px solid #d9e8dc; border-radius:10px; font-size:13px; line-height:1.35; }
+  .chip i { flex:none; width:26px; height:26px; border-radius:50%; background:var(--green); color:#fff; font-style:normal; display:grid; place-items:center; font-weight:700; font-size:13px; }
+  .chip .vi { color:var(--green-dark); display:block; font-size:12px; }
+  .widget .more { margin-top:12px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
+  .widget .more a { color:var(--nc); text-decoration:none; font-weight:600; }
+  .read { background:#fff8e1; border:1px solid #f0d98a; padding:6px 10px; border-radius:8px; font-size:12px; }
+
+  /* ---- the sheet (screen page AND print page use the same markup) ---- */
+  .sheet { background:#fff; border:3px solid var(--green); padding:22px 28px 24px; position:relative; box-shadow:0 2px 10px rgba(0,0,0,.12); font-family:"Noto Serif","Times New Roman","Noto Serif JP","Hiragino Mincho ProN",serif; }
+  .sheet .meta { position:absolute; right:26px; top:14px; text-align:right; font-size:12px; line-height:1.4; }
+  .sheet .meta b { color:#333; }
+  .sheet h1 { margin:0; text-align:center; color:var(--green); font-size:26px; letter-spacing:.5px; }
+  .sheet h1 + h2 { margin:2px 0 16px; text-align:center; color:var(--green); font-size:24px; }
+  .sheet .cols { display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:stretch; }
+  .sheet .cols > div { display:flex; flex-direction:column; }
+  .sheet .cols > div > .sec { margin-bottom:14px; }
+  .sheet .cols > div > .sec:last-child { margin-bottom:0; flex:1; display:flex; flex-direction:column; }
+  .sheet .cols > div:first-child { font-size:14px; line-height:1.6; }
+  .sheet .cols > div:first-child .sec { font-size:14px; }
+  .sheet .cols > div:first-child .pol .d { font-size:13.5px; }
+  .sheet .cols > div:last-child .sec { font-size:12px; line-height:1.4; }
+  .sheet .cols > div:last-child .item { margin:0; }
+  .sheet .items { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+  .sheet h4 { margin:0 0 8px; background:var(--green); color:#fff; padding:3px 8px; font-size:14px; font-family:inherit; }
+  .sheet .sec { margin-bottom:18px; font-size:14px; line-height:1.6; }
+  .sheet .sec .vi { color:#222; }
+  .sheet .sec h4 .vi { color:#fff; margin-left:8px; }
+  .sheet .sec .vi.hl, .sheet .sec .hl { color:var(--green-dark); font-weight:700; }
+  .sheet .pol { margin:10px 0; }
+  .sheet .pol .t { font-weight:700; }
+  .sheet .pol .d { font-size:13.5px; }
+  .sheet .item { margin:0 0 11px; }
+  .sheet .item .t { font-weight:700; }
+  .sheet .item .why { font-size:12px; }
+  .sheet .item .why:before { content:"→ "; font-weight:700; }
+  .sheet .vi .sub { color:var(--green-dark); }
+
+  /* ---- admin form mock ---- */
+  .admin { background:#fff; border-radius:12px; padding:18px 22px; box-shadow:0 1px 4px rgba(0,0,0,.1); font-size:14px; }
+  .admin label { display:block; margin:10px 0 3px; font-weight:600; font-size:13px; }
+  .admin input, .admin textarea { width:100%; padding:7px 9px; border:1px solid #ccc; border-radius:8px; font:inherit; }
+  .admin .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .admin .tag { font-size:11px; background:#eee; border-radius:4px; padding:1px 6px; margin-left:6px; font-weight:400; }
+
+  /* ---- print: only the sheet, A4 landscape, like the PDF ---- */
+  @page { size:A4 landscape; margin:10mm; }
+  @media print {
+    body { background:#fff; }
+    .topbar, .note, .langbar, .view:not(#v-print), .printhint { display:none !important; }
+    #v-print { display:block !important; margin:0; padding:0; max-width:none; }
+    .sheet { box-shadow:none; border-width:2px; zoom:.84; }
+  }
+</style>
+</head>
+<body data-lang="both">
+
+<div class="topbar">
+  <b>Nextcloud &nbsp;|&nbsp; Mockup of <i>kdvn_vision</i></b>
+  <div class="tabs">
+    <button class="on" data-v="v-dash">1. Dashboard widget</button>
+    <button data-v="v-page">2. Full page "Vision 2027"</button>
+    <button data-v="v-print">3. Print / email sheet</button>
+    <button data-v="v-admin">4. Admin form</button>
+  </div>
+</div>
+<div class="note">Mockup only: static HTML, no server. Text is taken from the 2027 PDF. Try the JA / VI / JA+VI switch, and press Ctrl/Cmd+P on tab 3 to see the printed result.</div>
+
+<!-- ================= 1. DASHBOARD ================= -->
+<section class="view on" id="v-dash">
+  <div class="dash">
+    <div class="widget">
+      <h3><span>経営ビジョン 2027 &nbsp;·&nbsp; Tầm nhìn kinh doanh 2027</span><small>Kinden Vietnam</small></h3>
+      <div class="stmt">
+        <span class="ja">私たちは、企業としての持続的成長と社員の自己実現を両立させ、技術力・顧客満足度・業績のいずれにおいても業界の先頭を走り続けます。</span>
+        <span class="vi">Phát triển bền vững song hành với sự hoàn thiện của mỗi nhân viên; luôn dẫn đầu ngành về kỹ thuật, sự hài lòng của khách hàng và hiệu quả kinh doanh.</span>
+      </div>
+      <div class="chips">
+        <div class="chip"><i>1</i><span><span class="ja">組織の最適化</span><span class="vi">Tối ưu hóa tổ chức</span></span></div>
+        <div class="chip"><i>2</i><span><span class="ja">大型工事の利益向上</span><span class="vi">Nâng cao lợi nhuận công trình lớn</span></span></div>
+        <div class="chip"><i>3</i><span><span class="ja">協力会社との長期的な信頼関係構築</span><span class="vi">Quan hệ tin cậy lâu dài với nhà thầu phụ</span></span></div>
+        <div class="chip"><i>4</i><span><span class="ja">作業員の確保・定着</span><span class="vi">Tuyển dụng và giữ chân nhân lực thi công</span></span></div>
+        <div class="chip"><i>5</i><span><span class="ja">コンプライアンス経営の定着</span><span class="vi">Thiết lập vững chắc quản trị tuân thủ</span></span></div>
+        <div class="chip"><i>6</i><span><span class="ja">小口メンテナンス工事の受注拡大</span><span class="vi">Mở rộng công trình bảo trì quy mô nhỏ</span></span></div>
+      </div>
+      <div class="more">
+        <a href="#" onclick="show('v-page');return false;">Xem toàn văn · 詳細を見る →</a>
+        <span class="read">Optional: ☐ Tôi đã đọc / 確認しました</span>
+      </div>
+    </div>
+    <div class="ph">Files<br><br>(other dashboard widgets)</div>
+    <div class="ph">Calendar<br><br>(other dashboard widgets)</div>
+    <div class="ph">Announcements</div>
+    <div class="ph">Recent activity</div>
+  </div>
+</section>
+
+<!-- ================= 2. FULL PAGE ================= -->
+<section class="view" id="v-page">
+  <div class="langbar">
+    Language:
+    <button data-l="ja">日本語</button><button data-l="vi">Tiếng Việt</button><button data-l="both" class="on">JA + VI</button>
+    <span class="spacer"></span>
+    Version: <select><option>2027 (current)</option><option>2026 (archive)</option></select>
+    <button class="btn alt" onclick="show('v-print')">🖨 Print / Save as PDF</button>
+    <button class="btn alt">✉ Copy link</button>
+  </div>
+  <!-- same sheet markup as print view -->
+  <div class="sheet" id="sheet-page"></div>
+</section>
+
+<!-- ================= 3. PRINT ================= -->
+<section class="view" id="v-print">
+  <div class="langbar">
+    Print language:
+    <button data-l="ja">日本語 only</button><button data-l="vi">Tiếng Việt only</button><button data-l="both" class="on">JA + VI (like the PDF)</button>
+    <span class="spacer"></span>
+    <button class="btn" onclick="window.print()">🖨 Print</button>
+    <button class="btn alt">⬇ Download PDF (attach to email)</button>
+  </div>
+  <div class="note printhint" style="padding:0;margin:0 0 10px">A4 landscape, one page, same frame and order as the original PDF. The "Download PDF" button would generate the file from the same data, so the printout and the email attachment can never differ from the web page.</div>
+  <div class="sheet" id="sheet-print"></div>
+</section>
+
+<!-- ================= 4. ADMIN ================= -->
+<section class="view" id="v-admin">
+  <div class="admin">
+    <h3 style="margin-top:0">Vision &amp; priorities: edit <span class="tag">only group "vision_admin"</span></h3>
+    <div class="two">
+      <div><label>Year / version</label><input value="2027"></div>
+      <div><label>Effective date</label><input value="2027-01-01"></div>
+      <div><label>Signed by (name)</label><input value="Yudai Shinsha"></div>
+      <div><label>Signed by (title) <span class="tag">JA / VI</span></label><input value="総経理 / Tổng Giám đốc"></div>
+    </div>
+    <label>Vision statement <span class="tag">JA</span></label>
+    <textarea rows="2">私たちは、企業としての持続的成長と社員の自己実現を両立させ…</textarea>
+    <label>Vision statement <span class="tag">VI</span></label>
+    <textarea rows="2">Chúng tôi hướng đến mục tiêu phát triển bền vững…</textarea>
+    <label>Policies (3) · priority items (6) <span class="tag">add / reorder / remove</span></label>
+    <div class="two">
+      <div><input value="1. お客様の信頼を最優先に行動する。"><br><br><input value="2. 柔軟かつ前向きに変化を捉え…"></div>
+      <div><input value="1. Luôn đặt sự tin tưởng của khách hàng lên hàng đầu…"><br><br><input value="2. Chủ động đón nhận thay đổi…"></div>
+    </div>
+    <label>Original PDF (optional, kept as the formal copy) <span class="tag">pick from Files</span></label>
+    <input value="/Kinden/Vision/Vision_2027.pdf">
+    <p style="margin-bottom:0">
+      <button class="btn">Save draft</button>
+      <button class="btn alt">Preview</button>
+      <button class="btn" style="background:var(--green)">Publish 2027 &amp; notify everyone</button>
+      <label style="display:inline;font-weight:400;margin-left:14px"><input type="checkbox" style="width:auto"> Ask users to confirm "I have read it"</label>
+    </p>
+  </div>
+</section>
+
+<script>
+const sheetHTML = `
+  <div class="meta">2027年1月1日- (01/01/2027)<br><b>Tổng Giám đốc – Ông Yudai Shinsha</b></div>
+  <h1><span class="ja">きんでんベトナム経営ビジョンと重点施策</span></h1>
+  <h2 class="vi">Tầm nhìn kinh doanh và các chính sách trọng điểm của Kinden Việt Nam</h2>
+  <div class="cols">
+    <div>
+      <div class="sec">
+        <h4><span class="ja">経営ビジョン（私たちの目指す姿）</span><span class="vi">Tầm Nhìn Kinh Doanh</span></h4>
+        <div class="ja"><b>私たちは、企業としての持続的成長と社員の自己実現を両立させ、技術力・顧客満足度・業績のいずれにおいても業界の先頭を走り続けます。</b></div>
+        <div class="vi">Chúng tôi hướng đến mục tiêu phát triển bền vững, song hành giữa sự lớn mạnh của doanh nghiệp và sự hoàn thiện bản thân của mỗi nhân viên. Đồng thời không ngừng khẳng định vị thế tiên phong trong ngành về năng lực kỹ thuật, mức độ hài lòng của khách hàng và hiệu quả kinh doanh.</div>
+      </div>
+      <div class="sec">
+        <h4><span class="ja">経営方針（ビジョン実現の為の考え方・行動指針）</span><span class="vi">Phương Châm Kinh Doanh</span></h4>
+        <div class="pol"><div class="t ja">1. お客様の信頼を最優先に行動する。</div><div class="d ja">誠実な対応と高品質なサービスを通じて、長期的な信頼関係を築く。</div>
+          <div class="t vi hl">Luôn đặt sự tin tưởng của khách hàng lên hàng đầu trong mọi hành động.</div><div class="d vi">Xây dựng mối quan hệ tin cậy dài lâu thông qua sự chân thành và dịch vụ chất lượng cao.</div></div>
+        <div class="pol"><div class="t ja">2. 柔軟かつ前向きに変化を捉え、革新を通じて新たな価値を創造する。</div><div class="d ja">変化と機会をとらえ、スピーディーに対応し革新を追求する組織を目指す。</div>
+          <div class="t vi hl">Chủ động đón nhận thay đổi với tinh thần linh hoạt và tích cực, tạo ra giá trị mới thông qua đổi mới.</div><div class="d vi">Nắm bắt sự thay đổi và cơ hội, phản ứng nhanh chóng, hướng tới xây dựng một tổ chức không ngừng theo đuổi sự đổi mới.</div></div>
+        <div class="pol"><div class="t ja">3. 情報と技術を活かし、未来を見据えた提案を行う。</div><div class="d ja">業界動向や技術革新を積極的に取り入れ、常に付加価値を創出する。</div>
+          <div class="t vi hl">Tận dụng thông tin và công nghệ để đưa ra các đề xuất hướng tới tương lai.</div><div class="d vi">Chủ động tiếp thu xu hướng ngành và đổi mới công nghệ, liên tục tạo ra giá trị gia tăng.</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="sec">
+        <h4><span class="ja">重点取組事項（会社として取り組む主たる施策）</span><span class="vi">Các Hạng Mục Trọng Điểm Cần Triển Khai</span></h4>
+        <div class="items">${[
+          ['1. 組織の最適化','業務効率と意思決定のスピードを高め、変化に柔軟に対応できる強い組織を作るため。','Tối ưu hóa tổ chức','Nhằm xây dựng một tổ chức vững mạnh, nâng cao hiệu quả công việc và tốc độ ra quyết định, đồng thời thích ứng linh hoạt với những thay đổi.'],
+          ['2. 大型工事の利益向上','経営への影響の大きい大型案件の収益構造を改善するため。','Nâng cao lợi nhuận các công trình quy mô lớn','Nhằm cải thiện cơ cấu lợi nhuận của các dự án lớn có ảnh hưởng đáng kể đến hoạt động kinh doanh.'],
+          ['3. 協力会社との長期的な信頼関係構築','協力会社との信頼関係を強化し、安定供給と競争力のある価格を実現するため。','Xây dựng mối quan hệ tin cậy lâu dài với các nhà thầu phụ','Nhằm củng cố quan hệ tin cậy với các nhà thầu phụ, bảo đảm nguồn cung ổn định và mức giá cạnh tranh.'],
+          ['4. 作業員の確保・定着','受注量の増加に対応できる施工体制を確立するため、必要な人員の確保と定着を図る。','Tuyển dụng và giữ chân nhân lực thi công','Nhằm củng cố và phát triển nguồn lực thi công đáp ứng khối lượng đơn hàng gia tăng, thông qua việc đảm bảo và giữ chân nguồn nhân lực cần thiết.'],
+          ['5. コンプライアンス経営の定着','誠実な事業活動を徹底し、客先からの信頼を一層高めるため。','Thiết lập vững chắc quản trị tuân thủ (Compliance)','Nhằm thực hiện nghiêm túc hoạt động kinh doanh trung thực, từ đó nâng cao hơn nữa niềm tin của khách hàng.'],
+          ['6. 小口メンテナンス工事の受注拡大','安定した収益基盤を構築し、経営の安定化を図るため。','Mở rộng tiếp nhận các công trình bảo trì quy mô nhỏ','Nhằm xây dựng nền tảng lợi nhuận ổn định, qua đó ổn định hoạt động kinh doanh.'],
+        ].map(([jt,jd,vt,vd]) => `
+          <div class="item"><div class="t ja">${jt}</div><div class="why ja">${jd}</div>
+          <div class="t vi">${vt}</div><div class="why vi">${vd}</div></div>`).join('')}</div>
+      </div>
+    </div>
+  </div>`;
+document.getElementById('sheet-page').innerHTML = sheetHTML;
+document.getElementById('sheet-print').innerHTML = sheetHTML;
+
+function show(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === id));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+document.querySelectorAll('.langbar button[data-l]').forEach(b => b.onclick = () => {
+  document.body.dataset.lang = b.dataset.l;
+  document.querySelectorAll('.langbar button[data-l]').forEach(x => x.classList.toggle('on', x.dataset.l === b.dataset.l));
+});
+</script>
+</body>
+</html>

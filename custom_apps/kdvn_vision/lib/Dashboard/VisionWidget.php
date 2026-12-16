@@ -66,7 +66,7 @@ class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 			'visionVi' => $v['content']['vision_vi'],
 			'priorities' => $v['content']['priorities'],
 		]);
-		Util::addScript(Application::APP_ID, 'widget');
-		Util::addStyle(Application::APP_ID, 'widget');
+		Util::addScript(Application::APP_ID, 'widget-2');
+		Util::addStyle(Application::APP_ID, 'widget-2');
 	}
 }

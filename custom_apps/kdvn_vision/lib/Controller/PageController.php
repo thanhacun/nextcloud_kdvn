@@ -57,7 +57,7 @@ class PageController extends Controller {
 			$this->userConfig->setValueString($user->getUID(), Application::APP_ID, 'seen_version', (string)$version['id']);
 		}
 		Util::addScript(Application::APP_ID, 'page');
-		Util::addStyle(Application::APP_ID, 'vision');
+		Util::addStyle(Application::APP_ID, 'vision-2');
 		return new TemplateResponse(Application::APP_ID, 'main', [
 			'version' => $version,
 			'versions' => $this->store->list($mayEdit),
@@ -82,7 +82,7 @@ class PageController extends Controller {
 			'sticky' => $this->settings->forceWidget(),
 		]);
 		Util::addScript(Application::APP_ID, 'edit');
-		Util::addStyle(Application::APP_ID, 'vision');
+		Util::addStyle(Application::APP_ID, 'vision-2');
 		return new TemplateResponse(Application::APP_ID, 'edit', []);
 	}
 }

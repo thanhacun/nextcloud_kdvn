@@ -10,31 +10,39 @@
 .kv[data-lang="ja"] .vi { display:none !important; }
 .kv[data-lang="vi"] .ja { display:none !important; }
 
-/* the sheet: same look as the PDF (green frame, two balanced columns) */
-.kv-sheet { background:#fff; color:#1b1b1b; border:3px solid var(--kv-green); padding:22px 28px 24px; position:relative;
+/* the sheet: same look as the PDF (green frame, two balanced columns).
+   Width: at least 1240 px (or the whole window if narrower), and on a big screen as wide as still fits the free height (a sheet is about 0.6
+   as tall as wide), but never wider than the window. All text scales with the sheet's width through --u (1 unit = 1 px at 1240 px sheet width;
+   container query units, Chrome 105+ / Safari 16+). */
+#kv-app { max-width:none; }
+#kv-app .kv-sheet { width:clamp(min(100%, 1240px), calc((100vh - 150px) * 1.6), 100%); margin:0 auto; }
+.kv-sheet { container-type:inline-size; background:#fff; color:#1b1b1b; border:3px solid var(--kv-green); padding:2.4% 3.2% 2.6%; position:relative;
 	font-family:"Noto Serif","Times New Roman","Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif; }
-.kv-sheet .kv-meta { position:absolute; right:26px; top:14px; text-align:right; font-size:12px; line-height:1.4; }
+.kv-sheet .kv-meta, .kv-sheet h1, .kv-sheet h2, .kv-cols { --u:max(0.85px, 0.0847cqw); }
+.kv-sheet .kv-meta { position:absolute; right:3%; top:1.6%; text-align:right; font-size:calc(var(--u) * 12); line-height:1.4; }
 .kv-sheet h1, .kv-sheet h2 { text-align:center; color:var(--kv-green); margin:0; padding:0; font-weight:700; }
-.kv-sheet h1 { font-size:26px; }
-.kv-sheet h2 { font-size:24px; margin:2px 0 16px; }
-.kv-cols { display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:stretch; }
+.kv-sheet h1 { font-size:calc(var(--u) * 26); }
+.kv-sheet h2 { font-size:calc(var(--u) * 24); margin:calc(var(--u) * 2) 0 calc(var(--u) * 16); }
+.kv-cols { display:grid; grid-template-columns:1fr 1fr; gap:calc(var(--u) * 26); align-items:stretch; }
 .kv-cols > div { display:flex; flex-direction:column; }
-.kv-sheet .kv-sec { margin-bottom:14px; }
+.kv-sheet .kv-sec { margin-bottom:calc(var(--u) * 14); }
 .kv-sheet .kv-sec:last-child { margin-bottom:0; flex:1; display:flex; flex-direction:column; }
-.kv-sheet h4 { margin:0 0 8px; background:var(--kv-green); color:#fff; padding:3px 8px; font-size:14px; font-family:inherit; font-weight:700; }
-.kv-sheet h4 .vi { margin-left:8px; color:#fff; }
-.kv-left { font-size:14px; line-height:1.6; }
-.kv-left .kv-pol { margin:10px 0; }
+.kv-sheet h4 { margin:0 0 calc(var(--u) * 8); background:var(--kv-green); color:#fff; padding:calc(var(--u) * 3) calc(var(--u) * 8); font-size:calc(var(--u) * 14); font-family:inherit; font-weight:700; }
+.kv-sheet h4 .vi { margin-left:calc(var(--u) * 8); color:#fff; }
+.kv-left { font-size:calc(var(--u) * 14); line-height:1.6; }
+.kv-left .kv-pol { margin:calc(var(--u) * 10) 0; }
 .kv-left .t { font-weight:700; }
-.kv-left .d { font-size:13.5px; }
+.kv-left .d { font-size:calc(var(--u) * 13.5); }
 .kv-left .hl { color:var(--kv-green-dark); }
-.kv-right { font-size:12px; line-height:1.4; }
+.kv-right { font-size:calc(var(--u) * 12); line-height:1.4; }
 .kv-items { flex:1; display:flex; flex-direction:column; justify-content:space-between; }
 .kv-item .t { font-weight:700; }
 .kv-item .why:before { content:"→ "; font-weight:700; }
 .kv-sheet .vi .sub { color:var(--kv-green-dark); }
 
-@media (max-width: 860px) {
+/* screens only: the print layout always keeps two columns (this query also matched while printing) */
+@media screen and (max-width: 860px) {
+	#kv-app .kv-sheet { width:100%; }
 	.kv-cols { grid-template-columns:1fr; }
 	.kv-sheet .kv-meta { position:static; text-align:right; margin-bottom:8px; }
 	.kv-items { gap:10px; }
@@ -64,5 +72,7 @@
 	#header, header, #app-navigation, .app-navigation, #app-sidebar, .kv-toolbar, .kv-banner { display:none !important; }
 	#content, #app-content { margin:0 !important; padding:0 !important; width:auto !important; }
 	.kv { padding:0; max-width:none; }
-	.kv-sheet { zoom:.84; border-width:2px; -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; }
+	#kv-app .kv-sheet, .kv-sheet { width:auto; min-width:0; padding:22px 28px 24px; zoom:.84; border-width:2px; -webkit-print-color-adjust:exact; print-color-adjust:exact; break-inside:avoid; }
+	.kv-sheet .kv-meta, .kv-sheet h1, .kv-sheet h2, .kv-cols { --u:1px !important; }
+	.kv-sheet .kv-meta { right:26px; top:14px; }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\KdvnNotice\AppInfo;
 
 use OCA\KdvnNotice\Listener\BannerListener;
+use OCA\KdvnNotice\Listener\LockListener;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
 use OCP\AppFramework\Bootstrap\IBootstrap;
@@ -20,6 +21,7 @@ class Application extends App implements IBootstrap {
 
 	public function register(IRegistrationContext $context): void {
 		$context->registerEventListener(BeforeTemplateRenderedEvent::class, BannerListener::class);
+		$context->registerEventListener(BeforeTemplateRenderedEvent::class, LockListener::class);
 	}
 
 	public function boot(IBootContext $context): void {

@@ -18,7 +18,7 @@ class Admin implements ISettings {
 	}
 
 	public function getForm(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'admin');
+		Util::addScript(Application::APP_ID, 'admin-2');
 		return new TemplateResponse(Application::APP_ID, 'admin', [
 			'apiBase' => rtrim($this->urlGenerator->linkToRoute('kdvn_notice.api.admin'), '/'),
 		], '');

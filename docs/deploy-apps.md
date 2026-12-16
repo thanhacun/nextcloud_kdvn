@@ -55,3 +55,13 @@ command and wait for approval. Steps 2 to 4 change the server.
 - Then in Administration settings > Office sensors: Data source "Supplier API", URL, key, the point names per sensor.
   Test with one sensor first. Look at `occ log:tail` for "kdvn_sensors supplier".
 - Version bump 0.3.0: `occ upgrade` is needed (see step 4).
+
+## The "Apps missing compatible version" list (Administration > Overview, shown when a newer Nextcloud is available)
+Nextcloud lists every installed app that is not in the app store for the new version, except apps whose folder contains `.git`
+(updatenotification APIController: "Ignore apps that are deployed from git"; Installer.php checks `.git/` as a directory too).
+Our apps are not in the store, so they all show up. Bumping `<version>` does not help (and forces `occ upgrade`); our declared
+range is already 30 to 35. Fix: an empty `.git` directory in each kdvn_ app folder inside the container volume (git cannot track a
+path named `.git`, so it is not in the repo). It survives `docker cp` (cp never deletes) but not a recreated volume: after a
+restore.sh or a fresh volume run it again for each app (kdvn_directory kdvn_notice kdvn_opinion kdvn_rooms kdvn_sensors kdvn_vision kdvn_visitors):
+`docker exec nextcloud-app sh -c 'for a in /var/www/html/custom_apps/kdvn_*; do mkdir -p $a/.git && chown www-data:www-data $a/.git; done'`
+Side effect (wanted): the app store can no longer update or remove these apps from the UI.

@@ -38,10 +38,11 @@
 		if (lockedRow(e.target)) { e.preventDefault(); e.stopPropagation() }
 	}, true)
 
+	// the note is drawn by CSS on the label, so it survives Vue re-rendering the row (a note appended as an element did not show)
 	const css = document.createElement('style')
 	css.textContent = locked.map(id => '.panel-' + id + ' label{cursor:default !important}'
+		+ ' .panel-' + id + ' label::after{content:"  🔒 Cố định / 固定";font-size:12px;color:var(--color-text-maxcontrast)}'
 		+ ' .panel-' + id + ' input.checkbox{opacity:.5;pointer-events:none}').join('\n')
-		+ '\n.kdvn-locked-note{font-size:12px;color:var(--color-text-maxcontrast);margin-left:6px}'
 	document.head.appendChild(css)
 
 	// mark the rows in Customize (the modal is built after load, so watch for it)
@@ -50,12 +51,6 @@
 			document.querySelectorAll('li.panel-' + id).forEach(li => {
 				const cb = li.querySelector('input.checkbox')
 				if (cb && !cb.disabled) { cb.disabled = true; cb.title = 'Cố định bởi công ty / 会社により固定' }
-				if (!li.querySelector('.kdvn-locked-note')) {
-					const n = document.createElement('span')
-					n.className = 'kdvn-locked-note'
-					n.textContent = '🔒 Cố định / 固定'
-					li.appendChild(n)
-				}
 			})
 		})
 	}

@@ -32,6 +32,6 @@ class LockListener implements IEventListener {
 			return;
 		}
 		$this->initialState->provideInitialState('lock', ['widgets' => $ids]);
-		Util::addScript(Application::APP_ID, 'lock');
+		Util::addScript(Application::APP_ID, 'lock-2');
 	}
 }

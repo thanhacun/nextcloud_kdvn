@@ -23,6 +23,6 @@ Design: docs/mockups/kdvn_vision-announce-mockup.html. Status 2026-12-17: writte
 - Not seen in a browser: the settings page, the four bar colours, the 30 px shift on every app.
 
 ## Dashboard lock (2026-12-16)
-- LockListener (dashboard page only) gives js/lock.js the sticky widget ids (initial state `lock`); the script blocks drag starts on their panel headers and the Customize rows
+- LockListener (dashboard page only) gives js/lock-2.js the sticky widget ids (initial state `lock`); the script blocks drag starts on their panel headers and the Customize rows
   (disables the checkbox, blocks click). Built on NC 35 dashboard markup read from dist/dashboard-main.mjs (div.panel > .panel--header + [data-id]; li.panel-<id>); NOT verified in a real browser. StickyJob stays the safety net.
-- Cache busting: js/admin.js renamed admin-2.js (Nextcloud caches custom_apps js ~6 months at the same URL). Rename again when a file changes in a way users must see.
+- Cache busting: js/admin.js renamed admin-2.js (Nextcloud caches custom_apps js ~6 months at the same URL). Lock script now js/lock-2.js (the note is CSS label::after). Rename again when a file changes in a way users must see.

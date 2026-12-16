@@ -20,7 +20,7 @@
 		const s = state()
 		el.textContent = ''
 		const box = h('div', 'kv-widget')
-		if (!s) { box.appendChild(h('p', '', 'Chưa có nội dung.')); el.appendChild(box); return }
+		if (!s || s.empty) { box.appendChild(h('p', '', 'Chưa có nội dung.')); el.appendChild(box); return }
 		box.appendChild(h('div', 'kv-w-year', '経営ビジョン ' + s.year + ' · Tầm nhìn ' + s.year))
 		const stmt = h('div', 'kv-w-stmt')
 		stmt.appendChild(h('div', 'ja', s.visionJa))
@@ -29,6 +29,7 @@
 		const grid = h('div', 'kv-w-chips')
 		;(s.priorities || []).forEach((p, i) => {
 			const chip = h('div', 'kv-w-chip')
+			chip.title = p.tja + ' / ' + p.tvi
 			chip.appendChild(h('i', '', String(i + 1)))
 			const t = h('span')
 			t.appendChild(h('span', 'ja', p.tja))

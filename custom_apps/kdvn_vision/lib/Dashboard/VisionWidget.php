@@ -59,7 +59,7 @@ class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 		if (!$this->access->mayRead($this->userSession->getUser())) {
 			return;
 		}
-		$this->initialState->provideInitialState('widget', $v === null ? null : [
+		$this->initialState->provideInitialState('widget', $v === null ? ['empty' => true] : [
 			'year' => $v['year'],
 			'url' => $this->getUrl(),
 			'visionJa' => $v['content']['vision_ja'],

@@ -212,7 +212,7 @@
 		function deskView() {
 			const q = state.desk.filter.trim().toLowerCase()
 			const visits = [...state.desk.visits].sort(latestFirst).filter(v => !q
-				|| [v.guestName, v.guestCompany, v.hostName, v.roomName, v.code].join(' ').toLowerCase().includes(q))
+				|| [v.guestName, v.guestCompany, v.hostName, v.roomName, v.code, (visitMark(v) || {}).label].join(' ').toLowerCase().includes(q))
 			const by = s => visits.filter(v => s.includes(v.status))
 			const waiting = by(['waiting'])
 			const expected = by(['invited'])
@@ -363,10 +363,19 @@
 			}
 		}
 
+		/** Marks written by the server in the purpose (VisitService::REGULAR_MARK / SERVICE_MARK). */
+		function visitMark(v) {
+			const p = v.purpose || ''
+			if (p.startsWith('🔁 ')) return { key: 'regular', label: '🔁 Regular visitor', time: 'Regular ' }
+			if (p.startsWith('📦 ')) return { key: 'service', label: '📦 Delivery / service', time: 'Service ' }
+			return null
+		}
+
 		function visitRow(v, desk) {
 			const walkIn = v.kind === 'walk_in'
+			const mark = walkIn ? visitMark(v) : null
 			const time = walkIn
-				? 'Walk-in ' + timeText(v.startAt)
+				? (mark ? mark.time : 'Walk-in ') + timeText(v.startAt)
 				: timeText(v.startAt) + (v.endAt ? '–' + timeText(v.endAt) : '')
 
 			const actions = []
@@ -391,11 +400,11 @@
 					h('span', { class: 'kv-visit__date' }, dateText(v.startAt)),
 				),
 				h('div', { class: 'kv-visit__who' },
-					h('span', { class: 'kv-visit__name' }, v.guestName),
+					h('span', { class: 'kv-visit__name' }, v.guestName, mark ? h('span', { class: 'kv-tag kv-tag--' + mark.key }, mark.label) : null),
 					meta ? h('span', { class: 'kv-visit__meta' }, meta) : null,
-					desk ? h('span', { class: 'kv-visit__meta' }, 'Host: ' + (v.hostName || 'not chosen')) : null,
+					desk && !(mark && mark.key === 'regular') ? h('span', { class: 'kv-visit__meta' }, (mark ? 'For: ' : 'Host: ') + (v.hostName || (mark ? 'reception' : 'not chosen'))) : null,
 					walkIn && v.guestPhone ? h('span', { class: 'kv-visit__meta' }, 'Phone: ' + v.guestPhone) : null,
-					v.purpose ? h('span', { class: 'kv-visit__meta' }, v.purpose) : null,
+					v.purpose && !mark ? h('span', { class: 'kv-visit__meta' }, v.purpose) : null,
 				),
 				h('div', { class: 'kv-visit__side' },
 					h('span', { class: 'kv-badge kv-badge--' + v.status }, statusLabel(v)),

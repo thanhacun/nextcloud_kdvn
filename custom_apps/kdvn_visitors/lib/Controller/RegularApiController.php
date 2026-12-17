@@ -62,7 +62,7 @@ class RegularApiController extends Controller {
 		Util::addStyle(Application::APP_ID, 'regular-card-3');
 		Util::addScript(Application::APP_ID, 'qrcode-generator');
 		Util::addScript(Application::APP_ID, 'pass');
-		Util::addScript(Application::APP_ID, 'regular-card');
+		Util::addScript(Application::APP_ID, 'regular-card-2');
 		$look = $this->settings->appearance();
 		$response = new TemplateResponse(Application::APP_ID, 'regular-card', $card + [
 			'error' => '',

@@ -24,7 +24,8 @@
 			<div class="kv-rcard__foot">Đưa thẻ vào camera tại lễ tân · Hold to the reception tablet camera</div>
 		</div>
 		<p class="kv-rcard__note">Valid until <?php p(date('d/m/Y', $_['validUntil'])); ?>. Keep this page private: anyone with the QR can check in as this person.</p>
-		<p class="kv-rcard__actions"><button type="button" id="kv-print">Print</button></p>
+		<p class="kv-rcard__actions"><button type="button" id="kv-pdf">Download PDF</button></p>
+		<p class="kv-rcard__note">Print the PDF at 100% (Actual size) on A4, then cut along the grey line.</p>
 	</div>
 <?php endif; ?>
 </main>

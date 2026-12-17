@@ -76,7 +76,7 @@ alerts, passes created from Calendar, and public meeting-room displays.
   desk script visitors-2.js for cache busting.
 - Regular visitors card (part B, written 2026-12-16, version 0.7.0, table kdvnv_regulars, mockup docs/mockups/kdvn_visitors-courier-mockup.html): RegularService (reception
   only: add / withdraw / print card, permission by VisitService::canHandle), RegularStore (SQL), RegularApiController (routes /api/regulars, /api/regulars/{id}/card, view js in
-  js/visitors-2.js tab "Regular visitors", card template templates/regular-card.php + css/regular-card-3.css (@page must stay top level, not inside @media print) + js/regular-card.js). The QR text is `KDVNR1.<32 alphanumerics>`;
+  js/visitors-2.js tab "Regular visitors", card template templates/regular-card.php + css/regular-card-3.css (@page must stay top level, not inside @media print) + js/regular-card-2.js: "Download PDF" draws the card on a canvas and wraps it in a hand-written one-page A4 PDF, because browser printing was unreliable, Safari printed blank). The QR text is `KDVNR1.<32 alphanumerics>`;
   only sha256 of the token is looked up, an ICrypto copy lets reception print again; never log it. The tablet needs no new screen: the scan screen sends the text to
   /kiosk/{key}/check-in (or check-out) and KioskController hands texts starting with RegularService::PREFIX to RegularService::scan / scanOut. VisitService::regularVisit
   makes the visit (checked_in at once, purpose starts with REGULAR_MARK, end_at = now); Messenger::regularArrived tells reception.

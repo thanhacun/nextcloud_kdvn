@@ -59,7 +59,7 @@ class RegularApiController extends Controller {
 			return new TemplateResponse(Application::APP_ID, 'regular-card', ['error' => $e->getMessage()], TemplateResponse::RENDER_AS_BASE, $e->getCode() ?: Http::STATUS_BAD_REQUEST);
 		}
 		Util::addStyle(Application::APP_ID, 'pass-2');
-		Util::addStyle(Application::APP_ID, 'regular-card');
+		Util::addStyle(Application::APP_ID, 'regular-card-2');
 		Util::addScript(Application::APP_ID, 'qrcode-generator');
 		Util::addScript(Application::APP_ID, 'pass');
 		Util::addScript(Application::APP_ID, 'regular-card');

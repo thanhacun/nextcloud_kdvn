@@ -50,7 +50,7 @@
 			k_technician: 'Kỹ thuật / Bảo trì', k_technician_sub: 'Kỹ thuật viên, sửa chữa',
 			k_building: 'Dịch vụ tòa nhà', k_building_sub: 'Vệ sinh, bảo vệ, quản lý tòa nhà',
 			serviceCompany: 'Công ty của bạn', serviceOther: 'Khác…', serviceOtherHint: 'Nhập tên công ty',
-			servicePhone: 'Số điện thoại', serviceSend: 'Gửi', serviceDone: 'Đã báo cho lễ tân. Vui lòng chờ trong giây lát.',
+			serviceFor: 'Giao cho ai?', serviceForHint: 'Không chọn thì lễ tân sẽ nhận.', servicePhone: 'Số điện thoại', serviceSend: 'Gửi', serviceDone: 'Đã báo cho lễ tân. Vui lòng chờ trong giây lát.',
 			serviceNeed: 'Vui lòng chọn công ty hoặc nhập tên.',
 			not_found: 'Không tìm thấy thẻ khách này. Vui lòng kiểm tra lại mã hoặc hỏi nhân viên lễ tân.',
 			cancelled: 'Lịch hẹn này đã bị hủy. Vui lòng hỏi nhân viên lễ tân.',
@@ -101,7 +101,7 @@
 			k_technician: 'Technician / Maintenance', k_technician_sub: 'Engineer, repairs',
 			k_building: 'Building services', k_building_sub: 'Cleaning, security, building management',
 			serviceCompany: 'Your company', serviceOther: 'Other…', serviceOtherHint: 'Type the company name',
-			servicePhone: 'Phone', serviceSend: 'Send', serviceDone: 'Reception has been told. Please wait a moment.',
+			serviceFor: 'Who is it for?', serviceForHint: 'If you do not choose, reception takes it.', servicePhone: 'Phone', serviceSend: 'Send', serviceDone: 'Reception has been told. Please wait a moment.',
 			serviceNeed: 'Please choose your company or type its name.',
 			not_found: 'We could not find this pass. Please check the code or ask reception staff.',
 			cancelled: 'This visit was cancelled. Please ask reception staff.',
@@ -152,7 +152,7 @@
 			k_technician: '技術者・保守', k_technician_sub: '修理、点検',
 			k_building: 'ビルサービス', k_building_sub: '清掃、警備、ビル管理',
 			serviceCompany: '会社名', serviceOther: 'その他…', serviceOtherHint: '会社名を入力してください',
-			servicePhone: '電話番号', serviceSend: '送信', serviceDone: '受付に連絡しました。少々お待ちください。',
+			serviceFor: '宛先', serviceForHint: '選ばない場合は受付が対応します。', servicePhone: '電話番号', serviceSend: '送信', serviceDone: '受付に連絡しました。少々お待ちください。',
 			serviceNeed: '会社を選ぶか、名前を入力してください。',
 			not_found: 'パスが見つかりません。コードをご確認いただくか、受付スタッフにお声がけください。',
 			cancelled: 'このご来訪はキャンセルされています。受付スタッフにお声がけください。',
@@ -256,7 +256,7 @@
 			guestName: '', guestCompany: '', guestPhone: '', filled: false, purpose: '', purposeOther: false,
 			host: null, notSure: false, consent: false, error: '', errors: {},
 		})
-		const newService = () => ({ kind: '', company: '', other: false, phone: '', consent: false, error: '' })
+		const newService = () => ({ kind: '', company: '', other: false, phone: '', host: null, notSure: false, consent: false, error: '' })
 
 		const state = {
 			lang: DEFAULT_LANG,
@@ -439,7 +439,7 @@
 			if (!v.consent) { v.error = t('consentRequired'); render(); return }
 			go('busy')
 			const res = await post(cfg.serviceUrl, {
-				kind: v.kind, company: v.company, guestPhone: v.phone, consent: true, language: state.lang,
+				kind: v.kind, company: v.company, guestPhone: v.phone, hostUid: v.host ? v.host.id : '', consent: true, language: state.lang,
 			})
 			if (!res.ok && (res.error === 'invalid' || res.error === 'consent')) {
 				v.error = t(res.error === 'consent' ? 'required' : 'invalid')
@@ -646,6 +646,45 @@
 			)
 		}
 
+		/** "Who is it for?" picker shared by the walk-in form and the delivery screen; `o` holds host and notSure. */
+		function hostPicker(o) {
+			let hostPart
+			if (o.host || o.notSure) {
+				hostPart = h('div', { class: 'kk-host-chosen' },
+					h('span', {}, o.host ? o.host.name : t('notSure')),
+					h('button', { type: 'button', class: 'kk-link', onclick: () => { o.host = null; o.notSure = false; render() } }, t('change')))
+			} else {
+				const results = h('div', { class: 'kk-host-results', role: 'listbox' })
+				let timer = null
+				let latest = 0
+				const search = h('input', {
+					class: 'kk-input', type: 'search', autocomplete: 'off', placeholder: t('hostHint', { n: MIN_HOST_LETTERS }), 'aria-label': t('host'),
+					oninput: e => {
+						clearTimeout(timer)
+						const q = e.target.value.trim()
+						latest++
+						if (q.length < MIN_HOST_LETTERS) { results.replaceChildren(); return }
+						const mine = latest
+						timer = setTimeout(async () => {
+							try {
+								const res = await fetch(cfg.hostsUrl + '?q=' + encodeURIComponent(q), { credentials: 'omit', headers: { Accept: 'application/json' } })
+								const data = await res.json()
+								if (mine !== latest) return // a newer search is already on its way
+								const hosts = data.hosts || []
+								results.replaceChildren(...(hosts.length
+									? [...hosts.map(host => h('button', { type: 'button', class: 'kk-host', role: 'option', onclick: () => { o.host = host; render() } }, host.name)),
+										...(data.more ? [h('p', { class: 'kk-text kk-muted' }, t('hostMore'))] : [])]
+									: [h('p', { class: 'kk-text kk-muted' }, t('noHostFound'))]))
+							} catch (err) { /* ignore; the guest can pick "I'm not sure" */ }
+						}, 300)
+					},
+				})
+				hostPart = h('div', { class: 'kk-host-pick' }, search, results,
+					h('button', { type: 'button', class: 'kk-link', onclick: () => { o.notSure = true; render() } }, t('notSure')))
+			}
+			return hostPart
+		}
+
 		function walkInView() {
 			const w = state.walkin
 
@@ -681,40 +720,7 @@
 			})
 
 			// Who are you visiting? (optional)
-			let hostPart
-			if (w.host || w.notSure) {
-				hostPart = h('div', { class: 'kk-host-chosen' },
-					h('span', {}, w.host ? w.host.name : t('notSure')),
-					h('button', { type: 'button', class: 'kk-link', onclick: () => { w.host = null; w.notSure = false; render() } }, t('change')))
-			} else {
-				const results = h('div', { class: 'kk-host-results', role: 'listbox' })
-				let timer = null
-				let latest = 0
-				const search = h('input', {
-					class: 'kk-input', type: 'search', autocomplete: 'off', placeholder: t('hostHint', { n: MIN_HOST_LETTERS }), 'aria-label': t('host'),
-					oninput: e => {
-						clearTimeout(timer)
-						const q = e.target.value.trim()
-						latest++
-						if (q.length < MIN_HOST_LETTERS) { results.replaceChildren(); return }
-						const mine = latest
-						timer = setTimeout(async () => {
-							try {
-								const res = await fetch(cfg.hostsUrl + '?q=' + encodeURIComponent(q), { credentials: 'omit', headers: { Accept: 'application/json' } })
-								const data = await res.json()
-								if (mine !== latest) return // a newer search is already on its way
-								const hosts = data.hosts || []
-								results.replaceChildren(...(hosts.length
-									? [...hosts.map(host => h('button', { type: 'button', class: 'kk-host', role: 'option', onclick: () => { w.host = host; render() } }, host.name)),
-										...(data.more ? [h('p', { class: 'kk-text kk-muted' }, t('hostMore'))] : [])]
-									: [h('p', { class: 'kk-text kk-muted' }, t('noHostFound'))]))
-							} catch (err) { /* ignore; the guest can pick "I'm not sure" */ }
-						}, 300)
-					},
-				})
-				hostPart = h('div', { class: 'kk-host-pick' }, search, results,
-					h('button', { type: 'button', class: 'kk-link', onclick: () => { w.notSure = true; render() } }, t('notSure')))
-			}
+			const hostPart = hostPicker(w)
 
 			// Purpose of visit: a drop-down from the settings, plus "Other" with a free text box.
 			const OTHER = '__other__'
@@ -798,12 +804,14 @@
 					h('label', { class: 'kk-field' },
 						h('span', { class: 'kk-field__label' }, t('servicePhone'), h('span', { class: 'kk-opt' }, ' ' + t('optional'))),
 						h('input', { class: 'kk-input', type: 'tel', maxlength: 64, autocomplete: 'off', value: v.phone, oninput: e => { v.phone = e.target.value } })),
+					h('div', { class: 'kk-field' }, h('span', { class: 'kk-field__label' }, t('serviceFor'), h('span', { class: 'kk-opt' }, ' ' + t('optional'))), hostPicker(v),
+						v.host || v.notSure ? null : h('p', { class: 'kk-text kk-muted kk-small' }, t('serviceForHint'))),
 					h('label', { class: 'kk-consent' },
 						h('input', { type: 'checkbox', checked: v.consent, onchange: e => { v.consent = e.target.checked; if (v.error) { v.error = ''; render() } } }),
 						h('span', {}, t('consent'))),
 					v.error ? h('p', { class: 'kk-error', role: 'alert' }, v.error) : null,
 					h('div', { class: 'kk-row' },
-						h('button', { type: 'button', class: 'kk-button kk-button--ghost', onclick: () => { v.kind = ''; v.company = ''; v.other = false; render() } }, t('back')),
+						h('button', { type: 'button', class: 'kk-button kk-button--ghost', onclick: () => { v.kind = ''; v.company = ''; v.other = false; v.host = null; v.notSure = false; render() } }, t('back')),
 						h('button', { type: 'submit', class: 'kk-button' }, t('serviceSend'))),
 				),
 			)
@@ -825,7 +833,10 @@
 					h('p', { class: 'kk-text' }, t(res.already ? 'regularAlready' : 'regularDone')),
 				]
 			} else if (res.kind === 'service') {
-				lines = [h('p', { class: 'kk-big' }, t('serviceDone'))]
+				lines = [
+					h('p', { class: 'kk-big' }, t('serviceDone')),
+					res.hostName ? h('p', { class: 'kk-text kk-muted' }, t('walkTold', { host: res.hostName })) : null,
+				]
 			} else if (res.kind === 'walkin') {
 				lines = [
 					h('p', { class: 'kk-big' }, t('walkDone')),

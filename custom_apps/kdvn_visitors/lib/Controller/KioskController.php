@@ -58,7 +58,7 @@ class KioskController extends Controller {
 		}
 
 		Util::addScript(Application::APP_ID, 'jsQR');
-		Util::addScript(Application::APP_ID, 'kiosk-3');
+		Util::addScript(Application::APP_ID, 'kiosk-4');
 		Util::addStyle(Application::APP_ID, 'kiosk-3');
 
 		$url = fn (string $route) => $this->urlGenerator->linkToRoute('kdvn_visitors.kiosk.' . $route, ['key' => $key]);

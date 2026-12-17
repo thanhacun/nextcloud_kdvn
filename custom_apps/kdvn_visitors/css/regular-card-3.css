@@ -22,11 +22,11 @@
 .kv-rcard__note { max-width: 420px; text-align: center; color: #545a54; }
 .kv-rcard__actions button { min-height: 44px; padding: 0 28px; border-radius: 10px; font-weight: 700; cursor: pointer; }
 @media print {
-	html, body { margin: 0 !important; padding: 0 !important; width: 54mm; height: 86mm; overflow: hidden; }
-	body#body-public.layout-base { background: #fff !important; }
-	.kv-pass { padding: 0; min-height: 0; display: block; }
+	/* Must also look right when the browser keeps A4 and its own margins (Chrome often ignores @page size): card at the top-left, white page, hairline to cut along. */
+	html, body, body#body-public.layout-base { background: #fff !important; margin: 0 !important; padding: 0 !important; width: auto !important; height: auto !important; min-height: 0 !important; overflow: visible !important; }
+	.kv-pass { padding: 0 !important; min-height: 0 !important; display: block !important; background: none !important; }
 	.kv-rcard-wrap { display: block; }
-	.kv-rcard { box-shadow: none; border-radius: 0; }
+	.kv-rcard { box-shadow: none; border-radius: 0; margin: 0; break-inside: avoid; outline: 0.15mm solid #c8c8c8; outline-offset: -0.15mm; }
 	.kv-rcard__note, .kv-rcard__actions { display: none; }
 	#header, header#header { display: none !important; }
 }

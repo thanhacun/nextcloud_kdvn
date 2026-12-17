@@ -19,7 +19,7 @@ return [
 		['name' => 'regular_api#list', 'url' => '/api/regulars', 'verb' => 'GET'],
 		['name' => 'regular_api#create', 'url' => '/api/regulars', 'verb' => 'POST'],
 		['name' => 'regular_api#withdraw', 'url' => '/api/regulars/{id}/withdraw', 'verb' => 'POST'],
-		['name' => 'regular_api#card', 'url' => '/regulars/{id}/card', 'verb' => 'GET'],
+		['name' => 'regular_api#card', 'url' => '/api/regulars/{id}/card', 'verb' => 'GET'],
 
 		// Guest pass (public, opened from the invitation email)
 		['name' => 'pass#show', 'url' => '/pass/{token}', 'verb' => 'GET'],

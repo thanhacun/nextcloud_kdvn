@@ -62,6 +62,8 @@
 			network: 'Đã xảy ra lỗi. Vui lòng thử lại hoặc hỏi nhân viên lễ tân.',
 			not_paired: 'Máy tính bảng này chưa được thiết lập. Vui lòng liên hệ IT.',
 			noCamera: 'Không dùng được camera. Vui lòng nhập mã.',
+			contactBtn: 'Điền nhanh từ mã QR danh bạ / danh thiếp', contactScan: 'Đưa mã QR danh bạ trên điện thoại hoặc danh thiếp vào camera.',
+			contactNot: 'Mã này không phải danh bạ. Hãy thử mã khác hoặc điền tay.', contactBack: 'Điền tay', contactFilled: 'Đã điền từ mã QR. Vui lòng kiểm tra lại.',
 			tabVisitors: 'Khách đến', tabBook: 'Đặt phòng họp',
 		},
 		en: {
@@ -111,6 +113,8 @@
 			network: 'Something went wrong. Please try again or ask reception staff.',
 			not_paired: 'This tablet is not set up for check-in. Please ask IT.',
 			noCamera: 'The camera is not available. Please type your code.',
+			contactBtn: 'Fill in from a contact QR (phone or business card)', contactScan: 'Show the contact QR from your phone or business card to the camera.',
+			contactNot: 'This QR is not a contact. Try another one or type your details.', contactBack: 'Type instead', contactFilled: 'Filled in from the QR. Please check it.',
 			tabVisitors: 'Visitors', tabBook: 'Book a room',
 		},
 		ja: {
@@ -160,6 +164,8 @@
 			network: 'エラーが発生しました。もう一度お試しいただくか、受付スタッフにお声がけください。',
 			not_paired: 'このタブレットは受付用に設定されていません。IT担当にお問い合わせください。',
 			noCamera: 'カメラが使用できません。コードを入力してください。',
+			contactBtn: '連絡先QR（スマートフォン・名刺）から入力', contactScan: 'スマートフォンの連絡先QRまたは名刺のQRをカメラにかざしてください。',
+			contactNot: '連絡先のQRではありません。別のQRを試すか、手入力してください。', contactBack: '手入力する', contactFilled: 'QRから入力しました。内容を確認してください。',
 			tabVisitors: '来訪者', tabBook: '会議室予約',
 		},
 	}
@@ -180,6 +186,55 @@
 		return el
 	}
 
+	/**
+	 * Reads a phone contact QR (vCard) or a business-card QR (MECARD) into name, company and phone.
+	 * Only these three fields are taken; e-mail, address and the rest are dropped. Returns null if the text is no contact.
+	 */
+	function parseContact(text) {
+		const clean = v => String(v || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim()
+		const unesc = v => String(v || '').replace(/\\([,;:\\])/g, '$1').replace(/\\n/gi, ' ')
+		let name = ''
+		let company = ''
+		let phone = ''
+		const raw = String(text || '').trim()
+		if (raw.length > 4000) return null
+		if (/^BEGIN:VCARD/i.test(raw)) {
+			const lines = raw.replace(/\r?\n[ \t]/g, '').split(/\r?\n/)
+			let given = ''
+			let family = ''
+			for (const line of lines) {
+				const i = line.indexOf(':')
+				if (i < 1) continue
+				const head = line.slice(0, i).toUpperCase().split(';')
+				const prop = head[0].replace(/^.*\./, '')
+				const val = line.slice(i + 1)
+				if (prop === 'FN' && !name) name = unesc(val)
+				else if (prop === 'N' && !given && !family) { const p = val.split(';'); family = unesc(p[0]); given = unesc(p[1]) }
+				else if (prop === 'ORG' && !company) company = unesc(val.split(';')[0])
+				else if (prop === 'TEL' && (!phone || head.some(x => /CELL|MOBILE/.test(x)))) phone = unesc(val).replace(/^tel:/i, '')
+			}
+			if (!name) name = (/[\u3000-\u9fff\uff00-\uffef]/.test(family + given) ? family + ' ' + given : given + ' ' + family).trim()
+		} else if (/^MECARD:/i.test(raw)) {
+			const parts = raw.slice(7).split(/(?<!\\);/)
+			for (const part of parts) {
+				const i = part.indexOf(':')
+				if (i < 1) continue
+				const key = part.slice(0, i).toUpperCase()
+				const val = unesc(part.slice(i + 1))
+				if (key === 'N' && !name) name = val.includes(',') ? val.split(',').reverse().map(x => x.trim()).join(' ') : val
+				else if (key === 'ORG' && !company) company = val
+				else if (key === 'TEL' && !phone) phone = val
+			}
+		} else {
+			return null
+		}
+		name = clean(name).slice(0, 255)
+		company = clean(company).slice(0, 255)
+		phone = clean(phone).replace(/[^0-9+()\-. ]/g, '').slice(0, 64)
+		if (!name && !company && !phone) return null
+		return { name, company, phone }
+	}
+
 	function start() {
 		const root = document.getElementById('kv-kiosk')
 		if (!root) return
@@ -198,14 +253,14 @@
 		const maskHosts = cfg.maskHosts === '1'
 		const MIN_HOST_LETTERS = maskHosts ? 3 : 2
 		const newWalkin = () => ({
-			guestName: '', guestCompany: '', guestPhone: '', purpose: '', purposeOther: false,
+			guestName: '', guestCompany: '', guestPhone: '', filled: false, purpose: '', purposeOther: false,
 			host: null, notSure: false, consent: false, error: '', errors: {},
 		})
 		const newService = () => ({ kind: '', company: '', other: false, phone: '', consent: false, error: '' })
 
 		const state = {
 			lang: DEFAULT_LANG,
-			screen: 'welcome', // welcome | scan | code | walkin | service | busy | result
+			screen: 'welcome', // welcome | scan | code | walkin | contact | service | busy | result
 			purpose: 'in',     // in | out (for scan / code)
 			result: null,
 			walkin: newWalkin(),
@@ -225,13 +280,14 @@
 		function go(screen, extra) {
 			if (screen !== 'result') clearTimeout(resultTimer) // don't let an old result timer interrupt the next guest
 			if (screen === 'scan' && cameraFailed) screen = 'code'
+			if (screen === 'contact' && cameraFailed) screen = 'walkin'
 			Object.assign(state, { screen }, extra || {})
 			if (screen === 'welcome') {
 				state.lang = DEFAULT_LANG
 				state.walkin = newWalkin()
 				state.service = newService()
 			}
-			if (screen === 'scan') startCamera(); else stopCamera()
+			if (screen === 'scan' || screen === 'contact') startCamera(); else stopCamera()
 			render()
 			touch()
 		}
@@ -260,7 +316,7 @@
 				stream = await navigator.mediaDevices.getUserMedia({
 					video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false,
 				})
-				if (state.screen !== 'scan') { stopCamera(); return }
+				if (state.screen !== 'scan' && state.screen !== 'contact') { stopCamera(); return }
 				video.srcObject = stream
 				await video.play()
 				scanLoop()
@@ -269,6 +325,7 @@
 				cameraFailed = true
 				stream = null
 				if (state.screen === 'scan') go('code')
+				else if (state.screen === 'contact') go('walkin')
 			}
 		}
 
@@ -279,7 +336,7 @@
 		}
 
 		function scanLoop() {
-			if (!stream || state.screen !== 'scan') return
+			if (!stream || (state.screen !== 'scan' && state.screen !== 'contact')) return
 			if (video.readyState >= 2 && window.jsQR && video.videoWidth > 0) {
 				const w = Math.min(640, video.videoWidth)
 				const hgt = Math.round(video.videoHeight * (w / video.videoWidth))
@@ -291,8 +348,15 @@
 					const now = Date.now()
 					if (found.data !== lastScan.value || now - lastScan.at > 6000) {
 						lastScan = { value: found.data, at: now }
-						submitPass(found.data)
-						return
+						if (state.screen === 'contact') {
+							const c = parseContact(found.data)
+							if (c) { fillFromContact(c); return }
+							state.contactNot = true
+							render()
+						} else {
+							submitPass(found.data)
+							return
+						}
 					}
 				}
 			}
@@ -319,6 +383,19 @@
 			go('busy')
 			const res = await post(out ? cfg.checkOutUrl : cfg.checkInUrl, { value })
 			showResult(Object.assign({ kind: out ? 'out' : 'in' }, res))
+		}
+
+		/** The guest still reads the form and ticks the consent box; nothing is sent from here. */
+		function fillFromContact(c) {
+			const w = state.walkin
+			if (c.name) w.guestName = c.name
+			if (c.company) w.guestCompany = c.company
+			if (c.phone) w.guestPhone = c.phone
+			w.errors = {}
+			w.error = ''
+			w.filled = true
+			state.contactNot = false
+			go('walkin')
 		}
 
 		/** Which required fields are still empty? Keys match the field names in walkInView. */
@@ -543,6 +620,15 @@
 			)
 		}
 
+		function contactView() {
+			return h('main', { class: 'kk-main' },
+				h('div', { class: 'kk-camera' }, video, h('div', { class: 'kk-frame', 'aria-hidden': 'true' })),
+				h('p', { class: 'kk-text' }, t('contactScan')),
+				state.contactNot ? h('p', { class: 'kk-error', role: 'alert' }, t('contactNot')) : null,
+				h('button', { type: 'button', class: 'kk-button kk-button--ghost', onclick: () => go('walkin') }, t('contactBack')),
+			)
+		}
+
 		function codeView() {
 			const input = h('input', {
 				class: 'kk-code-input', type: 'text', maxlength: 6, autocomplete: 'off', autocapitalize: 'characters',
@@ -655,6 +741,8 @@
 
 			return h('main', { class: 'kk-main kk-main--form' },
 				h('h1', { class: 'kk-subtitle' }, t('walkIn')),
+				cameraFailed ? null : h('button', { type: 'button', class: 'kk-button kk-button--ghost kk-contact', onclick: () => { state.contactNot = false; go('contact') } }, t('contactBtn')),
+				w.filled ? h('p', { class: 'kk-text kk-muted', role: 'status' }, t('contactFilled')) : null,
 				h('p', { class: 'kk-legend' }, h('span', { class: 'kk-req' }, '*'), ' ', t('requiredLegend').replace(/^\*\s*/, '')),
 				h('form', { class: 'kk-form', novalidate: true, onsubmit: e => { e.preventDefault(); submitWalkIn() } },
 					h('div', { class: 'kk-form__row' },
@@ -766,6 +854,7 @@
 				scan: scanView,
 				code: codeView,
 				walkin: walkInView,
+				contact: contactView,
 				service: serviceView,
 				busy: () => h('main', { class: 'kk-main' }, h('p', { class: 'kk-text kk-muted', role: 'status' }, t('checking'))),
 				result: resultView,

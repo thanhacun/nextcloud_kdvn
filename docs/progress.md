@@ -512,7 +512,8 @@ PHP inside the container. To read the real error behind an empty `verify` messag
 - 2026-12-16 night: kdvn_visitors "Delivery and service" button (part A) DEPLOYED to .247 (commit ebac4da, no version bump, rollback copy
   /home/kdvn_admin/rollback-20261216-1445): third choice on the reception tablet for post / delivery, suppliers, technicians, building services; company chips
   set in Administration settings > Visitors (appconfig service_companies), off by default (kiosk_service); stored as a walk-in with the mark "📦 ". Thanh: "Look good".
-- 2026-12-16 night: kdvn_visitors REGULARS CARD (part B) WRITTEN, version 0.7.0, NOT committed, NOT deployed (needs backup.sh + maintenance mode + occ upgrade, wait for Thanh's approval).
+- 2026-12-16: kdvn_visitors REGULARS CARD (part B) DEPLOYED 15:21 UTC, commit 9ebdea6, version 0.7.0 (backup backup/2026-12-16_15-18, rollback ~/rollback-20261216-1521; occ upgrade also updated assistant 4.3.0, contacts 8.10.2, externalportal 3.1.0, memories 11.1.5). Bug found 2026-12-17: "Print card" opened /api/regulars/1/card but the route was /regulars/{id}/card (404); route moved to /api/regulars/{id}/card (fix written, see below for deploy state).
+- 2026-12-17: kdvn_visitors PART 3 written: walk-in form "Fill in from a contact QR" (vCard / MECARD, browser only, kiosk-3.js/css). Tested with headless Chrome and a fake camera (not with a real phone). NOT committed, NOT deployed.
   New table oc_kdvnv_regulars (migration Version000700Date20261216000000: name, company, kind, building_id, token_hash, token_enc, valid_until, status, created_by,
   last_used_at, ended_at). Reception tab "Regular visitors" on the Visitors page: add (name, company, kind, office, valid until, max 5 years), Print card (54 x 86 mm,
   /regulars/{id}/card, QR text `KDVNR1.<32 chars>`, different prefix from the staff tag KDVN1.), Withdraw (works at once, no sync). Tablet: the existing QR scan screen

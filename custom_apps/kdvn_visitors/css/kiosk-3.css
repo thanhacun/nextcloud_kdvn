@@ -380,3 +380,6 @@ html, body#body-public.layout-base {
 @media (orientation: portrait), (max-width: 760px) {
 	.kk-choices--three, .kk-tiles { grid-template-columns: 1fr; }
 }
+
+/* Walk-in form: fill in from a contact QR */
+#kv-kiosk button.kk-contact { align-self: flex-start; margin: 0 0 12px; min-height: 0; padding: 10px 18px; font-size: 1rem; }

@@ -54,7 +54,7 @@ alerts, passes created from Calendar, and public meeting-room displays.
   separate task in ~/odoo19_thcn). Never put the face key in git, chat or logs.
 - Optional second tab on the reception tablet (appconfig kiosk_tab_label, kiosk_tab_url, set in the Visitors admin page, saved
   with the normal Save; empty url = no tab). The iPad is in kiosk mode, so the page is framed inside the tablet page (never a new
-  browser tab): KioskController adds the address' origin to the CSP frame-src; js/kiosk.js keeps the iframe in its own layer so
+  browser tab): KioskController adds the address' origin to the CSP frame-src; js/kiosk-3.js keeps the iframe in its own layer so
   the 30 s redraw never reloads it. https or a /path only. Stored apart from appearance() because the address can hold a secret
   touch key and appearance() also feeds the public guest pass. Other websites work only if they allow framing.
 
@@ -75,11 +75,15 @@ alerts, passes created from Calendar, and public meeting-room displays.
   rc_service / talk_service_host texts. No "who is it for" picker yet: always Reception. The tablet files were renamed kiosk-2.js / kiosk-2.css and the
   desk script visitors-2.js for cache busting.
 - Regular visitors card (part B, written 2026-12-16, version 0.7.0, table kdvnv_regulars, mockup docs/mockups/kdvn_visitors-courier-mockup.html): RegularService (reception
-  only: add / withdraw / print card, permission by VisitService::canHandle), RegularStore (SQL), RegularApiController (routes /api/regulars, /regulars/{id}/card, view js in
+  only: add / withdraw / print card, permission by VisitService::canHandle), RegularStore (SQL), RegularApiController (routes /api/regulars, /api/regulars/{id}/card, view js in
   js/visitors-2.js tab "Regular visitors", card template templates/regular-card.php + css/regular-card.css + js/regular-card.js). The QR text is `KDVNR1.<32 alphanumerics>`;
   only sha256 of the token is looked up, an ICrypto copy lets reception print again; never log it. The tablet needs no new screen: the scan screen sends the text to
   /kiosk/{key}/check-in (or check-out) and KioskController hands texts starting with RegularService::PREFIX to RegularService::scan / scanOut. VisitService::regularVisit
   makes the visit (checked_in at once, purpose starts with REGULAR_MARK, end_at = now); Messenger::regularArrived tells reception.
+- Contact QR on the walk-in form (part 3, written 2026-12-17): button "Fill in from a contact QR" opens the camera screen `contact` (same camera and jsQR loop as the pass
+  scan). parseContact() in js/kiosk-3.js reads a phone contact (vCard) or business-card (MECARD) QR into name, company and phone only (e-mail, address dropped; control
+  characters stripped; length limits). The fields are filled in the browser, the guest checks them and ticks the consent box; nothing is sent before the normal submit, so no
+  server change and no new route. No OCR and no ID-card scanning by decision (CCCD never stored). Tablet files are now kiosk-3.js / kiosk-3.css.
 - Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-2.js,
   css/pass-2.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-2.css) follows the mockup "Visitor card"
   (option D): accent band with VISITOR, logo, name, ruled facts, QR, dark footer with the typed code.

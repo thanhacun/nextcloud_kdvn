@@ -5,7 +5,7 @@ services:
       context: ./Dockerfile/nextcloud-app
       network: host
       args:
-        NC_TAG: 35.0.3-apache
+        NC_TAG: 35.0.4-apache
     extra_hosts:
       - "cloud.kinden.com.vn:172.16.10.247"
     volumes:

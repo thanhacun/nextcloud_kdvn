@@ -33,8 +33,8 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'visitors-3');
-		Util::addStyle(Application::APP_ID, 'visitors-2');
+		Util::addScript(Application::APP_ID, 'visitors-4');
+		Util::addStyle(Application::APP_ID, 'visitors-3');
 
 		$uid = $this->userSession->getUser()?->getUID() ?? '';
 		return new TemplateResponse(Application::APP_ID, 'main', [

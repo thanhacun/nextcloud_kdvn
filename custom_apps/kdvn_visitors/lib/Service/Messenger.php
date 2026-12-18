@@ -110,6 +110,17 @@ class Messenger {
 		$this->toReception('rc_regular', $visit);
 	}
 
+	/** One reminder to the reception desk: a guest has been waiting a while and nobody has answered. */
+	public function stillWaiting(array $visit, int $minutes): void {
+		$cache = $this->cacheFactory->createDistributed('kdvn_visitors');
+		$cacheKey = 'late-' . $visit['id'];
+		if ($cache->get($cacheKey) !== null) {
+			return;
+		}
+		$cache->set($cacheKey, 1, 86400);
+		$this->toReception('rc_late', $visit, ['minutes' => (string)$minutes]);
+	}
+
 	public function decided(array $visit, bool $approved, string $decidedBy): void {
 		$key = $approved ? 'talk_decided_in' : 'talk_decided_out';
 		$who = ['who' => $this->nameOf($decidedBy)];

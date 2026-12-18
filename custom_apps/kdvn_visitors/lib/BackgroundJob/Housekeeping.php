@@ -5,15 +5,18 @@ declare(strict_types=1);
 namespace OCA\KdvnVisitors\BackgroundJob;
 
 use OCA\KdvnVisitors\Service\AppSettings;
+use OCA\KdvnVisitors\Service\Messenger;
 use OCA\KdvnVisitors\Service\RegularStore;
 use OCA\KdvnVisitors\Service\VisitStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
+use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 
 /**
- * Runs about every 15 minutes with Nextcloud's cron (your host crontab runs cron.php every 5 minutes).
+ * Runs every 5 minutes with Nextcloud's cron (your host crontab runs cron.php every 5 minutes). Reminders every run; the tidy-up below about every 15 minutes.
+ *  - Guests waiting 3 minutes or more: one Talk reminder to the Reception desk.
  *  - Guests still "in the building" are checked out a set time after their visit ends
  *    (Administration settings > Visitors), and at the latest after midnight.
  *  - Walk-ins nobody answered from a previous day are marked declined.
@@ -29,14 +32,31 @@ class Housekeeping extends TimedJob {
 		private RegularStore $regulars,
 		private AppSettings $settings,
 		private LoggerInterface $logger,
+		private Messenger $messenger,
+		private IConfig $config,
 	) {
 		parent::__construct($time);
-		$this->setInterval(900); // every 15 minutes, so automatic check-out happens close to its time
+		$this->setInterval(300); // every 5 minutes: waiting-guest reminders; the tidy-up below still runs every 15
 		$this->setTimeSensitivity(IJob::TIME_INSENSITIVE);
+	}
+
+	/** Guests waiting 3 minutes or more get one reminder in the Reception desk conversation. */
+	private function remindWaiting(int $now): void {
+		$after = 180;
+		foreach ($this->store->listWaitingSince($now - 4 * 3600, $now - $after) as $visit) {
+			$this->messenger->stillWaiting($visit, max($after / 60, intdiv($now - (int)$visit['start_at'], 60)));
+		}
 	}
 
 	protected function run($argument): void {
 		$now = $this->time->getTime();
+		$this->remindWaiting($now);
+
+		$last = (int)$this->config->getAppValue('kdvn_visitors', 'housekeeping_last', '0');
+		if ($now - $last < 840) {
+			return; // tidy-up ran less than about 15 minutes ago
+		}
+		$this->config->setAppValue('kdvn_visitors', 'housekeeping_last', (string)$now);
 		$startOfToday = (new \DateTimeImmutable('today', $this->settings->officeTimezone()))->getTimestamp();
 
 		// Guests still "in the building": checked out a while after their visit ended (setting),

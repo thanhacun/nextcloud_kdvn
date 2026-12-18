@@ -119,6 +119,17 @@ class VisitStore {
 		return $this->fetch($qb);
 	}
 
+	/** Guests waiting for an answer since before $before (but not before $since). */
+	public function listWaitingSince(int $since, int $before): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from(self::TABLE)
+			->where($qb->expr()->eq('status', $qb->createNamedParameter('waiting')))
+			->andWhere($qb->expr()->gte('start_at', $qb->createNamedParameter($since, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->lte('start_at', $qb->createNamedParameter($before, IQueryBuilder::PARAM_INT)))
+			->setMaxResults(200);
+		return $this->fetch($qb);
+	}
+
 	/** A regular visitor already checked in (same name, company and kind mark): scanning the card again must not add another visit. */
 	public function findOpenRegular(string $name, string $company, string $purpose): ?array {
 		$qb = $this->db->getQueryBuilder();

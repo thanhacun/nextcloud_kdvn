@@ -66,6 +66,123 @@
 		let statusTimer = null
 		let refreshTimer = null
 
+		// ------------------------------------------------ waiting-guest alert
+		// Banner + chime + tab title while a guest waits for you (reception: any guest of your office;
+		// everyone else: guests who named you). After LATE seconds the banner turns red.
+		const LATE = 180
+		const alertState = { sound: false, items: [], seen: new Set(), lastChime: 0, ctx: null }
+		try { alertState.sound = window.localStorage.getItem('kdvn_visitors_sound') === '1' } catch (e) { /* storage blocked */ }
+		const baseTitle = document.title
+		const alertBox = h('div', { class: 'kv-alert-wrap', role: 'alert' })
+
+		function audio() {
+			if (!alertState.ctx) {
+				const Ctx = window.AudioContext || window.webkitAudioContext
+				if (Ctx) alertState.ctx = new Ctx()
+			}
+			if (alertState.ctx && alertState.ctx.state === 'suspended') alertState.ctx.resume().catch(() => {})
+			return alertState.ctx
+		}
+
+		function chime() {
+			const c = audio()
+			if (!c || c.state !== 'running') return
+			alertState.lastChime = Date.now()
+			;[880, 1175].forEach((f, i) => {
+				const o = c.createOscillator()
+				const g = c.createGain()
+				const t = c.currentTime + i * 0.18
+				o.type = 'sine'
+				o.frequency.value = f
+				g.gain.setValueAtTime(0.0001, t)
+				g.gain.exponentialRampToValueAtTime(0.25, t + 0.02)
+				g.gain.exponentialRampToValueAtTime(0.0001, t + 0.35)
+				o.connect(g)
+				g.connect(c.destination)
+				o.start(t)
+				o.stop(t + 0.4)
+			})
+		}
+
+		function toggleSound() {
+			alertState.sound = !alertState.sound
+			try { window.localStorage.setItem('kdvn_visitors_sound', alertState.sound ? '1' : '0') } catch (e) { /* storage blocked */ }
+			if (alertState.sound) {
+				audio()
+				chime()
+			}
+			render()
+		}
+		// A browser lets a page make sound only after the person used it once.
+		const unlockAudio = () => { if (alertState.sound) audio() }
+		document.addEventListener('pointerdown', unlockAudio)
+		document.addEventListener('keydown', unlockAudio)
+
+		function minutesText(seconds) {
+			const m = Math.floor(seconds / 60)
+			return m < 1 ? 'less than a minute' : m === 1 ? '1 minute' : m + ' minutes'
+		}
+
+		function updateAlert() {
+			const now = Date.now() / 1000
+			const items = alertState.items
+			const late = items.filter(v => now - v.startAt >= LATE)
+			const isNew = items.some(v => !alertState.seen.has(v.id))
+			alertState.seen = new Set(items.map(v => v.id))
+			if (items.length && alertState.sound && (isNew || Date.now() - alertState.lastChime >= 60000)) chime()
+
+			document.title = items.length
+				? (document.hidden && late.length ? '⏰ ' : '') + '(' + items.length + ') Waiting - ' + baseTitle
+				: baseTitle
+
+			if (!items.length) {
+				alertBox.replaceChildren()
+				return
+			}
+			const longest = Math.max(...items.map(v => now - v.startAt))
+			const names = items.slice(0, 3).map(v => v.guestName + (v.guestCompany ? ' (' + v.guestCompany + ')' : '')
+				+ (state.isReception && v.hostName ? ' for ' + v.hostName : '')).join(', ')
+				+ (items.length > 3 ? ' and ' + (items.length - 3) + ' more' : '')
+			const target = state.isReception ? 'reception' : 'mine'
+			alertBox.replaceChildren(h('div', { class: 'kv-alert' + (late.length ? ' is-late' : '') },
+				h('span', { class: 'kv-alert__icon', 'aria-hidden': 'true' }, '🔔'),
+				h('div', { class: 'kv-alert__text' },
+					h('strong', {}, items.length === 1 ? '1 guest waiting' + (state.isReception ? ' at reception' : ' for you') : items.length + ' guests waiting' + (state.isReception ? ' at reception' : ' for you')),
+					h('span', {}, names + ' · longest wait ' + minutesText(longest) + (late.length ? '. Please help them now.' : ''))),
+				state.tab === target ? null : h('button', {
+					type: 'button',
+					class: 'kv-small',
+					onclick: async () => {
+						state.tab = target
+						try { if (target === 'reception') await loadDesk() } catch (e) { say(e.message, true) }
+						render()
+					},
+				}, state.isReception ? 'Open Reception' : 'Show'),
+			))
+		}
+
+		async function loadWaiting() {
+			const from = new Date()
+			from.setHours(0, 0, 0, 0)
+			const since = from.getTime() / 1000
+			const found = new Map()
+			for (const v of state.visits) if (v.status === 'waiting' && v.startAt >= since) found.set(v.id, v)
+			if (state.isReception) {
+				const data = await request('GET', cfg.receptionUrl + '?date=' + encodeURIComponent(dayKey(new Date())))
+				for (const v of data.visits) if (v.status === 'waiting' && v.startAt >= since) found.set(v.id, v)
+			}
+			alertState.items = [...found.values()].sort((a, b) => a.startAt - b.startAt)
+			updateAlert()
+		}
+
+		/** Alert only: used while the tab is in the background or a dialog is open, without redrawing the page. */
+		async function pollAlert() {
+			const data = await api('GET', '')
+			state.visits = data.visits
+			state.isReception = data.isReception
+			await loadWaiting()
+		}
+
 		async function request(method, url, body) {
 			const response = await fetch(url, {
 				method,
@@ -108,6 +225,7 @@
 			state.defaultOffice = data.defaultOffice || null
 			state.isReception = data.isReception
 			if (state.tab === 'reception' && state.isReception) await loadDesk()
+			await loadWaiting().catch(() => {})
 			const signature = JSON.stringify([state.visits, state.tab === 'reception' ? state.desk.visits : null])
 			if (force || signature !== lastSignature) render()
 			lastSignature = signature
@@ -123,12 +241,16 @@
 		// to the tab. Paused while a dialog is open so a form isn't redrawn under your fingers.
 		function scheduleRefresh() {
 			const refresh = () => {
-				if (document.hidden || document.querySelector('dialog.kv-dialog')) return
+				if (document.hidden || document.querySelector('dialog.kv-dialog')) {
+					pollAlert().catch(() => {}) // the alert keeps working in a background tab
+					return
+				}
 				reload(false).catch(() => {})
 			}
 			clearInterval(refreshTimer)
 			refreshTimer = setInterval(refresh, 10000)
-			document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh() })
+			setInterval(updateAlert, 15000) // turns the banner red after 3 minutes even if nothing else changed
+			document.addEventListener('visibilitychange', () => { updateAlert(); if (!document.hidden) refresh() })
 			window.addEventListener('focus', refresh)
 		}
 
@@ -150,6 +272,7 @@
 				: null
 
 			root.replaceChildren(...[
+				alertBox,
 				h('header', { class: 'kv-head' },
 					h('div', {},
 						h('h2', {}, 'Visitors'),
@@ -159,7 +282,14 @@
 							? 'All guests for the day. Walk-ins waiting need someone to let them in.'
 							: 'Invite a guest and they get a QR pass by email. You get a Talk message when they check in at reception.'),
 					),
-					h('button', { type: 'button', class: 'primary', onclick: () => inviteDialog() }, 'Invite a guest'),
+					h('div', { class: 'kv-head__actions' },
+						h('button', {
+							type: 'button', class: 'kv-small kv-sound', 'aria-pressed': String(alertState.sound),
+							title: 'Play a chime when a guest is waiting. Your browser needs one click on this page first.',
+							onclick: toggleSound,
+						}, alertState.sound ? '🔔 Sound on' : '🔕 Sound off'),
+						h('button', { type: 'button', class: 'primary', onclick: () => inviteDialog() }, 'Invite a guest'),
+					),
 				),
 				tabs,
 				status,
@@ -174,6 +304,7 @@
 				}
 			}
 			window.scrollTo(0, scroll)
+			updateAlert() // the banner's button depends on the tab
 		}
 
 		function tabButton(tab, label) {

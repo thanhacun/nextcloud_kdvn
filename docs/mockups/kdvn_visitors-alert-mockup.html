@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visitors: waiting-guest alert (mockup)</title>
+<style>
+:root{--ink:#141614;--mute:#5d635d;--line:#dcdfdc;--bg:#f2f3f1;--panel:#fff;--accent:#017101;--amber:#f59e0b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header.top{padding:18px 24px;background:#fff;border-bottom:1px solid var(--line)}
+header.top h1{margin:0;font-size:20px}header.top p{margin:4px 0 0;color:var(--mute)}
+.controls{display:flex;flex-wrap:wrap;gap:8px;padding:14px 24px}
+.controls button{font:inherit;padding:8px 14px;border-radius:999px;border:1.5px solid var(--line);background:#fff;cursor:pointer}
+.controls button.on{border-color:var(--accent);background:#e7f3e7;font-weight:700}
+.stage{margin:0 24px 24px;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.browser{display:flex;align-items:center;gap:10px;padding:8px 12px;background:#e9ebe8;border-bottom:1px solid var(--line);font-size:13px}
+.dots{display:flex;gap:6px}.dots i{width:10px;height:10px;border-radius:50%;background:#c4c8c4}
+.tab{background:#fff;padding:5px 14px;border-radius:8px 8px 0 0;font-weight:600;min-width:260px}
+.tab.alert{background:#fff3d6}
+.page{padding:20px 24px;min-height:340px}
+.page h2{margin:0 0 2px;font-size:22px}.page .sub{color:var(--mute);margin:0 0 12px}
+.tabs{display:flex;gap:18px;border-bottom:1px solid var(--line);margin-bottom:14px}.tabs span{padding:8px 0;font-weight:600;color:var(--mute)}.tabs span.act{color:var(--ink);border-bottom:3px solid var(--ink)}
+.banner{display:none;align-items:center;gap:14px;padding:12px 16px;border-radius:10px;margin-bottom:14px;background:#fff3d6;border:2px solid var(--amber)}
+.banner.show{display:flex;animation:pulse 1.6s ease-in-out infinite}
+.banner.late{background:#fde8e6;border-color:var(--red);animation-duration:0.9s}
+.banner .big{font-weight:800;font-size:17px}.banner .who{color:var(--mute);font-size:14px}.banner .grow{flex:1}
+.banner button{font:inherit;font-weight:700;padding:9px 18px;border-radius:999px;border:0;background:var(--ink);color:#fff;cursor:pointer}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.5)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+.row{display:flex;gap:16px;padding:10px 0;border-top:1px solid var(--line)}.row b{min-width:130px}.row .tag{font-size:12px;font-weight:700;border-radius:999px;padding:1px 8px;background:var(--amber);margin-left:6px}
+.sound{margin-left:auto;font-size:13px;color:var(--mute)}
+.talk{margin:0 24px 24px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;display:none}
+.talk.show{display:block}.talk h3{margin:0 0 8px;font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.msg{background:#eef6ee;border-radius:10px;padding:8px 12px;margin:6px 0;max-width:520px}.msg.warn{background:#fde8e6}
+.notes{margin:0 24px 32px;color:var(--mute);font-size:14px}.notes li{margin:4px 0}
+</style></head><body>
+<header class="top"><h1>Waiting-guest alert: mockup</h1><p>Press the buttons to see what the receptionist sees. Nothing here is real data.</p></header>
+<div class="controls" id="ctl">
+  <button data-s="0" class="on">1. Nobody waiting</button>
+  <button data-s="1">2. A guest arrives (first minute)</button>
+  <button data-s="2">3. Still waiting after 3 minutes</button>
+  <button data-s="3">4. Page in another tab / window minimised</button>
+</div>
+<div class="stage">
+  <div class="browser"><div class="dots"><i></i><i></i><i></i></div><div class="tab" id="tab">Visitors - KDVN Cloud</div><span class="sound" id="snd">🔔 Sound on</span></div>
+  <div class="page">
+    <h2>Visitors</h2><p class="sub">All guests for the day. Walk-ins waiting need someone to let them in.</p>
+    <div class="banner" id="ban"><span style="font-size:26px">🔔</span><div class="grow"><div class="big" id="bt"></div><div class="who" id="bw"></div></div><button>Open Reception</button></div>
+    <div class="tabs"><span>My visitors</span><span class="act">Reception</span><span>Regular visitors</span></div>
+    <div class="row"><b>Walk-in 09:12</b><span>Mr Smith <span style="color:var(--mute)">· ACME · Host: Trần Hùng</span></span></div>
+    <div class="row"><b>Service 09:10</b><span>Vietnam Post<span class="tag">📦 Delivery / service</span> <span style="color:var(--mute)">· For: reception</span></span></div>
+    <div class="row"><b>Regular 08:31</b><span>Anh Giao Liên<span class="tag">🔁 Regular visitor</span></span></div>
+  </div>
+</div>
+<div class="talk" id="talk"><h3>Reception desk (Talk), what the group also gets</h3><div id="msgs"></div></div>
+<ul class="notes">
+  <li><b>On the page:</b> a banner on every tab of the Visitors page while anyone is waiting, with names; a short chime when a new guest arrives and again every minute while they wait; the browser tab title shows the number, for example "(2) Waiting - Visitors".</li>
+  <li><b>Sound:</b> browsers only allow sound after one click on the page. A small "🔔 Sound on/off" switch sits at the top right and remembers your choice on that computer.</li>
+  <li><b>After 3 minutes:</b> the banner turns red and the Reception desk conversation gets one reminder message (once per guest). The reminder is sent by the background job, which runs every 5 minutes, so it arrives 3 to 8 minutes after the guest.</li>
+  <li><b>Who sees it:</b> reception staff of that office (and admins); the host sees the same banner for a guest who named them.</li>
+  <li><b>Not covered:</b> if the Visitors page is closed there is no sound; only Talk and its phone notification remain. Say if a Nextcloud-wide alert on every page is needed.</li>
+</ul>
+<script>
+const S=[
+ {ban:null,title:'Visitors - KDVN Cloud',talk:[]},
+ {ban:['1 guest waiting at reception','Mr Smith (ACME), for Trần Hùng'],title:'(1) Waiting - Visitors',talk:[],cls:''},
+ {ban:['2 guests waiting, one for 3 minutes','Mr Smith (ACME) · Vietnam Post'],title:'(2) Waiting - Visitors',talk:[['warn','⏰ Still waiting after 3 minutes: Mr Smith (ACME), for Trần Hùng.']],cls:'late'},
+ {ban:null,title:'⏰ (2) Waiting - Visitors',talk:[],other:true}
+];
+const $=id=>document.getElementById(id);
+function show(i){const s=S[i];document.querySelectorAll('#ctl button').forEach((b,k)=>b.classList.toggle('on',k===i));
+ const ban=$('ban');ban.className='banner'+(s.ban?' show':'')+(s.cls?' '+s.cls:'');if(s.ban){$('bt').textContent=s.ban[0];$('bw').textContent=s.ban[1]}
+ $('tab').textContent=s.other?'⏰ (2) Waiting - Visitors  (background tab)':s.title;$('tab').className='tab'+(s.title.includes('(')?' alert':'');
+ const t=$('talk');t.className='talk'+(s.talk.length?' show':'');$('msgs').innerHTML=s.talk.map(m=>'<div class="msg '+m[0]+'">'+m[1]+'</div>').join('');}
+document.querySelectorAll('#ctl button').forEach(b=>b.onclick=()=>show(+b.dataset.s));
+$('snd').onclick=()=>{$('snd').textContent=$('snd').textContent.includes('on')?'🔕 Sound off':'🔔 Sound on'};show(0);
+</script></body></html>

@@ -11,6 +11,7 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\Dashboard\IConditionalWidget;
 use OCP\Dashboard\IIconWidget;
 use OCP\Dashboard\IWidget;
+use OCP\IConfig;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
 use OCP\Util;
@@ -23,6 +24,7 @@ class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 		private IInitialState $initialState,
 		private Access $access,
 		private IUserSession $userSession,
+		private IConfig $config,
 	) {
 	}
 
@@ -31,7 +33,14 @@ class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 	}
 
 	public function getTitle(): string {
-		return 'Tầm nhìn / 経営ビジョン';
+		return $this->language() === 'ja' ? '経営ビジョン' : 'Tầm nhìn';
+	}
+
+	/** The widget shows one language: Japanese for users whose Nextcloud language is Japanese, otherwise Vietnamese. */
+	private function language(): string {
+		$uid = $this->userSession->getUser()?->getUID();
+		$lang = $uid === null ? '' : $this->config->getUserValue($uid, 'core', 'lang', '');
+		return str_starts_with($lang, 'ja') ? 'ja' : 'vi';
 	}
 
 	public function getOrder(): int {
@@ -60,13 +69,14 @@ class VisionWidget implements IWidget, IIconWidget, IConditionalWidget {
 			return;
 		}
 		$this->initialState->provideInitialState('widget', $v === null ? ['empty' => true] : [
+			'lang' => $this->language(),
 			'year' => $v['year'],
 			'url' => $this->getUrl(),
 			'visionJa' => $v['content']['vision_ja'],
 			'visionVi' => $v['content']['vision_vi'],
 			'priorities' => $v['content']['priorities'],
 		]);
-		Util::addScript(Application::APP_ID, 'widget-2');
-		Util::addStyle(Application::APP_ID, 'widget-2');
+		Util::addScript(Application::APP_ID, 'widget-3');
+		Util::addStyle(Application::APP_ID, 'widget-3');
 	}
 }

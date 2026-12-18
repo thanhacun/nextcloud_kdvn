@@ -6,7 +6,7 @@ Status 2026-12-17: 0.1.0 deployed to .247. Bar and sticky code moved out to kdvn
 
 ## Rules
 - Cache busting: Nextcloud serves custom_apps css/js with max-age about 6 months at the same URL and the version is not bumped (that would force `occ upgrade`), so when css/js
-  changes in a way users must see, rename the file (now css/vision-2.css, css/widget-2.css, js/widget-2.js) and the name in PageController / VisionWidget. The old file stays
+  changes in a way users must see, rename the file (now css/vision-2.css, css/widget-3.css, js/widget-3.js) and the name in PageController / VisionWidget. The old file stays
   on the server (docker cp never deletes), harmless. Print rule: the narrow-screen media query must be `@media screen and (...)`, plain `max-width: 860px` also matched while printing
   and collapsed the two columns onto a second page (found 2026-12-16 with a headless print test).
 - Table kdvn_vision_versions (migration Version000100Date20261216000000): one row per year, content = JSON, status

@@ -1,7 +1,10 @@
 /** Dashboard widget of the opinion boxes. Data from initial state (see OpinionWidget::load); built with textContent only. */
 (function () {
 	'use strict'
-	const LABEL = { vi: 'Gửi ý kiến', ja: 'ご意見を送る', en: 'Send an opinion' }
+	const TEXT = {
+		vi: { none: 'Chưa có hộp thư nào đang mở.', note: 'Bạn có thể gửi ẩn danh hoặc ghi tên (tùy hộp).' },
+		ja: { none: '現在開いている意見箱はありません。', note: '匿名または記名で送れます（意見箱によります）。' },
+	}
 	function state() {
 		const el = document.getElementById('initial-state-kdvn_opinion-widget')
 		if (!el) return null
@@ -20,17 +23,17 @@
 		const s = state()
 		el.textContent = ''
 		const box = h('div', 'ko-w')
-		if (!s || !s.boxes || !s.boxes.length) { box.appendChild(h('p', '', 'Chưa có hộp thư nào đang mở.')); el.appendChild(box); return }
+		const T = TEXT[s && s.lang === 'ja' ? 'ja' : 'vi']
+		if (!s || !s.boxes || !s.boxes.length) { box.appendChild(h('p', '', T.none)); el.appendChild(box); return }
+		// The whole row is the link: nothing else to click, and the box name is never covered.
 		s.boxes.forEach(b => {
-			const row = h('div', 'ko-w-row')
-			const t = h('span', 'ko-w-name', b.name)
-			t.title = b.name
-			const a = h('a', 'button primary ko-w-btn', LABEL[b.lang] || LABEL.en)
-			a.href = b.url
-			row.append(t, a)
+			const row = h('a', 'ko-w-row')
+			row.href = b.url
+			row.appendChild(h('span', 'ko-w-name', b.name))
+			row.appendChild(h('span', 'ko-w-go', '›'))
 			box.appendChild(row)
 		})
-		box.appendChild(h('p', 'ko-w-note', 'Bạn có thể gửi ẩn danh hoặc ghi tên (tùy hộp). / 匿名または記名で送れます。'))
+		box.appendChild(h('p', 'ko-w-note', T.note))
 		el.appendChild(box)
 	}
 	function register() {

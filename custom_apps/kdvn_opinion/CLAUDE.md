@@ -56,3 +56,5 @@ No QR generator here: Thanh makes QR codes with another Nextcloud app from the b
   (app config `sticky_widget`, route POST /api/sticky, admins only) asks kdvn_notice to keep the widget first in every dashboard; it works only if an admin also ticked
   "Opinion boxes" in Administration settings > Notices. `Listener\NoticeListener` answers kdvn_notice's event by class name (no code dependency).
 - UNVERIFIED: the widget in a real dashboard. A new route (api/sticky) needs `apachectl -k graceful` after docker cp (docs/deploy-apps.md).
+
+- Dashboard widget (js/widget-2.js, css/widget-2.css, lib/Dashboard/OpinionWidget.php; renamed for cache busting): the title and note are in ONE language, Japanese when the user's Nextcloud language is Japanese, else Vietnamese. Each open box is one whole-row link (no separate button, the name wraps). Order on the card: app config `widget_order` = box slugs separated by commas, first = top (`occ config:app:set kdvn_opinion widget_order --value=gd-opinion,cong-doan`); boxes not listed follow in id order; empty = id order. No migration, no admin field.

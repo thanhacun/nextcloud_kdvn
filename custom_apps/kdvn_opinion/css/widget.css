@@ -1,7 +1,0 @@
-.icon-kdvn-opinion { background-image:url('../img/app-dark.svg'); }
-body.theme--dark .icon-kdvn-opinion, body[data-theme-dark] .icon-kdvn-opinion { filter:invert(1); }
-.ko-w { padding:2px 8px 8px; font-size:13px; max-height:470px; overflow-y:auto; }
-.ko-w-row { display:flex; align-items:center; gap:10px; border:1px solid rgba(0,130,201,.3); border-radius:12px; padding:8px 10px; margin-bottom:8px; }
-.ko-w-name { flex:1; min-width:0; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.ko-w-btn { flex:none; }
-.ko-w-note { color:var(--color-text-maxcontrast); font-size:12px; margin:6px 0 0; }

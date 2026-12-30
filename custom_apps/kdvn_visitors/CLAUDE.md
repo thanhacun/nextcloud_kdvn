@@ -100,6 +100,9 @@ alerts, passes created from Calendar, and public meeting-room displays.
   it. Once a day from Housekeeping, or "Sync now"; a failed sync keeps the old list. New routes: `apachectl -k graceful` after the copy (docs/deploy-apps.md).
 - Phone scrolling: Nextcloud's public base page pins html, body, #content (clipped) and any <footer> to one screen; css/pass-3.css undoes that for the
   guest pass and the regular card. Any new public page longer than a phone needs the same.
+- Rooms booked by an app: Nextcloud's embedded calendar server (behind ICreateFromString) knows users and groups only, so until 2026-12-30 a "Book the
+  room" or touch booking never reached the room's calendar and Calendar could double-book it. Listener/RoomDeliveryListener adds the rooms. Re-test after
+  every Nextcloud upgrade: book on the touch screen, then the same time in Calendar must be declined.
 - Combined rooms (kdvn_rooms app config `combined_rooms`, see its CLAUDE.md): RoomCatalog gives each room `parts` and sorts by building, room number, name.
   DisplayService gives a combined room no card; its bookings show on each part's card, with the room name after the organizer. roomConflict checks
   RoomCatalog::blockingEmails (itself, parts, combined rooms). The touch screen therefore can't book the combined room, only Calendar and Visitors can.

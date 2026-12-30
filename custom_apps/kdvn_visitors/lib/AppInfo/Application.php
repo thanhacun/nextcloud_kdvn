@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace OCA\KdvnVisitors\AppInfo;
 
+use OCA\DAV\Events\SabrePluginAuthInitEvent;
 use OCA\KdvnVisitors\Listener\CalendarListener;
+use OCA\KdvnVisitors\Listener\RoomDeliveryListener;
 use OCA\KdvnVisitors\Notification\Notifier;
 use OCP\Calendar\Events\CalendarObjectCreatedEvent;
 use OCP\Calendar\Events\CalendarObjectDeletedEvent;
@@ -30,6 +32,8 @@ class Application extends App implements IBootstrap {
 			CalendarObjectMovedToTrashEvent::class, CalendarObjectDeletedEvent::class] as $eventClass) {
 			$context->registerEventListener($eventClass, CalendarListener::class);
 		}
+		// Rooms booked from Visitors or the touch screen are really taken in Calendar
+		$context->registerEventListener(SabrePluginAuthInitEvent::class, RoomDeliveryListener::class);
 	}
 
 	public function boot(IBootContext $context): void {

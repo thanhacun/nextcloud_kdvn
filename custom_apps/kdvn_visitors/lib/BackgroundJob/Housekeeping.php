@@ -7,6 +7,7 @@ namespace OCA\KdvnVisitors\BackgroundJob;
 use OCA\KdvnVisitors\Service\AppSettings;
 use OCA\KdvnVisitors\Service\Messenger;
 use OCA\KdvnVisitors\Service\RegularStore;
+use OCA\KdvnVisitors\Service\DepartmentDirectory;
 use OCA\KdvnVisitors\Service\VisitStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
@@ -20,6 +21,7 @@ use Psr\Log\LoggerInterface;
  *  - Guests still "in the building" are checked out a set time after their visit ends
  *    (Administration settings > Visitors), and at the latest after midnight.
  *  - Walk-ins nobody answered from a previous day are marked declined.
+ *  - Once a day the department list for the TV areas is read from Odoo (when set up).
  *  - Visits older than the retention period (default 90 days) are deleted.
  */
 class Housekeeping extends TimedJob {
@@ -34,6 +36,7 @@ class Housekeeping extends TimedJob {
 		private LoggerInterface $logger,
 		private Messenger $messenger,
 		private IConfig $config,
+		private DepartmentDirectory $departments,
 	) {
 		parent::__construct($time);
 		$this->setInterval(300); // every 5 minutes: waiting-guest reminders; the tidy-up below still runs every 15
@@ -83,6 +86,12 @@ class Housekeeping extends TimedJob {
 		$deleted = $this->store->deleteStartedBefore($now - $this->settings->retentionDays() * 86400);
 		if ($deleted > 0) {
 			$this->logger->info("kdvn_visitors: deleted $deleted visit(s) older than {$this->settings->retentionDays()} days");
+		}
+
+		try {
+			$this->departments->syncIfDue($now);
+		} catch (\RuntimeException $e) {
+			$this->logger->warning('kdvn_visitors: department list not updated, the old one stays in use: ' . $e->getMessage());
 		}
 	}
 }

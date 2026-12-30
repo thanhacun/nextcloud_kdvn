@@ -25,6 +25,7 @@ class TvFeed {
 		private IGroupManager $groupManager,
 		private IConfig $config,
 		private ICacheFactory $cacheFactory,
+		private DepartmentDirectory $departments,
 	) {
 	}
 
@@ -49,9 +50,8 @@ class TvFeed {
 	}
 
 	private function build(string $slug): array {
-		$areas = $this->settings->tvAreas();
 		$mine = null;
-		foreach ($areas as $a) {
+		foreach ($this->settings->tvAreas() as $a) {
 			if ($a['slug'] === $slug) {
 				$mine = $a;
 			}
@@ -65,7 +65,7 @@ class TvFeed {
 		$since = time() - $this->settings->tvWindowMinutes() * 60;
 
 		$out = [];
-		$areaOfHost = []; // uid => slug|null, one group lookup per host per build
+		$inArea = []; // uid => bool, one lookup per host per build
 		foreach ($this->store->listForTv($since) as $v) {
 			if ($mine['building'] !== null && $v['building_id'] !== null && $v['building_id'] !== $mine['building']) {
 				continue;
@@ -77,8 +77,8 @@ class TvFeed {
 					continue;
 				}
 			} else {
-				$areaOfHost[$host] ??= $this->areaOf($host, $areas);
-				if ($areaOfHost[$host] !== $slug) {
+				$inArea[$host] ??= $this->isIn($host, $mine);
+				if (!$inArea[$host]) {
 					continue;
 				}
 			}
@@ -102,19 +102,14 @@ class TvFeed {
 		return $out; // listForTv is newest first
 	}
 
-	/** First area (in the order of the setting) holding one of the host's groups; null = on no TV. */
-	private function areaOf(string $uid, array $areas): ?string {
+	/** The host sits in this area: one of their groups or department codes is listed. One person can be in several areas. */
+	private function isIn(string $uid, array $area): bool {
 		$user = $this->userManager->get($uid);
 		if ($user === null || !$user->isEnabled()) {
-			return null;
+			return false;
 		}
-		$groups = $this->groupManager->getUserGroupIds($user);
-		foreach ($areas as $a) {
-			if (array_intersect($a['groups'], $groups) !== []) {
-				return $a['slug'];
-			}
-		}
-		return null;
+		return array_intersect($area['groups'], $this->groupManager->getUserGroupIds($user)) !== []
+			|| array_intersect($area['departments'], $this->departments->codesOf($user->getUID())) !== [];
 	}
 
 	private function hostDisplayName(string $uid): string {

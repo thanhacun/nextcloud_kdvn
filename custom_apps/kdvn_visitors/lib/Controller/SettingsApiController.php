@@ -8,6 +8,7 @@ use OCA\KdvnVisitors\Service\AppSettings;
 use OCA\KdvnVisitors\Service\Branding;
 use OCA\KdvnVisitors\Service\RoomCatalog;
 use OCA\KdvnVisitors\Service\FaceRelay;
+use OCA\KdvnVisitors\Service\DepartmentDirectory;
 use OCA\KdvnVisitors\Service\TalkService;
 use OCA\KdvnVisitors\Service\UserError;
 use OCP\AppFramework\Controller;
@@ -39,6 +40,7 @@ class SettingsApiController extends Controller {
 		private IGroupManager $groupManager,
 		private IUserSession $userSession,
 		private ISecureRandom $random,
+		private DepartmentDirectory $departments,
 		private IURLGenerator $urlGenerator,
 	) {
 		parent::__construct($appName, $request);
@@ -178,7 +180,7 @@ class SettingsApiController extends Controller {
 		return new DataResponse(['links' => $links]);
 	}
 
-	/** Areas and options of the TV notice. One line per area: "slug | label | group, group | building id (optional)". */
+	/** Areas and options of the TV notice. One line per area: "slug | label | dept:CODE, group, ... | building id (optional)". */
 	public function saveTv(string $areasText = '', string $receptionArea = '', int $window = 5, bool $showHost = true, bool $showCompany = true, array $langs = []): DataResponse {
 		try {
 			$areas = AppSettings::parseTvAreas($areasText);
@@ -188,12 +190,42 @@ class SettingsApiController extends Controller {
 						throw new UserError("Area \"{$area['slug']}\": there is no group \"$gid\".");
 					}
 				}
+				foreach ($area['departments'] as $code) {
+					if (!$this->departments->mayExist($code)) {
+						throw new UserError("Area \"{$area['slug']}\": there is no department \"$code\" in the list from Odoo.");
+					}
+				}
 			}
 			$this->settings->setTv($areas, trim($receptionArea), $window, $showHost, $showCompany, $langs);
 		} catch (UserError $e) {
 			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 		return new DataResponse(['ok' => true]);
+	}
+
+	/** Odoo account used to read who belongs to which department. An empty password keeps the saved one. */
+	public function saveDepartments(string $url = '', string $db = '', string $user = '', string $password = ''): DataResponse {
+		try {
+			$this->settings->setDepartmentSource($url, $db, $user, $password);
+		} catch (UserError $e) {
+			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+		return new DataResponse(['ok' => true, 'hasPassword' => $this->settings->hasDepartmentPassword()]);
+	}
+
+	/** Reads the department list now. On an error the old list stays. */
+	public function syncDepartments(): DataResponse {
+		try {
+			$this->departments->sync(time());
+		} catch (\RuntimeException $e) {
+			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_GATEWAY);
+		}
+		$summary = $this->departments->summary();
+		$codes = [];
+		foreach ($summary['codes'] as $code => $people) {
+			$codes[] = ['code' => (string)$code, 'people' => $people];
+		}
+		return new DataResponse(['people' => $summary['people'], 'codes' => $codes]);
 	}
 
 	/** Upload form field "logo" (multipart). Admins only, CSRF checked. */

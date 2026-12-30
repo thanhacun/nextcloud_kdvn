@@ -20,6 +20,8 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 	data-touch-link-url="<?php p($_['touchLinkUrl']); ?>"
 	data-tv-link-url="<?php p($_['tvLinkUrl']); ?>"
 	data-tv-settings-url="<?php p($_['tvSettingsUrl']); ?>"
+	data-department-settings-url="<?php p($_['departmentSettingsUrl']); ?>"
+	data-department-sync-url="<?php p($_['departmentSyncUrl']); ?>"
 	data-face-settings-url="<?php p($_['faceSettingsUrl']); ?>"
 	data-test-face-url="<?php p($_['testFaceUrl']); ?>">
 
@@ -280,10 +282,12 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 		Visits with no host named (walk-ins and deliveries for "reception") go to the reception area below.
 	</p>
 	<div class="kv-face-form">
-		<label>TV areas, one per line: <code>short name | label | group, group | office id (optional)</code>
-			<textarea id="kv-tv-areas" rows="5" maxlength="2500" placeholder="it | IT room | IT&#10;ga | GA / HR | GA, HR | 1"><?php p($_['tvAreasText']); ?></textarea>
+		<label>TV areas, one per line: <code>short name | label | departments and groups | office id (optional)</code>
+			<textarea id="kv-tv-areas" rows="5" maxlength="2500" placeholder="tv-03 | PM and IT | dept:CA00-05, dept:CA00-06&#10;tv-01 | GA / HR | dept:CA00-03, GA_group | 1"><?php p($_['tvAreasText']); ?></textarea>
 		</label>
-		<p class="settings-hint">Short name: a-z, 0-9 and "-" (it goes into the TV address). The first line whose groups contain the host wins.
+		<p class="settings-hint">Short name: a-z, 0-9 and "-" (it goes into the TV address). Write a department as <code>dept:</code> and its code, a Nextcloud group
+			by its name, separated by commas. A guest appears on every TV whose line lists the host's department or group. A department code also covers
+			everything below it.
 			Office ids: <?php p(implode(', ', array_map(fn ($b) => $b['name'] . ' = ' . $b['id'], $_['buildings']))); ?>.</p>
 		<label>Reception area (the short name of the area whose TV shows guests with no host; empty = none)
 			<input type="text" id="kv-tv-reception" maxlength="20" value="<?php p($_['tvReceptionArea']); ?>">
@@ -314,6 +318,27 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 			<p><strong>One address per area. Shown only once.</strong> Put each in the private key file of the Pi for that area; never in git or chat.</p>
 			<ul id="kv-tv-links" class="kv-display-links"></ul>
 		</div>
+	</div>
+
+	<h3>Department list for the TV areas (from Odoo)</h3>
+	<p class="settings-hint">
+		Needed only for <code>dept:</code> entries above. Once a day this server reads each employee's login and department code from Odoo, nothing else.
+		Use a separate Odoo account with ordinary internal rights, not a personal or administrator account. If Odoo is down, the last list stays in use.
+	</p>
+	<div class="kv-face-form">
+		<label>Odoo address <input type="url" id="kv-department-url" maxlength="200" placeholder="https://odoo.example.com" value="<?php p($_['departmentUrl']); ?>"></label>
+		<label>Database <input type="text" id="kv-department-db" maxlength="64" value="<?php p($_['departmentDb']); ?>"></label>
+		<label>User <input type="text" id="kv-department-user" maxlength="100" autocomplete="off" value="<?php p($_['departmentUser']); ?>"></label>
+		<label>Password <input type="password" id="kv-department-password" maxlength="200" autocomplete="new-password" placeholder="<?php p($_['hasDepartmentPassword'] ? 'Saved. Type a new one to replace it.' : 'Not set'); ?>"></label>
+		<div class="kv-admin-actions">
+			<button type="button" id="kv-save-department" class="primary">Save</button>
+			<button type="button" id="kv-sync-department">Sync now</button>
+		</div>
+		<p id="kv-department-status" class="kv-status" role="status" aria-live="polite"></p>
+		<p class="settings-hint" id="kv-department-info"><?php if ($_['departmentSummary']['at'] > 0): ?>
+			Last list: <?php p(date('Y-m-d H:i', $_['departmentSummary']['at'])); ?> (server time), <?php p((string)$_['departmentSummary']['people']); ?> people.
+			Codes (people): <?php p(implode(', ', array_map(fn ($c, $n) => $c . ' (' . $n . ')', array_keys($_['departmentSummary']['codes']), $_['departmentSummary']['codes']))); ?>
+		<?php else: ?>No list yet.<?php endif; ?></p>
 	</div>
 
 	<h3>Face recognition on the touch screen (optional)</h3>

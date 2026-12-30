@@ -320,8 +320,8 @@ class AppSettings {
 	}
 
 	/**
-	 * TV areas, in order (the first one holding a group of the host wins).
-	 * @return list<array{slug: string, label: string, groups: list<string>, building: ?int}>
+	 * TV areas. A host belongs to every area that lists one of their groups or department codes.
+	 * @return list<array{slug: string, label: string, groups: list<string>, departments: list<string>, building: ?int}>
 	 */
 	public function tvAreas(): array {
 		$raw = json_decode($this->config->getValueString(self::APP, 'tv_areas', '[]'), true);
@@ -332,6 +332,7 @@ class AppSettings {
 					'slug' => $a['slug'],
 					'label' => (string)($a['label'] ?? $a['slug']),
 					'groups' => array_values(array_map('strval', (array)($a['groups'] ?? []))),
+					'departments' => array_values(array_map('strval', (array)($a['departments'] ?? []))),
 					'building' => isset($a['building']) ? (int)$a['building'] : null,
 				];
 			}
@@ -339,10 +340,10 @@ class AppSettings {
 		return $out;
 	}
 
-	/** Text form for the admin page: one area per line, "slug | label | group, group | building id (optional)". */
+	/** Text form for the admin page: one area per line, "slug | label | dept:CODE, group, ... | building id (optional)". */
 	public function tvAreasText(): string {
 		return implode("\n", array_map(
-			fn ($a) => $a['slug'] . ' | ' . $a['label'] . ' | ' . implode(', ', $a['groups']) . ($a['building'] !== null ? ' | ' . $a['building'] : ''),
+			fn ($a) => $a['slug'] . ' | ' . $a['label'] . ' | ' . implode(', ', array_merge(array_map(fn ($c) => 'dept:' . $c, $a['departments']), $a['groups'])) . ($a['building'] !== null ? ' | ' . $a['building'] : ''),
 			$this->tvAreas()
 		));
 	}
@@ -363,12 +364,24 @@ class AppSettings {
 				throw new UserError('Line ' . ($n + 1) . ': the short name "' . $p[0] . '" is used twice.');
 			}
 			$seen[$p[0]] = true;
-			$groups = array_values(array_filter(array_map('trim', explode(',', $p[2] ?? '')), fn ($g) => $g !== ''));
-			if ($groups === []) {
-				throw new UserError('Line ' . ($n + 1) . ': give at least one group.');
+			$groups = [];
+			$departments = [];
+			foreach (array_map('trim', explode(',', $p[2] ?? '')) as $entry) {
+				if (preg_match('/^dept:\s*(.*)$/iu', $entry, $m)) {
+					$code = mb_strtoupper($m[1]);
+					if (!preg_match('/^[A-Z0-9._-]{1,16}$/', $code)) {
+						throw new UserError('Line ' . ($n + 1) . ': "' . $entry . '" is not a department code. Write it like dept:CA00-01.');
+					}
+					$departments[] = $code;
+				} elseif ($entry !== '') {
+					$groups[] = $entry;
+				}
+			}
+			if ($groups === [] && $departments === []) {
+				throw new UserError('Line ' . ($n + 1) . ': give at least one department code or group.');
 			}
 			$building = ($p[3] ?? '') !== '' ? (int)$p[3] : null;
-			$out[] = ['slug' => $p[0], 'label' => ($p[1] ?? '') !== '' ? mb_substr($p[1], 0, 60) : $p[0], 'groups' => $groups, 'building' => $building];
+			$out[] = ['slug' => $p[0], 'label' => ($p[1] ?? '') !== '' ? mb_substr($p[1], 0, 60) : $p[0], 'groups' => array_values(array_unique($groups)), 'departments' => array_values(array_unique($departments)), 'building' => $building];
 		}
 		return $out;
 	}
@@ -412,6 +425,81 @@ class AppSettings {
 		$this->config->setValueString(self::APP, 'tv_show_host', $showHost ? '1' : '0');
 		$this->config->setValueString(self::APP, 'tv_show_company', $showCompany ? '1' : '0');
 		$this->config->setValueString(self::APP, 'tv_langs', implode(',', $langs));
+	}
+
+	// ------------------------------------------------ department list for the TV areas (HN Odoo, read-only)
+
+	public function departmentUrl(): string {
+		return rtrim($this->config->getValueString(self::APP, 'department_url', ''), '/');
+	}
+
+	public function departmentDb(): string {
+		return $this->config->getValueString(self::APP, 'department_db', '');
+	}
+
+	public function departmentUser(): string {
+		return $this->config->getValueString(self::APP, 'department_user', '');
+	}
+
+	public function departmentPassword(): string {
+		$encrypted = $this->config->getValueString(self::APP, 'department_password', '');
+		if ($encrypted === '') {
+			return '';
+		}
+		try {
+			return $this->crypto->decrypt($encrypted);
+		} catch (\Throwable) {
+			return '';
+		}
+	}
+
+	public function hasDepartmentPassword(): bool {
+		return $this->config->getValueString(self::APP, 'department_password', '') !== '';
+	}
+
+	public function departmentSourceReady(): bool {
+		return $this->departmentUrl() !== '' && $this->departmentDb() !== '' && $this->departmentUser() !== '' && $this->hasDepartmentPassword();
+	}
+
+	/** An empty password keeps the saved one, unless the address or the user changed (never send it somewhere new). */
+	public function setDepartmentSource(string $url, string $db, string $user, string $password): void {
+		$url = rtrim(trim($url), '/');
+		if ($url !== '' && !preg_match('#^https?://[^/\s@]+$#i', $url)) {
+			throw new UserError('Use the Odoo address without a path, for example https://odoo.example.com');
+		}
+		$changed = $url !== $this->departmentUrl() || trim($user) !== $this->departmentUser();
+		if ($password === '' && $changed && $this->hasDepartmentPassword()) {
+			throw new UserError('The address or user changed: type the password again.');
+		}
+		$this->config->setValueString(self::APP, 'department_url', $url);
+		$this->config->setValueString(self::APP, 'department_db', trim($db));
+		$this->config->setValueString(self::APP, 'department_user', trim($user));
+		if ($password !== '') {
+			$this->config->setValueString(self::APP, 'department_password', $this->crypto->encrypt($password), false, true);
+		}
+		$this->setDepartmentLastTry(0);
+	}
+
+	public function departmentLastTry(): int {
+		return $this->config->getValueInt(self::APP, 'department_last_try', 0);
+	}
+
+	public function setDepartmentLastTry(int $at): void {
+		$this->config->setValueInt(self::APP, 'department_last_try', $at);
+	}
+
+	/** @return array{at: int, codes: list<string>, users: array<string, list<string>>} last good list (lazy: loaded only when asked for) */
+	public function departmentList(): array {
+		$raw = json_decode($this->config->getValueString(self::APP, 'department_list', '', true), true);
+		return [
+			'at' => (int)($raw['at'] ?? 0),
+			'codes' => array_map('strval', (array)($raw['codes'] ?? [])),
+			'users' => (array)($raw['users'] ?? []),
+		];
+	}
+
+	public function setDepartmentList(array $list): void {
+		$this->config->setValueString(self::APP, 'department_list', json_encode($list, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), true, true);
 	}
 
 	// ------------------------------------------------ tablet / pass appearance

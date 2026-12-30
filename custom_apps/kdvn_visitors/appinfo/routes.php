@@ -64,6 +64,8 @@ return [
 		['name' => 'settings_api#new_touch_link', 'url' => '/admin/touch-link', 'verb' => 'POST'],
 		['name' => 'settings_api#new_tv_link', 'url' => '/admin/tv-link', 'verb' => 'POST'],
 		['name' => 'settings_api#save_tv', 'url' => '/admin/tv-settings', 'verb' => 'POST'],
+		['name' => 'settings_api#save_departments', 'url' => '/admin/department-settings', 'verb' => 'POST'],
+		['name' => 'settings_api#sync_departments', 'url' => '/admin/department-sync', 'verb' => 'POST'],
 		['name' => 'settings_api#save_face', 'url' => '/admin/face-settings', 'verb' => 'POST'],
 		['name' => 'settings_api#test_face', 'url' => '/admin/test-face', 'verb' => 'POST'],
 		['name' => 'settings_api#upload_logo', 'url' => '/admin/logo', 'verb' => 'POST'],

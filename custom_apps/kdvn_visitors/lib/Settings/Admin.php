@@ -8,6 +8,7 @@ use OCA\KdvnVisitors\AppInfo\Application;
 use OCA\KdvnVisitors\Service\AppSettings;
 use OCA\KdvnVisitors\Service\Branding;
 use OCA\KdvnVisitors\Service\RoomCatalog;
+use OCA\KdvnVisitors\Service\DepartmentDirectory;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IGroupManager;
@@ -24,11 +25,12 @@ class Admin implements ISettings {
 		private IAppManager $appManager,
 		private IURLGenerator $urlGenerator,
 		private IGroupManager $groupManager,
+		private DepartmentDirectory $departments,
 	) {
 	}
 
 	public function getForm(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'admin-3');
+		Util::addScript(Application::APP_ID, 'admin-4');
 		Util::addStyle(Application::APP_ID, 'admin');
 
 		return new TemplateResponse(Application::APP_ID, 'admin', [
@@ -76,6 +78,13 @@ class Admin implements ISettings {
 			'tvShowHost' => $this->settings->tvShowHost(),
 			'tvShowCompany' => $this->settings->tvShowCompany(),
 			'tvLangs' => $this->settings->tvLangs(),
+			'departmentUrl' => $this->settings->departmentUrl(),
+			'departmentDb' => $this->settings->departmentDb(),
+			'departmentUser' => $this->settings->departmentUser(),
+			'hasDepartmentPassword' => $this->settings->hasDepartmentPassword(),
+			'departmentSummary' => $this->departments->summary(),
+			'departmentSettingsUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.save_departments'),
+			'departmentSyncUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.sync_departments'),
 			'displayLinkUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.new_display_link'),
 			'logoUrl' => $this->branding->logoUrl(true),
 			'hasOwnLogo' => $this->branding->hasOwnLogo(),

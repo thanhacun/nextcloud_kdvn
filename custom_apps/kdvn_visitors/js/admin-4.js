@@ -244,6 +244,31 @@
 			} catch (e) { tvSay(e.message, true) }
 		})
 
+		const departmentStatus = document.getElementById('kv-department-status')
+		const departmentSay = (text, bad) => { departmentStatus.textContent = text; departmentStatus.classList.toggle('is-error', !!bad) }
+		const departmentPassword = document.getElementById('kv-department-password')
+		document.getElementById('kv-save-department').addEventListener('click', async () => {
+			try {
+				const res = await post(root.dataset.departmentSettingsUrl, {
+					url: document.getElementById('kv-department-url').value,
+					db: document.getElementById('kv-department-db').value,
+					user: document.getElementById('kv-department-user').value,
+					password: departmentPassword.value,
+				})
+				departmentPassword.value = ''
+				departmentPassword.placeholder = res.hasPassword ? 'Saved. Type a new one to replace it.' : 'Not set'
+				departmentSay('Saved. Press "Sync now" to read the list.')
+			} catch (e) { departmentSay(e.message, true) }
+		})
+		document.getElementById('kv-sync-department').addEventListener('click', async () => {
+			departmentSay('Reading from Odoo…')
+			try {
+				const res = await post(root.dataset.departmentSyncUrl)
+				departmentSay('Done: ' + res.people + ' people.')
+				document.getElementById('kv-department-info').textContent = 'Codes (people): ' + res.codes.map(c => c.code + ' (' + c.people + ')').join(', ')
+			} catch (e) { departmentSay(e.message, true) }
+		})
+
 		const faceStatus = document.getElementById('kv-face-status')
 		const faceSay = (text, bad) => { faceStatus.textContent = text; faceStatus.classList.toggle('is-error', !!bad) }
 		const faceKey = document.getElementById('kv-face-key')

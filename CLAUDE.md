@@ -1,7 +1,7 @@
 # Nextcloud stack: Kinden Vietnam
 
-Docker Compose project `nextcloud-stack` (volumes `nextcloud-stack_*`). Nextcloud 35.0.3
-(apache image, upgraded from 34.0.6 on 2026-11-24), PostgreSQL 17, about 500 users. Server path:
+Docker Compose project `nextcloud-stack` (volumes `nextcloud-stack_*`). Nextcloud 35.0.4
+(apache image, upgraded from 34.0.6 on 2026-11-24, 35.0.4 since 2026-12-18), PostgreSQL 17, about 500 users. Server path:
 /home/kdvn_admin/nextcloud-stack. Status and open items: docs/progress.md.
 Our two Nextcloud apps (kdvn_rooms, kdvn_visitors) live in custom_apps/ (rules:
 custom_apps/CLAUDE.md, deploy: docs/deploy-apps.md). custom_apps/ is also the Docker volume

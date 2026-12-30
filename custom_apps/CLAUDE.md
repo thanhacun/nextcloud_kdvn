@@ -1,13 +1,13 @@
 # KDVN Nextcloud custom apps
 
-Seven apps: kdvn_vision (yearly company vision page + dashboard widget, deployed 2026-12-16), kdvn_notice (thin bar + sticky dashboard widgets, admin-only, new, written, not deployed), kdvn_opinion (opinion boxes, new, all 4 steps written, not deployed), kdvn_rooms (meeting-room admin page), kdvn_sensors (indoor air display, new, not deployed), kdvn_directory (staff directory, new, not deployed) and kdvn_visitors (guest passes, reception
-tablet, room displays). Each has its own CLAUDE.md, loaded when working in that folder.
+Seven apps: kdvn_vision (yearly company vision page + dashboard widget, deployed 2026-12-16), kdvn_notice (thin bar + sticky dashboard widgets, admin-only), kdvn_opinion (opinion boxes), kdvn_rooms (meeting-room admin page), kdvn_sensors (indoor air display), kdvn_directory (staff directory) and kdvn_visitors (guest passes, reception
+tablet, room displays, TV arrival feed). All seven are enabled on the server (checked 2026-12-30). Each has its own CLAUDE.md, loaded when working in that folder.
 Status: docs/progress.md. Before any deploy, read docs/deploy-apps.md.
 
 ## Layout
 - Folder name = app id. Plain PHP and vanilla JS, no build step.
 - Installed in the nextcloud_custom_apps volume, mounted at /var/www/html/custom_apps of
-  the nextcloud-app container. Production: Nextcloud 35.0.3, PostgreSQL 17. Apps declare Nextcloud 30 to 35.
+  the nextcloud-app container. Production: Nextcloud 35.0.4, PostgreSQL 17. Apps declare Nextcloud 30 to 35.
 - The server stack is a separate repo (TODO: confirm URL). This repo cannot see its
   CLAUDE.md, so the critical rules are repeated below.
 

@@ -1,4 +1,10 @@
-# Nextcloud stack and apps: status (dated 2026-12-17)
+# Nextcloud stack and apps: status (dated 2026-12-30)
+
+## 2026-12-30: power outage, .247 down about 13.5 hours
+- Power cut in the office on 2026-12-29 (confirmed by Thanh). .247 went off without a clean shutdown at 11:23 UTC (18:23 Vietnam) and was up again on
+  2026-12-30 at 00:49 UTC (07:49 Vietnam). All containers came back by themselves; checked: status.php fine, all kdvn apps enabled.
+- The nightly backup of 2026-12-29 18:00 UTC was missed. The manual `backup/2026-12-30_04-04` covers it.
+- To do: ask IT whether .247 is on a UPS.
 
 ## 2026-12-30: wildcard TLS certificate renewed on .247 (it had expired 2026-12-26); Talk messages from kdvn_visitors were failing
 - Symptom: the visitors app showed only the Nextcloud bell, no Talk message. Cause: HAProxy (internal-haproxy) served the `*.kinden.com.vn`
@@ -13,11 +19,20 @@
 - Checked after: status.php 200 from inside nextcloud-app with TLS verification ok; public URL fine. Talk message confirmed by Thanh on 2026-12-30: it arrives in Talk again.
 - Next renewal: **2027-06-30**. Set a reminder for mid-June 2027. Check other users of the expired cert on .247 (notify_push, Collabora callbacks).
 
-## 2026-12-30: TV arrival feed for kdvn_visitors (code written, not deployed)
-- Written 2026-12-28, committed 2026-12-30, NOT deployed, PHP never linted (no php on the Mac): TvController, TvFeed, AppSettings tv_*,
-  VisitStore::listForTv, admin section, js/admin-3.js. Spec: docs/tv-notification-spec.md. info.xml says 0.8.0; proposal: set it back to 0.7.0 so the
-  deploy needs no `occ upgrade` / maintenance mode (docker cp + `apachectl -k graceful`, docs/deploy-apps.md). Waiting for approval: read-only
-  trusted_proxies check, push, backup, deploy to .247, then verify a wrong key gives 404.
+## 2026-12-30: TV arrival feed for kdvn_visitors DEPLOYED to .247 and tested on kd-tv-03
+- Deployed at commit 9f989cb (TvController, TvFeed, AppSettings tv_*, VisitStore::listForTv, admin section, js/admin-3.js). The version stayed 0.7.0,
+  so no `occ upgrade` was needed. Backup first: backup.sh `backup/2026-12-30_04-04`, all five files not empty; `rcb backup` was not run.
+  Spec: docs/tv-notification-spec.md. PHP linted with php 8.3 on the NUC (no errors); `node --check` on js/admin-3.js still to do.
+- Tested: a wrong key gives 404; a test check-in showed the notice on kd-tv-03, the only TV wired so far.
+- Settings: TV area `it` = Nextcloud group `admin` (to decide: is that the right group for IT?). Reception area NOT set: a visit with no host shows on no TV.
+- ONE key for all TVs: the app stores a single tv_key_hash, and each press of "Create TV link" replaces it, so TVs with the old key stop showing notices
+  without any error. Decision (Thanh, 2026-12-30): one shared key. Create all areas first, press the button once, then put each area's address in
+  `~/welcome/feed-config.js` (mode 600) on its Pi, kd-tv-03 included. Thanh pastes the key himself.
+- Pis: kd-tv-01 192.168.100.93, 02 .92, 03 .30 (was 172.16.10.116, DHCP changed), 04 .90, 05 .91. To do: ask IT for DHCP reservations.
+- Proxy facts: trusted_proxies = 172.16.10.0/24, 172.18.0.0/16, 127.0.0.1, ::1; forwarded_for_headers = HTTP_X_FORWARDED_FOR, HTTP_X_FORWARDED_PROTO;
+  overwriteprotocol = https. A Pi resolves cloud.kinden.com.vn to 113.190.244.118 and 172.16.10.129 (neither is .247). The feed's rate limit is per IP
+  and works with the internal route.
+- The key is in the URL path, so the web server access logs hold it: keep those logs private.
 - Also uncommitted, left out on purpose: monitor/ (AI task monitor, runtime logs and task data), the `.mp4` mockup videos (large; the HTML source
   is in docs/mockups).
 - Moving to a new PC: Claude's memory is NOT in git; a copy is in docs/claude-memory/ (copy the files into

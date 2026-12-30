@@ -1,16 +1,18 @@
 ---
 name: kdvn-tv-notification
-description: "Office TV guest-arrival feed in kdvn_visitors: written 2026-12-28, uncommitted, deploy to .247 pending approval"
+description: "Office TV guest-arrival feed in kdvn_visitors: deployed to .247 on 2026-12-30, tested on kd-tv-03; one shared key; other TVs still to wire"
 metadata:
   node_type: memory
   type: project
   originSessionId: e70afdf2-f240-4bb2-b9be-d4e28acf07fe
-  modified: 2026-12-30T02:12:20.287Z
+  modified: 2026-12-30T04:45:00.000Z
 ---
 
-Nextcloud side of docs/tv-notification-spec.md is written in custom_apps/kdvn_visitors (TvController, TvFeed, AppSettings tv_*, VisitStore::listForTv, admin section, js/admin-3.js, CLAUDE.md entry). NOT committed, NOT deployed, PHP never linted (no php on the Mac).
+Nextcloud side of docs/tv-notification-spec.md is DEPLOYED to .247 (commit 9f989cb, kdvn_visitors 0.7.0, 2026-12-30) and tested: a test check-in showed on kd-tv-03, a wrong key gives 404. Only kd-tv-03 is wired. Area `it` = group `admin` (to confirm); reception area not set. Details, Pi addresses and proxy facts: docs/progress.md, 2026-12-30.
 
 Decisions (Thanh, 2026-12-28): walk-ins with a host show from `waiting` and vanish on decline; visits with no host (walk-in, delivery) go to the GA/HR "reception area" TV; given name = last word for vi, first word for ja/en. Each Pi-TV has its own IP, so rate limit and brute-force throttle are per Pi.
 
-**Why:** the Pi page (~/pi-signage/welcome, `~/work` session) polls this feed.
-**How to apply:** version is still 0.8.0 in info.xml; I proposed reverting to 0.7.0 so deploy needs no occ upgrade or maintenance mode (docker cp + apachectl -k graceful, per docs/deploy-apps.md). Waiting on Thanh's approval for: read-only trusted_proxies check, commit, then push, backup, deploy to .247. Verify wrong key gives 404; unverified OCP calls and the CORS header are listed in the CLAUDE.md entry.
+Decision (Thanh, 2026-12-30): ONE shared key for all TVs, no code change.
+
+**Why:** the app stores a single key hash; pressing "Create TV link" replaces it and the TVs with the old key go quiet without an error.
+**How to apply:** create all TV areas first, press the button once, then Thanh pastes each area's address into `~/welcome/feed-config.js` (mode 600) on its Pi, kd-tv-03 again too. Never print the key; it is also in the web server access logs.

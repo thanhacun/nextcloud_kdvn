@@ -1,7 +1,7 @@
 # Spec: guest-arrival notice on the office TVs (draft 2026-12-28)
 
 Written in the `~/work` session (Pi TV signage + office integration). Hand-off to a session started in this repo.
-Nothing here is built or deployed. Follow CLAUDE.md for every server step (show commands first, backup first, push only after approval).
+Built and live since 2026-12-30 (see docs/progress.md); kept as the original plan. Follow CLAUDE.md for every server step (show commands first, backup first, push only after approval).
 
 ## Goal
 When a guest checks in for a host, the TV that covers the host's work area shows a short notice for about 90 seconds:

@@ -58,7 +58,7 @@ alerts, passes created from Calendar, and public meeting-room displays.
   the 30 s redraw never reloads it. https or a /path only. Stored apart from appearance() because the address can hold a secret
   touch key and appearance() also feeds the public guest pass. Other websites work only if they allow framing.
 
-- Name tag QR on the touch screen (written 2026-12-16, mockup docs/mockups/kdvn_visitors-badge-mockup.html, NOT deployed, Odoo side not built yet:
+- Name tag QR on the touch screen (written 2026-12-16, mockup docs/mockups/kdvn_visitors-badge-mockup.html; this side deployed, see docs/claude-memory/kdvn-touch-badge.md for the Odoo side:
   prompt in docs/odoo-badge-token-prompt.md). Appconfig `badge_enabled` (Administration settings > Visitors, next to the face switch; same Odoo
   address and key; Odoo has its own switch). The touch page then loads jsQR and js/display-2.js looks for a QR about 4 times a second while the camera
   is open (also when face recognition is off). Only text of the form `KDVN1.<16-64 chars of A-Za-z0-9_->` is accepted in the browser and POSTed to
@@ -94,7 +94,7 @@ alerts, passes created from Calendar, and public meeting-room displays.
   given names only (vi = last word, ja/en = first word), company, kind, lang; never email, phone, code, room or purpose. 5 s cache per area. Options: tv_window_min,
   tv_show_host, tv_show_company, tv_langs. Never log or print the key.
   One key for ALL TVs: "Create TV link" replaces it, so every Pi needs the new address after each press.
-- Department codes for the TV areas (written 2026-12-30, NOT deployed, version stays 0.7.0): DepartmentDirectory reads hr.department, hr.employee and res.users.login
+- Department codes for the TV areas (deployed 2026-12-30, version stays 0.7.0): DepartmentDirectory reads hr.department, hr.employee and res.users.login
   from the HN Odoo (att-hn, Odoo 12) over /jsonrpc, read-only, with a separate ordinary internal account (appconfig department_url, department_db, department_user,
   department_password encrypted). Kept: login => codes only (department_list, lazy), no names. A person has the code of their hr.department row and of all rows above
   it. Once a day from Housekeeping, or "Sync now"; a failed sync keeps the old list. New routes: `apachectl -k graceful` after the copy (docs/deploy-apps.md).

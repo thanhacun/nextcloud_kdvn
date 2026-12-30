@@ -1,5 +1,23 @@
 # Nextcloud stack and apps: status (dated 2026-12-30)
 
+## 2026-12-30 (evening): combined room, phone pass, app bookings now reach the room (commits 2076177, 8ae19ba, live on .247)
+- Combined room Fuji-Sakura (M01-M02, 20 seats, parts Fuji and Sakura): booking it takes both, and it is refused when either is taken. How it works:
+  custom_apps/kdvn_rooms/CLAUDE.md. Decision (Thanh): no own column on the meeting-room page, its bookings show under Fuji and Sakura.
+- Rooms are listed by room number (G01, M01, M02). The visitor pass scrolls on phones (tested in Chrome only; iPhone still to try).
+- Bug found and fixed: a room booked in Visitors ("Book the room") or on the touch screen never reached the room's calendar, so Calendar could double-book it.
+  Bookings made before the fix stay that way: only Guest room, 2026-12-31 09:00. Not yet tried with a real booking on production.
+- The weekly Monday 09:00 meeting of do-dang-viet moved from Fuji to Fuji-Sakura (Thanh's request), by script through Nextcloud's scheduling.
+- Tested on a throwaway Nextcloud 35.0.4 (sqlite, php -S) on the NUC over real CalDAV: 49 checks. Not a repeatable test suite in this repo.
+- Backups in backup/: kdvn_rooms_visitors_before_combined_2026-12-30_1104.tgz, kdvn_visitors_before_roomdelivery_2026-12-30_1123.tgz,
+  meeting_mr-viet_before_fuji-sakura_2026-12-30_1123.ics.
+
+## 2026-12-30 (afternoon): TV areas by department, all five TVs wired, guest bell, 21 days (commits 765554c, 1879855, live on .247)
+- TV areas use att-hn department codes (`dept:CODE`; groups still work). First sync: 274 people, 106 codes. Reception area = tv-01. Language vi,ja, 5 minutes.
+  tv-01 GA/HR/QSA/Procurement/Sales, tv-02 Account, tv-03 PM (BC) and IT, tv-04 Design E, tv-05 Design M. Safety and JP left out on purpose.
+- All five Pis have the shared key and answer 200. Guest bell: loud, on all five (repo ~/work/pi-signage, folder doorbell/).
+- Room display shows up to 21 working days (`&days=21`).
+- Still to check: a real tablet check-in (delivery = tv-01 only; host in IT or PM = tv-01 and tv-03), the daily department sync running by itself.
+
 ## 2026-12-30: power outage, .247 down about 13.5 hours
 - Power cut in the office on 2026-12-29 (confirmed by Thanh). .247 went off without a clean shutdown at 11:23 UTC (18:23 Vietnam) and was up again on
   2026-12-30 at 00:49 UTC (07:49 Vietnam). All containers came back by themselves; checked: status.php fine, all kdvn apps enabled.
@@ -24,7 +42,7 @@
   so no `occ upgrade` was needed. Backup first: backup.sh `backup/2026-12-30_04-04`, all five files not empty; `rcb backup` was not run.
   Spec: docs/tv-notification-spec.md. PHP linted with php 8.3 on the NUC (no errors); `node --check` on js/admin-3.js still to do.
 - Tested: a wrong key gives 404; a test check-in showed the notice on kd-tv-03, the only TV wired so far.
-- Settings: TV area `it` = Nextcloud group `admin` (to decide: is that the right group for IT?). Reception area NOT set: a visit with no host shows on no TV.
+- Settings at that time: one test area, no reception area. Replaced the same afternoon, see above.
 - ONE key for all TVs: the app stores a single tv_key_hash, and each press of "Create TV link" replaces it, so TVs with the old key stop showing notices
   without any error. Decision (Thanh, 2026-12-30): one shared key. Create all areas first, press the button once, then put each area's address in
   `~/welcome/feed-config.js` (mode 600) on its Pi, kd-tv-03 included. Thanh pastes the key himself.
@@ -50,7 +68,7 @@
   (info / warn / urgent, JA/VI, start and end) and a list of sticky dashboard widgets. Two keys: an admin ticks an app in Administration settings > Notices
   AND that app's own editors switch their item on (Vision editors on the Vision editor page, opinion in Administration settings > Opinion boxes).
   Apps talk to Notices through one event matched by class name (custom_apps/kdvn_notice/lib/Event/CollectNoticeItemsEvent.php).
-- Written, NOT deployed, only syntax-linted (php -l in a php:8.3-cli container, node --check): kdvn_notice 0.1.0 (new table kdvn_notice_items),
+- (Deployed since: on 2026-12-30 the live kdvn_notice, kdvn_vision and kdvn_opinion were identical to git.) Written, only syntax-linted (php -l in a php:8.3-cli container, node --check): kdvn_notice 0.1.0 (new table kdvn_notice_items),
   the Vision refactor (bar and forcing code removed, NoticeListener, switches), kdvn_opinion widget + NoticeListener + sticky switch.
   Deploy order: backup.sh; git pull; kdvn_notice (cp, chown, app:enable, set bar_enabled=1 and allowed_apps=["kdvn_vision"]); Vision (delete the 5 obsolete files in the
   container, cp, chown, disable/enable, delete the stale ForceWidgetJob row, apachectl graceful); opinion (cp, chown, graceful for the new route).

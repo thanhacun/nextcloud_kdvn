@@ -1,6 +1,6 @@
 ---
 name: kdvn-tv-notification
-description: "Office TV guest-arrival feed in kdvn_visitors: deployed to .247 on 2026-12-30, tested on kd-tv-03; one shared key; other TVs still to wire"
+description: "Office TV guest-arrival feed in kdvn_visitors: deployed to .247 on 2026-12-30, all five TVs wired; areas by att-hn department; one shared key"
 metadata:
   node_type: memory
   type: project
@@ -8,7 +8,7 @@ metadata:
   modified: 2026-12-30T04:45:00.000Z
 ---
 
-Nextcloud side of docs/tv-notification-spec.md is DEPLOYED to .247 (commit 9f989cb, kdvn_visitors 0.7.0, 2026-12-30) and tested: a test check-in showed on kd-tv-03, a wrong key gives 404. Only kd-tv-03 is wired. Area `it` = group `admin` (to confirm); reception area not set. Details, Pi addresses and proxy facts: docs/progress.md, 2026-12-30.
+Nextcloud side of docs/tv-notification-spec.md is DEPLOYED to .247 (commit 9f989cb, kdvn_visitors 0.7.0, 2026-12-30) and tested. Since the same afternoon all five TVs are wired, areas use att-hn department codes (`dept:CODE`), the reception area is tv-01 and a loud guest bell rings on every TV. Not yet seen: a real tablet check-in on the right TVs. Areas, Pi addresses and proxy facts: docs/progress.md, 2026-12-30.
 
 Decisions (Thanh, 2026-12-28): walk-ins with a host show from `waiting` and vanish on decline; visits with no host (walk-in, delivery) go to the GA/HR "reception area" TV; given name = last word for vi, first word for ja/en. Each Pi-TV has its own IP, so rate limit and brute-force throttle are per Pi.
 

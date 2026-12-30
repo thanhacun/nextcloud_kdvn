@@ -3,6 +3,7 @@
 - [Vision + Notice apps](kdvn-vision-notice.md) — company vision page, thin bar, sticky widgets; decisions, deploy state, mockup-first habit
 - [Touch screen + name tag](kdvn-touch-badge.md) — room booking by face / tag QR / phone, Odoo demo, deployed 2026-12-16, open items
 - [Visitors tablet extras](kdvn-visitors-reception-extras.md) — delivery button, who-is-it-for, regular QR card + PDF, contact-QR autofill; all deployed and confirmed 2026-12-17
-- [TV arrival notice](kdvn-tv-notification.md) — kdvn_visitors TV feed deployed 2026-12-30, works on kd-tv-03; one shared key, other TVs to wire
+- [TV arrival notice](kdvn-tv-notification.md) — kdvn_visitors TV feed deployed 2026-12-30, all five TVs wired, areas by department; one shared key
+- [Combined meeting room](kdvn-combined-room.md) — Fuji-Sakura takes Fuji and Sakura; shown under both, no own column
 - [Visitors intro video](kdvn-visitors-intro-video.md) — HCMC intro video 2026-12-28, source HTML in docs/mockups, uncommitted
 - [Cert renewal](kdvn-cert-renewal.md) — wildcard cert renewed 2026-12-30, expires 2027-06-30; expired cert breaks Talk

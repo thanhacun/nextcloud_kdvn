@@ -35,7 +35,7 @@ class DisplayService {
 	 * @param int $days number of working days to show (today always counts as shown)
 	 */
 	public function data(?int $buildingId, int $days): array {
-		$days = max(1, min(10, $days));
+		$days = max(1, min(21, $days));
 		$cache = $this->cacheFactory->createDistributed('kdvn_visitors');
 		$cacheKey = 'display-' . ($buildingId ?? 'all') . '-' . $days;
 		$cached = $cache->get($cacheKey);

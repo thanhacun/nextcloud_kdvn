@@ -1,5 +1,29 @@
 # Nextcloud stack and apps: status (dated 2026-12-17)
 
+## 2026-12-30: wildcard TLS certificate renewed on .247 (it had expired 2026-12-26); Talk messages from kdvn_visitors were failing
+- Symptom: the visitors app showed only the Nextcloud bell, no Talk message. Cause: HAProxy (internal-haproxy) served the `*.kinden.com.vn`
+  Entrust certificate that expired 2026-12-26 23:59 UTC. nextcloud-app resolves cloud.kinden.com.vn to 172.16.10.247 (extra_hosts), so PHP's own
+  call to the Talk API failed with "cURL error 60: certificate has expired" (log: `kdvn_visitors: Talk message to ... failed`). Through Cloudflare
+  the site was fine, which hid the problem. The bell is the fallback when Talk fails (Messenger, ArrivalNotifier).
+- Fix: new certificate (valid until **2027-06-30**) from `Cert 2027.7z`: `haproxy/certs/cert.pem` = leaf + chain (3 certs) + private key last.
+  Old file kept as `haproxy/certs/cert.pem.expired-2026-12-26`. haproxy/certs/ is git-ignored (never commit it). Then
+  `docker compose up -d --force-recreate internal-haproxy`.
+- Mistake to avoid: the new file was first mode 600 and HAProxy (non-root user) could not read it, so it crash-looped, 503 for about 1 minute
+  (about 03:12 to 03:14 UTC). cert.pem must be mode 644 like the old one.
+- Checked after: status.php 200 from inside nextcloud-app with TLS verification ok; public URL fine. NOT yet confirmed: a real Talk message
+  (use the Talk test button in Administration settings > Visitors).
+- Next renewal: **2027-06-30**. Set a reminder for mid-June 2027. Check other users of the expired cert on .247 (notify_push, Collabora callbacks).
+
+## 2026-12-30: TV arrival feed for kdvn_visitors (code written, not deployed)
+- Written 2026-12-28, committed 2026-12-30, NOT deployed, PHP never linted (no php on the Mac): TvController, TvFeed, AppSettings tv_*,
+  VisitStore::listForTv, admin section, js/admin-3.js. Spec: docs/tv-notification-spec.md. info.xml says 0.8.0; proposal: set it back to 0.7.0 so the
+  deploy needs no `occ upgrade` / maintenance mode (docker cp + `apachectl -k graceful`, docs/deploy-apps.md). Waiting for approval: read-only
+  trusted_proxies check, push, backup, deploy to .247, then verify a wrong key gives 404.
+- Also uncommitted, left out on purpose: monitor/ (AI task monitor, runtime logs and task data), the `.mp4` mockup videos (large; the HTML source
+  is in docs/mockups).
+- Moving to a new PC: Claude's memory is NOT in git; a copy is in docs/claude-memory/ (copy the files into
+  `~/.claude/projects/<project-folder-path-with-dashes>/memory/` on the new machine).
+
 ## 2026-12-17: kdvn_vision (company vision), kdvn_notice (thin bar, sticky widgets) and an opinion widget
 - kdvn_vision 0.1.0 deployed to .247 on 2026-12-16 (backup `backup/2026-12-16_03-45`, all five files not empty, maintenance mode about 2 min 15 s).
   Yearly versions (2027 published, 2026 and 2025 archived, transcribed from the board's PDFs: read them against the PDFs), full page with

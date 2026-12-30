@@ -1,0 +1,8 @@
+- [New MacBook paths](new-macbook-paths.md) — projects now in ~/work; old ~/ paths map there; php missing on the Mac
+- [kdvn_opinion app](kdvn-opinion-app.md) — Union opinion box, anonymous/public, decisions of 2026-12-02
+- [Vision + Notice apps](kdvn-vision-notice.md) — company vision page, thin bar, sticky widgets; decisions, deploy state, mockup-first habit
+- [Touch screen + name tag](kdvn-touch-badge.md) — room booking by face / tag QR / phone, Odoo demo, deployed 2026-12-16, open items
+- [Visitors tablet extras](kdvn-visitors-reception-extras.md) — delivery button, who-is-it-for, regular QR card + PDF, contact-QR autofill; all deployed and confirmed 2026-12-17
+- [TV arrival notice](kdvn-tv-notification.md) — kdvn_visitors TV feed written 2026-12-28, uncommitted, deploy to .247 awaiting approval
+- [Visitors intro video](kdvn-visitors-intro-video.md) — HCMC intro video 2026-12-28, source HTML in docs/mockups, uncommitted
+- [Cert renewal](kdvn-cert-renewal.md) — wildcard cert renewed 2026-12-30, expires 2027-06-30; expired cert breaks Talk

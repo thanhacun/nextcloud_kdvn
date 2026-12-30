@@ -45,6 +45,9 @@ return [
 		['name' => 'touch#claim_status', 'url' => '/touch/{key}/claim/{nonce}', 'verb' => 'GET'],
 		['name' => 'touch#book', 'url' => '/touch/{key}/book', 'verb' => 'POST'],
 
+		// Arrival notices for the office TVs (public JSON feed, own secret TV key)
+		['name' => 'tv#arrivals', 'url' => '/tv/{key}/arrivals', 'verb' => 'GET'],
+
 		// Phone side of the touch screen's QR code (needs a Nextcloud login)
 		['name' => 'confirm#show', 'url' => '/confirm/{nonce}', 'verb' => 'GET'],
 		['name' => 'confirm#confirm', 'url' => '/confirm/{nonce}', 'verb' => 'POST'],
@@ -59,6 +62,8 @@ return [
 		['name' => 'settings_api#test_reception', 'url' => '/admin/test-reception', 'verb' => 'POST'],
 		['name' => 'settings_api#new_display_link', 'url' => '/admin/display-link', 'verb' => 'POST'],
 		['name' => 'settings_api#new_touch_link', 'url' => '/admin/touch-link', 'verb' => 'POST'],
+		['name' => 'settings_api#new_tv_link', 'url' => '/admin/tv-link', 'verb' => 'POST'],
+		['name' => 'settings_api#save_tv', 'url' => '/admin/tv-settings', 'verb' => 'POST'],
 		['name' => 'settings_api#save_face', 'url' => '/admin/face-settings', 'verb' => 'POST'],
 		['name' => 'settings_api#test_face', 'url' => '/admin/test-face', 'verb' => 'POST'],
 		['name' => 'settings_api#upload_logo', 'url' => '/admin/logo', 'verb' => 'POST'],

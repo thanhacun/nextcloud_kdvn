@@ -203,6 +203,47 @@
 			} catch (e) { window.alert(e.message) }
 		})
 
+		const tvStatus = document.getElementById('kv-tv-status')
+		const tvSay = (text, bad) => { tvStatus.textContent = text; tvStatus.classList.toggle('is-error', !!bad) }
+		document.getElementById('kv-save-tv').addEventListener('click', async () => {
+			try {
+				await post(root.dataset.tvSettingsUrl, {
+					areasText: document.getElementById('kv-tv-areas').value,
+					receptionArea: document.getElementById('kv-tv-reception').value,
+					window: parseInt(document.getElementById('kv-tv-window').value, 10) || 5,
+					showHost: document.getElementById('kv-tv-host').checked,
+					showCompany: document.getElementById('kv-tv-company').checked,
+					langs: Array.from(root.querySelectorAll('.kv-tv-lang:checked')).map(box => box.value),
+				})
+				tvSay('Saved.')
+			} catch (e) { tvSay(e.message, true) }
+		})
+		document.getElementById('kv-new-tv').addEventListener('click', async () => {
+			if (!window.confirm('Create a new TV link? TVs using the old link stop showing notices until they get the new one. Save the areas first.')) return
+			try {
+				const res = await post(root.dataset.tvLinkUrl)
+				if (!res.links.length) { tvSay('Add at least one area and press Save first.', true); return }
+				document.getElementById('kv-tv-links').replaceChildren(...res.links.map(link => {
+					const li = document.createElement('li')
+					const label = document.createElement('strong')
+					label.textContent = link.name
+					const input = document.createElement('input')
+					input.type = 'text'
+					input.readOnly = true
+					input.value = link.url
+					const copy = document.createElement('button')
+					copy.type = 'button'
+					copy.textContent = 'Copy'
+					copy.addEventListener('click', async () => {
+						try { await navigator.clipboard.writeText(link.url); copy.textContent = 'Copied' } catch (e) { input.select() }
+					})
+					li.append(label, input, copy)
+					return li
+				}))
+				document.getElementById('kv-tv-result').hidden = false
+			} catch (e) { tvSay(e.message, true) }
+		})
+
 		const faceStatus = document.getElementById('kv-face-status')
 		const faceSay = (text, bad) => { faceStatus.textContent = text; faceStatus.classList.toggle('is-error', !!bad) }
 		const faceKey = document.getElementById('kv-face-key')

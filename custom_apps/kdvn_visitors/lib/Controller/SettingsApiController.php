@@ -166,6 +166,36 @@ class SettingsApiController extends Controller {
 		return new DataResponse(['links' => $links]);
 	}
 
+	/** New secret key for the office TV arrival feed. One address per TV area, shown only once. */
+	public function newTvLink(): DataResponse {
+		$key = $this->random->generate(48, ISecureRandom::CHAR_ALPHANUMERIC);
+		$this->settings->setTvKeyHash(hash('sha256', $key));
+		$base = $this->urlGenerator->linkToRouteAbsolute('kdvn_visitors.tv.arrivals', ['key' => $key]);
+		$links = [];
+		foreach ($this->settings->tvAreas() as $area) {
+			$links[] = ['name' => $area['label'], 'url' => $base . '?area=' . $area['slug']];
+		}
+		return new DataResponse(['links' => $links]);
+	}
+
+	/** Areas and options of the TV notice. One line per area: "slug | label | group, group | building id (optional)". */
+	public function saveTv(string $areasText = '', string $receptionArea = '', int $window = 5, bool $showHost = true, bool $showCompany = true, array $langs = []): DataResponse {
+		try {
+			$areas = AppSettings::parseTvAreas($areasText);
+			foreach ($areas as $area) {
+				foreach ($area['groups'] as $gid) {
+					if (!$this->groupManager->groupExists($gid)) {
+						throw new UserError("Area \"{$area['slug']}\": there is no group \"$gid\".");
+					}
+				}
+			}
+			$this->settings->setTv($areas, trim($receptionArea), $window, $showHost, $showCompany, $langs);
+		} catch (UserError $e) {
+			return new DataResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+		return new DataResponse(['ok' => true]);
+	}
+
 	/** Upload form field "logo" (multipart). Admins only, CSRF checked. */
 	public function uploadLogo(): DataResponse {
 		try {

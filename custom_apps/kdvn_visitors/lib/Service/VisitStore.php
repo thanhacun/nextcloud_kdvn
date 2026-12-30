@@ -130,6 +130,27 @@ class VisitStore {
 		return $this->fetch($qb);
 	}
 
+	/**
+	 * Visits that happened since $since and still count for the office TVs: checked in (by checked_in_at), or a walk-in
+	 * that is waiting or checked in (by start_at = the moment the guest used the tablet; the host's Talk message goes at that moment).
+	 */
+	public function listForTv(int $since, int $limit = 100): array {
+		$qb = $this->db->getQueryBuilder();
+		$since = $qb->createNamedParameter($since, IQueryBuilder::PARAM_INT);
+		$qb->select('*')->from(self::TABLE)
+			->where($qb->expr()->in('status', $qb->createNamedParameter(['waiting', 'checked_in'], IQueryBuilder::PARAM_STR_ARRAY)))
+			->andWhere($qb->expr()->orX(
+				$qb->expr()->gte('checked_in_at', $since),
+				$qb->expr()->andX(
+					$qb->expr()->eq('kind', $qb->createNamedParameter('walk_in')),
+					$qb->expr()->gte('start_at', $since),
+				),
+			))
+			->orderBy('id', 'DESC')
+			->setMaxResults($limit);
+		return $this->fetch($qb);
+	}
+
 	/** A regular visitor already checked in (same name, company and kind mark): scanning the card again must not add another visit. */
 	public function findOpenRegular(string $name, string $company, string $purpose): ?array {
 		$qb = $this->db->getQueryBuilder();

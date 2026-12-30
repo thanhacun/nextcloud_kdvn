@@ -39,6 +39,9 @@ content on the server, so apps installed from the app store land there too.
 - haproxy.cfg is bind-mounted as a single file: after `git pull` the container still sees the old one. Validate the new
   file in a throwaway container, then `docker compose up -d --force-recreate internal-haproxy`.
 - The host clock is UTC: write cron times in UTC (Vietnam = UTC+7). Nextcloud log: /mnt/ncdata/nextcloud.log inside the nextcloud-app container only (not on the host): `docker exec nextcloud-app tail -n 200 /mnt/ncdata/nextcloud.log`.
+- TLS: HAProxy serves the wildcard `*.kinden.com.vn` cert from haproxy/certs/cert.pem (git-ignored; leaf + chain + key last, mode 644, else HAProxy
+  cannot read it and crash-loops). Expires **2027-06-30**; nextcloud-app calls its own URL via extra_hosts, so an expired cert breaks Talk messages
+  from kdvn_visitors (bell only). Renewal steps: docs/progress.md, 2026-12-30.
 - Maintenance window: TODO: confirm.
 
 ## Backups and upgrades

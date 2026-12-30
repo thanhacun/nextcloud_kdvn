@@ -28,7 +28,7 @@ class Admin implements ISettings {
 	}
 
 	public function getForm(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'admin-2');
+		Util::addScript(Application::APP_ID, 'admin-3');
 		Util::addStyle(Application::APP_ID, 'admin');
 
 		return new TemplateResponse(Application::APP_ID, 'admin', [
@@ -67,6 +67,15 @@ class Admin implements ISettings {
 			'testFaceUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.test_face'),
 			'touchCreatedAt' => $this->settings->touchKeyCreatedAt(),
 			'touchLinkUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.new_touch_link'),
+			'tvCreatedAt' => $this->settings->tvKeyCreatedAt(),
+			'tvLinkUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.new_tv_link'),
+			'tvSettingsUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.save_tv'),
+			'tvAreasText' => $this->settings->tvAreasText(),
+			'tvReceptionArea' => $this->settings->tvReceptionArea(),
+			'tvWindow' => $this->settings->tvWindowMinutes(),
+			'tvShowHost' => $this->settings->tvShowHost(),
+			'tvShowCompany' => $this->settings->tvShowCompany(),
+			'tvLangs' => $this->settings->tvLangs(),
 			'displayLinkUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.settings_api.new_display_link'),
 			'logoUrl' => $this->branding->logoUrl(true),
 			'hasOwnLogo' => $this->branding->hasOwnLogo(),

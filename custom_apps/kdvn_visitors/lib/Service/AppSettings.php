@@ -303,6 +303,117 @@ class AppSettings {
 		$this->config->setValueInt(self::APP, 'touch_key_created_at', time());
 	}
 
+	// ------------------------------------------------ office TV notice (arrival feed)
+
+	/** Key of the arrival feed read by the office TVs (/tv/{key}/arrivals). Separate from every other key. */
+	public function tvKeyHash(): string {
+		return $this->config->getValueString(self::APP, 'tv_key_hash', '');
+	}
+
+	public function tvKeyCreatedAt(): int {
+		return $this->config->getValueInt(self::APP, 'tv_key_created_at', 0);
+	}
+
+	public function setTvKeyHash(string $hash): void {
+		$this->config->setValueString(self::APP, 'tv_key_hash', $hash, false, true);
+		$this->config->setValueInt(self::APP, 'tv_key_created_at', time());
+	}
+
+	/**
+	 * TV areas, in order (the first one holding a group of the host wins).
+	 * @return list<array{slug: string, label: string, groups: list<string>, building: ?int}>
+	 */
+	public function tvAreas(): array {
+		$raw = json_decode($this->config->getValueString(self::APP, 'tv_areas', '[]'), true);
+		$out = [];
+		foreach (is_array($raw) ? $raw : [] as $a) {
+			if (is_array($a) && is_string($a['slug'] ?? null) && $a['slug'] !== '') {
+				$out[] = [
+					'slug' => $a['slug'],
+					'label' => (string)($a['label'] ?? $a['slug']),
+					'groups' => array_values(array_map('strval', (array)($a['groups'] ?? []))),
+					'building' => isset($a['building']) ? (int)$a['building'] : null,
+				];
+			}
+		}
+		return $out;
+	}
+
+	/** Text form for the admin page: one area per line, "slug | label | group, group | building id (optional)". */
+	public function tvAreasText(): string {
+		return implode("\n", array_map(
+			fn ($a) => $a['slug'] . ' | ' . $a['label'] . ' | ' . implode(', ', $a['groups']) . ($a['building'] !== null ? ' | ' . $a['building'] : ''),
+			$this->tvAreas()
+		));
+	}
+
+	/** Parses the admin text into areas. Throws UserError on a bad line; group names are checked by the caller. */
+	public static function parseTvAreas(string $text): array {
+		$out = [];
+		$seen = [];
+		foreach (preg_split('/\R/u', $text) ?: [] as $n => $line) {
+			if (trim($line) === '') {
+				continue;
+			}
+			$p = array_map('trim', explode('|', $line));
+			if (!preg_match('/^[a-z0-9-]{1,20}$/', $p[0])) {
+				throw new UserError('Line ' . ($n + 1) . ': the short name must be 1 to 20 characters: a-z, 0-9 or "-".');
+			}
+			if (isset($seen[$p[0]])) {
+				throw new UserError('Line ' . ($n + 1) . ': the short name "' . $p[0] . '" is used twice.');
+			}
+			$seen[$p[0]] = true;
+			$groups = array_values(array_filter(array_map('trim', explode(',', $p[2] ?? '')), fn ($g) => $g !== ''));
+			if ($groups === []) {
+				throw new UserError('Line ' . ($n + 1) . ': give at least one group.');
+			}
+			$building = ($p[3] ?? '') !== '' ? (int)$p[3] : null;
+			$out[] = ['slug' => $p[0], 'label' => ($p[1] ?? '') !== '' ? mb_substr($p[1], 0, 60) : $p[0], 'groups' => $groups, 'building' => $building];
+		}
+		return $out;
+	}
+
+	/** Area whose TV also shows guests that have no host (walk-ins and deliveries for "reception"): GA/HR. '' = none. */
+	public function tvReceptionArea(): string {
+		return $this->config->getValueString(self::APP, 'tv_reception_area', '');
+	}
+
+	public function tvWindowMinutes(): int {
+		return max(1, min(30, $this->config->getValueInt(self::APP, 'tv_window_min', 5)));
+	}
+
+	public function tvShowHost(): bool {
+		return $this->config->getValueString(self::APP, 'tv_show_host', '1') === '1';
+	}
+
+	public function tvShowCompany(): bool {
+		return $this->config->getValueString(self::APP, 'tv_show_company', '1') === '1';
+	}
+
+	/** @return list<string> languages the TV page should show (vi, en, ja) */
+	public function tvLangs(): array {
+		$langs = array_values(array_intersect(['vi', 'en', 'ja'], explode(',', $this->config->getValueString(self::APP, 'tv_langs', 'vi,en'))));
+		return $langs === [] ? ['vi'] : $langs;
+	}
+
+	/** @param list<array> $areas from parseTvAreas() */
+	public function setTv(array $areas, string $receptionArea, int $window, bool $showHost, bool $showCompany, array $langs): void {
+		$slugs = array_column($areas, 'slug');
+		if ($receptionArea !== '' && !in_array($receptionArea, $slugs, true)) {
+			throw new UserError('The reception area "' . $receptionArea . '" is not in the list of areas.');
+		}
+		$langs = array_values(array_intersect(['vi', 'en', 'ja'], $langs));
+		if ($langs === []) {
+			throw new UserError('Choose at least one language.');
+		}
+		$this->config->setValueString(self::APP, 'tv_areas', json_encode($areas, JSON_UNESCAPED_UNICODE));
+		$this->config->setValueString(self::APP, 'tv_reception_area', $receptionArea);
+		$this->config->setValueInt(self::APP, 'tv_window_min', max(1, min(30, $window)));
+		$this->config->setValueString(self::APP, 'tv_show_host', $showHost ? '1' : '0');
+		$this->config->setValueString(self::APP, 'tv_show_company', $showCompany ? '1' : '0');
+		$this->config->setValueString(self::APP, 'tv_langs', implode(',', $langs));
+	}
+
 	// ------------------------------------------------ tablet / pass appearance
 
 	public const DEFAULT_ACCENT = '#017101'; // Kinden green, from the logo

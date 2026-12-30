@@ -18,6 +18,8 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 	data-logo-api-url="<?php p($_['logoApiUrl']); ?>"
 	data-display-link-url="<?php p($_['displayLinkUrl']); ?>"
 	data-touch-link-url="<?php p($_['touchLinkUrl']); ?>"
+	data-tv-link-url="<?php p($_['tvLinkUrl']); ?>"
+	data-tv-settings-url="<?php p($_['tvSettingsUrl']); ?>"
 	data-face-settings-url="<?php p($_['faceSettingsUrl']); ?>"
 	data-test-face-url="<?php p($_['testFaceUrl']); ?>">
 
@@ -268,6 +270,50 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 	<div id="kv-touch-result" class="kv-kiosk-result" hidden>
 		<p><strong>One link per building. Shown only once.</strong> Add <code>&amp;lang=vi</code> or <code>&amp;lang=ja</code> for another language.</p>
 		<ul id="kv-touch-links" class="kv-display-links"></ul>
+	</div>
+
+	<h3>Arrival notice on the office TVs</h3>
+	<p class="settings-hint">
+		The TV pages (Raspberry Pi) ask this server every 10 seconds and show "Khách của &lt;host&gt;: &lt;guest&gt;, &lt;company&gt;" for a few minutes.
+		Only the host's and guest's given names and the company leave the server. Invited guests appear when they check in; walk-ins appear when they
+		use the tablet (the same moment as the host's Talk message) and disappear if reception declines. A guest whose host sits in no area appears on no TV.
+		Visits with no host named (walk-ins and deliveries for "reception") go to the reception area below.
+	</p>
+	<div class="kv-face-form">
+		<label>TV areas, one per line: <code>short name | label | group, group | office id (optional)</code>
+			<textarea id="kv-tv-areas" rows="5" maxlength="2500" placeholder="it | IT room | IT&#10;ga | GA / HR | GA, HR | 1"><?php p($_['tvAreasText']); ?></textarea>
+		</label>
+		<p class="settings-hint">Short name: a-z, 0-9 and "-" (it goes into the TV address). The first line whose groups contain the host wins.
+			Office ids: <?php p(implode(', ', array_map(fn ($b) => $b['name'] . ' = ' . $b['id'], $_['buildings']))); ?>.</p>
+		<label>Reception area (the short name of the area whose TV shows guests with no host; empty = none)
+			<input type="text" id="kv-tv-reception" maxlength="20" value="<?php p($_['tvReceptionArea']); ?>">
+		</label>
+		<label>Show a notice for (minutes after arrival, 1 to 30)
+			<input type="number" id="kv-tv-window" min="1" max="30" value="<?php p((string)$_['tvWindow']); ?>">
+		</label>
+		<label class="kv-admin-check"><input type="checkbox" id="kv-tv-host" <?php if ($_['tvShowHost']) { p('checked'); } ?>> Show the host's given name</label>
+		<label class="kv-admin-check"><input type="checkbox" id="kv-tv-company" <?php if ($_['tvShowCompany']) { p('checked'); } ?>> Show the guest's company</label>
+		<div class="kv-admin-check">Languages on the TV:
+			<?php foreach (['vi' => 'Tiếng Việt', 'en' => 'English', 'ja' => '日本語'] as $code => $name): ?>
+				<label class="kv-admin-check"><input type="checkbox" class="kv-tv-lang" value="<?php p($code); ?>" <?php if (in_array($code, $_['tvLangs'], true)) { p('checked'); } ?>> <?php p($name); ?></label>
+			<?php endforeach; ?>
+		</div>
+		<div class="kv-admin-actions">
+			<button type="button" id="kv-save-tv" class="primary">Save</button>
+			<button type="button" id="kv-new-tv">Create TV link</button>
+		</div>
+		<p class="settings-hint">
+			<?php if ($_['tvCreatedAt'] > 0): ?>
+				The TV link was created on <?php p(date('Y-m-d H:i', $_['tvCreatedAt'])); ?> (server time) and can't be shown again. Creating a new one stops the old one.
+			<?php else: ?>
+				No TV link yet. Save the areas first, then create the link: one address per area.
+			<?php endif; ?>
+		</p>
+		<p id="kv-tv-status" class="kv-status" role="status" aria-live="polite"></p>
+		<div id="kv-tv-result" class="kv-kiosk-result" hidden>
+			<p><strong>One address per area. Shown only once.</strong> Put each in the private key file of the Pi for that area; never in git or chat.</p>
+			<ul id="kv-tv-links" class="kv-display-links"></ul>
+		</div>
 	</div>
 
 	<h3>Face recognition on the touch screen (optional)</h3>

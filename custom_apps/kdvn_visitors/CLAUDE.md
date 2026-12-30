@@ -84,7 +84,16 @@ alerts, passes created from Calendar, and public meeting-room displays.
   scan). parseContact() in js/kiosk-4.js reads a phone contact (vCard) or business-card (MECARD) QR into name, company and phone only (e-mail, address dropped; control
   characters stripped; length limits). The fields are filled in the browser, the guest checks them and ticks the consent box; nothing is sent before the normal submit, so no
   server change and no new route. No OCR and no ID-card scanning by decision (CCCD never stored). Tablet files are now kiosk-4.js / kiosk-3.css.
-- Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-2.js,
+- Arrival notice on the office TVs (written 2026-12-28, version 0.8.0, NOT deployed, spec docs/tv-notification-spec.md; the Pi page is built in the `~/work` session).
+  Public read-only feed `GET /tv/{key}/arrivals?area=<slug>` (TvController, own key appconfig tv_key_hash, "Create TV link" in the admin page, brute-force action
+  kdvn_visitors_tv, 404 for a wrong key or area, `Access-Control-Allow-Origin: *`, no-store). TvFeed builds it from the visits table (VisitStore::listForTv), no hook
+  in the check-in code (ArrivalNotifier::notifyHost is unused; the real messages are Messenger::invitedArrived / walkInArrived). Counts: invited guests by
+  checked_in_at; walk-ins by start_at while `waiting` or `checked_in` (the host's Talk message goes at that moment; a decline removes the notice). Area of a visit =
+  first area (appconfig tv_areas, text form "slug | label | groups | office id") holding a group of the host; no host named (walk-in, delivery for reception) = the
+  area in tv_reception_area (GA/HR); host in no area = no TV. Service visits get kind `service` (guest = company, company = kind label). Output is minimal:
+  given names only (vi = last word, ja/en = first word), company, kind, lang; never email, phone, code, room or purpose. 5 s cache per area. Options: tv_window_min,
+  tv_show_host, tv_show_company, tv_langs. Never log or print the key.
+- Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-3.js,
   css/pass-2.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-2.css) follows the mockup "Visitor card"
   (option D): accent band with VISITOR, logo, name, ruled facts, QR, dark footer with the typed code.
 

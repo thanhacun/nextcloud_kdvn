@@ -48,6 +48,7 @@ class ResourceStore {
 		private IUserManager $userManager,
 		private IGroupManager $groupManager,
 		private LoggerInterface $logger,
+		private CombinedRooms $combined,
 	) {
 	}
 
@@ -68,6 +69,7 @@ class ResourceStore {
 		}
 
 		$emailProblems = $this->roomEmailProblems();
+		$combined = $this->combined->all();
 
 		return [
 			'ready' => true,
@@ -83,7 +85,7 @@ class ResourceStore {
 				'buildingId' => (int)$r['building_id'],
 				'displayName' => (string)$r['display_name'],
 			], $this->fetchTable(self::FLOORS, 'id')),
-			'rooms' => array_map(function (array $r) use ($groupsByRoom, $emailProblems) {
+			'rooms' => array_map(function (array $r) use ($groupsByRoom, $emailProblems, $combined) {
 				$room = [
 					'id' => (int)$r['id'],
 					'floorId' => (int)$r['story_id'],
@@ -96,12 +98,13 @@ class ResourceStore {
 					'roomNumber' => (string)($r['room_number'] ?? ''),
 					'groups' => $groupsByRoom[(int)$r['id']] ?? [],
 					'emailProblem' => $emailProblems[(int)$r['id']] ?? '',
+					'parts' => $combined[(int)$r['id']] ?? [],
 				];
 				foreach (self::ROOM_FEATURES as $key => $column) {
 					$room[$key] = $this->toBool($r[$column] ?? false);
 				}
 				return $room;
-			}, $this->fetchTable(self::ROOMS, 'display_name')),
+			}, $this->sortedRooms()),
 			'groups' => array_map(fn ($g) => [
 				'id' => $g->getGID(),
 				'name' => $g->getDisplayName(),
@@ -220,6 +223,11 @@ class ResourceStore {
 			}
 		}
 
+		// Rooms this one is made of; absent (Excel import) = leave as it is.
+		$parts = array_key_exists('parts', $in)
+			? $this->combined->validate($id, is_array($in['parts']) ? $in['parts'] : [], array_map(fn ($r) => (int)$r['id'], $this->fetchTable(self::ROOMS, 'id')))
+			: null;
+
 		$this->db->beginTransaction();
 		try {
 			$id = $this->write(self::ROOMS, $id, $values);
@@ -234,11 +242,20 @@ class ResourceStore {
 		}
 
 		$this->refreshRooms();
+		if ($parts !== null && ($parts !== [] || isset($this->combined->all()[$id]))) {
+			$this->combined->setParts($id, $parts);
+		}
 		return $id;
 	}
 
 	public function deleteRoom(int $id): void {
 		$this->requireRow(self::ROOMS, $id, 'Room');
+		if ($this->combined->combinedOf($id) !== []) {
+			throw new UserError('This room is part of a combined room. Change or delete the combined room first.', 409);
+		}
+		if (isset($this->combined->all()[$id])) {
+			$this->combined->setParts($id, []);
+		}
 		$this->db->beginTransaction();
 		try {
 			$this->replaceRoomGroups($id, []);
@@ -474,6 +491,15 @@ class ResourceStore {
 			is_int($value) => IQueryBuilder::PARAM_INT,
 			default => IQueryBuilder::PARAM_STR,
 		};
+	}
+
+	/** By room number, so M01 and M02 stay together; rooms without a number last, by name. */
+	private function sortedRooms(): array {
+		$rooms = $this->fetchTable(self::ROOMS, 'display_name');
+		usort($rooms, fn ($a, $b) => [trim((string)$a['room_number']) === ''] <=> [trim((string)$b['room_number']) === '']
+			?: strnatcasecmp(trim((string)$a['room_number']), trim((string)$b['room_number']))
+			?: strnatcasecmp((string)$a['display_name'], (string)$b['display_name']));
+		return $rooms;
 	}
 
 	private function fetchTable(string $table, string $orderBy): array {

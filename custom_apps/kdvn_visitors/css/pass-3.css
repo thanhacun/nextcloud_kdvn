@@ -1,15 +1,34 @@
 /* Guest visitor pass: always light and high-contrast so the QR scans reliably. */
 
+/* Nextcloud pins the page, its content (clipped) and any <footer> to the screen, so a pass longer than the phone could not be
+   scrolled and the code bar floated over it. Here the page scrolls normally. */
+html { position: static; height: auto; }
+
 body#body-public.layout-base {
+	position: static;
+	height: auto;
+	min-height: 100%;
+	overflow: visible;
 	background: #eef0ed !important;
 	color: #141614;
 	font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", "Noto Sans", sans-serif;
 }
 
-#content.app-public { padding: 0; background: transparent; }
+body#body-public #content.app-public {
+	position: static;
+	display: block;
+	width: 100%;
+	height: auto;
+	min-height: 0;
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	background: transparent;
+}
 
 .kv-pass {
 	min-height: 100vh;
+	min-height: 100dvh;
 	display: flex;
 	justify-content: center;
 	align-items: flex-start;
@@ -65,7 +84,10 @@ body#body-public.layout-base {
 .kv-card__hint { margin: 12px 24px 0; line-height: 1.5; }
 .kv-card__tip { margin: 8px 24px 0; font-size: 0.85em; color: #545a54; }
 
-.kv-card__foot {
+#body-public .kv-card__foot {
+	position: static;
+	transform: none;
+	width: auto;
 	margin: 20px 0 -20px;
 	padding: 10px 16px;
 	background: #141614;

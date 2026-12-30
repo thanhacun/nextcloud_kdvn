@@ -22,7 +22,7 @@ class Admin implements IDelegatedSettings {
 	}
 
 	public function getForm(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'admin');
+		Util::addScript(Application::APP_ID, 'admin-2');
 		Util::addStyle(Application::APP_ID, 'admin');
 
 		return new TemplateResponse(Application::APP_ID, 'admin', [

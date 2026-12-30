@@ -214,6 +214,7 @@
 					const details = []
 					if (room.roomNumber) details.push('Room ' + room.roomNumber)
 					if (room.capacity) details.push(plural(room.capacity, 'seat'))
+					if (room.parts.length) details.push('combines ' + room.parts.map(id => (state.data.rooms.find(r => r.id === id) || {}).displayName || '?').join(' + '))
 					const features = FEATURES.filter(([key]) => room[key]).map(([, label]) => label)
 					const limited = room.groups.length > 0
 					const problem = EMAIL_PROBLEMS[room.emailProblem]
@@ -366,6 +367,11 @@
 			const groupBox = h('div', { class: 'kr-groups', hidden: !limited }, groupFilter, h('div', { class: 'kr-group-list' }, groupItems))
 			const onAccessChange = e => { groupBox.hidden = e.target.value !== 'groups' }
 
+			// Combined room: made of other rooms of this building (not of combined ones, and not when it is a part itself)
+			const floorIds = d.floors.filter(f => f.buildingId === state.buildingId).map(f => f.id)
+			const isPart = !isNew && d.rooms.some(r => r.parts.includes(room.id))
+			const partChoices = isPart ? [] : d.rooms.filter(r => floorIds.includes(r.floorId) && r.parts.length === 0 && (isNew || r.id !== room.id))
+
 			const typeSelect = h('select', { name: 'roomType' }, ROOM_TYPES.map(([value, label]) =>
 				h('option', { value, selected: (room ? room.roomType : 'meeting-room') === value }, label)))
 			if (room && !ROOM_TYPES.some(([v]) => v === room.roomType)) {
@@ -384,6 +390,12 @@
 					h('fieldset', { class: 'kr-fieldset' },
 						h('legend', {}, 'Equipment'),
 						h('div', { class: 'kr-check-grid' }, FEATURES.map(([key, label]) => checkbox(key, label, room && room[key]))),
+					),
+					partChoices.length < 2 ? null : h('fieldset', { class: 'kr-fieldset' },
+						h('legend', {}, 'Combined room (optional)'),
+						h('div', { class: 'kr-check-grid' }, partChoices.map(r => h('label', { class: 'kr-check' },
+							h('input', { type: 'checkbox', name: 'part', value: r.id, checked: !isNew && room.parts.includes(r.id) }), ' ', r.displayName))),
+						h('span', { class: 'kr-hint' }, 'Tick the rooms this one is made of. Booking it then also takes those rooms, and it can\'t be booked while one of them is taken.'),
 					),
 					field('Contact person', textInput('contactPersonUserId', room && room.contactPersonUserId, { placeholder: 'Nextcloud user name' }),
 						'Who to ask about this room. Optional.'),
@@ -420,6 +432,7 @@
 						roomType: f.roomType.value,
 						contactPersonUserId: f.contactPersonUserId.value,
 						groups,
+						parts: Array.from(document.querySelectorAll('dialog.kr-dialog input[name="part"]:checked')).map(i => Number(i.value)),
 					}
 					FEATURES.forEach(([key]) => { body[key] = f[key].checked })
 					if (fixEmail) body.email = f.email.value

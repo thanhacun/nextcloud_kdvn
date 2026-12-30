@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace OCA\KdvnVisitors\Service;
 
+use OCP\IAppConfig;
 use OCP\IDBConnection;
 
 /**
@@ -15,10 +16,11 @@ class RoomCatalog {
 
 	public function __construct(
 		private IDBConnection $db,
+		private ?IAppConfig $appConfig = null, // null only in the 0.6 migration
 	) {
 	}
 
-	/** @return array<int, array{id: int, email: string, name: string, label: string, number: string, capacity: ?int, floor: string, buildingId: ?int, building: string}> */
+	/** @return array<int, array{id: int, email: string, name: string, label: string, number: string, capacity: ?int, floor: string, buildingId: ?int, building: string, parts: int[]}> by building, then room number (M01, M02), then name */
 	public function rooms(): array {
 		if ($this->cache !== null) {
 			return $this->cache;
@@ -36,6 +38,7 @@ class RoomCatalog {
 			->addOrderBy('r.display_name');
 		$result = $qb->executeQuery();
 		$rooms = [];
+		$parts = json_decode($this->appConfig?->getValueString('kdvn_rooms', 'combined_rooms', '{}') ?? '{}', true) ?: [];
 		while ($row = $result->fetch()) {
 			$rooms[] = [
 				'id' => (int)$row['id'],
@@ -47,10 +50,31 @@ class RoomCatalog {
 				'floor' => (string)($row['floor'] ?? ''),
 				'buildingId' => $row['building_id'] === null ? null : (int)$row['building_id'],
 				'building' => (string)($row['building'] ?? ''),
+				'parts' => array_map('intval', $parts[(int)$row['id']] ?? []), // a combined room (kdvn_rooms), e.g. Fuji-Sakura
 			];
 		}
 		$result->closeCursor();
+		usort($rooms, fn ($a, $b) => strnatcasecmp($a['building'], $b['building'])
+			?: ($a['number'] === '') <=> ($b['number'] === '')
+			?: strnatcasecmp($a['number'], $b['number'])
+			?: strnatcasecmp($a['name'], $b['name']));
 		return $this->cache = $rooms;
+	}
+
+	/**
+	 * Emails of every room that makes this one busy: itself, its parts, the combined rooms it belongs to and those sharing a part.
+	 * @return string[]
+	 */
+	public function blockingEmails(string $email): array {
+		$emails = [$email];
+		$self = $this->byEmail()[$email] ?? null;
+		foreach ($self === null ? [] : $this->rooms() as $room) {
+			if ($room['email'] !== '' && (in_array($room['id'], $self['parts'], true) || in_array($self['id'], $room['parts'], true)
+				|| array_intersect($room['parts'], $self['parts']) !== [])) {
+				$emails[] = $room['email'];
+			}
+		}
+		return array_values(array_unique($emails));
 	}
 
 	/** @return string[] room labels for the invite form */

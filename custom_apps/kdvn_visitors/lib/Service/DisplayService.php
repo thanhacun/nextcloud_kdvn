@@ -51,8 +51,12 @@ class DisplayService {
 		// invited in Visitors can still be sent there.
 		$rooms = array_values(array_filter($this->rooms->rooms(),
 			fn ($r) => $buildingId === null || $r['buildingId'] === $buildingId));
+		// A combined room (Fuji-Sakura) has no card of its own: its bookings show on the card of each of its rooms.
+		$combined = array_filter($rooms, fn ($r) => $r['parts'] !== []);
+		$allRooms = $rooms;
+		$rooms = array_values(array_filter($rooms, fn ($r) => $r['parts'] === []));
 		$roomsByEmail = [];
-		foreach ($rooms as $room) {
+		foreach ($allRooms as $room) {
 			if ($room['email'] !== '' && filter_var($room['email'], FILTER_VALIDATE_EMAIL)) {
 				$roomsByEmail[$room['email']] = $room;
 			}
@@ -66,7 +70,13 @@ class DisplayService {
 			foreach ($occurrence['attendees'] as $attendee) {
 				$room = $roomsByEmail[$attendee['email']] ?? null;
 				if ($room !== null && $attendee['partstat'] !== 'DECLINED') {
-					$bookings[$room['id']][] = $occurrence;
+					foreach ($room['parts'] ?: [$room['id']] as $shownIn) {
+						// Keyed by meeting: someone may invite Fuji-Sakura and Fuji in the same meeting.
+						$key = $occurrence['uid'] . '|' . $occurrence['start'];
+						if ($room['parts'] !== [] || !isset($bookings[$shownIn][$key])) {
+							$bookings[$shownIn][$key] = ['combined' => $room['parts'] !== [] ? $room['name'] : ''] + $occurrence;
+						}
+					}
 				}
 			}
 		}
@@ -78,15 +88,17 @@ class DisplayService {
 		$out = [];
 		$usedVisits = [];
 		foreach ($rooms as $room) {
-			$list = $bookings[$room['id']] ?? [];
+			$list = array_values($bookings[$room['id']] ?? []);
+			// Guests of a combined room are shown with each of its rooms.
+			$labels = [$room['label'], ...array_column(array_filter($combined, fn ($c) => in_array($room['id'], $c['parts'], true)), 'label')];
 			usort($list, fn ($a, $b) => $a['start'] <=> $b['start']);
 			// A plain loop (not array_map with fn): $usedVisits must be shared, and arrow functions copy it.
 			$entries = [];
 			foreach ($list as $occurrence) {
-				$entries[] = $this->booking($occurrence, $room, $guestVisits, $titleMode, $guestMode, $usedVisits);
+				$entries[] = $this->booking($occurrence, $labels, $guestVisits, $titleMode, $guestMode, $usedVisits);
 			}
 			$entries = array_merge($entries, array_values(array_filter(
-				$this->guestVisitsWithoutBooking($room, $guestVisits, $usedVisits, $guestMode, $from, $to),
+				$this->guestVisitsWithoutBooking($labels, $guestVisits, $usedVisits, $guestMode, $from, $to),
 				fn ($e) => $this->onShownDay($e, $shownDays, $tz))));
 			usort($entries, fn ($a, $b) => $a['start'] <=> $b['start']);
 			$out[] = [
@@ -131,15 +143,15 @@ class DisplayService {
 	 * @return array|null the first meeting that overlaps, or null when free
 	 */
 	public function roomConflict(string $roomEmail, int $start, int $end): ?array {
-		$email = strtolower($roomEmail);
+		$emails = $this->rooms->blockingEmails(strtolower($roomEmail));
 		$from = (new \DateTimeImmutable('@' . $start))->modify('-1 day');
 		$to = (new \DateTimeImmutable('@' . $end))->modify('+1 day');
-		foreach ($this->meetings([$email], $from, $to) as $o) {
+		foreach ($this->meetings($emails, $from, $to) as $o) {
 			if ($o['status'] === 'CANCELLED' || $o['end'] <= $start || $o['start'] >= $end) {
 				continue;
 			}
 			foreach ($o['attendees'] as $a) {
-				if ($a['email'] === $email && $a['partstat'] !== 'DECLINED') {
+				if (in_array($a['email'], $emails, true) && $a['partstat'] !== 'DECLINED') {
 					return $o;
 				}
 			}
@@ -214,6 +226,7 @@ class DisplayService {
 		$result->closeCursor();
 
 		// 2. Load them and keep the newest copy of each meeting (highest SEQUENCE, then last modified).
+		// Copies saved in the same second: the one with the most answers, or a declined room would show as booked.
 		$newest = [];
 		foreach (array_chunk($ids, 500) as $chunk) {
 			$qb = $this->db->getQueryBuilder();
@@ -228,7 +241,8 @@ class DisplayService {
 					continue;
 				}
 				$uid = $master['uid'] !== '' ? $master['uid'] : (string)$row['uid'];
-				$rank = [$master['sequence'], (int)$row['lastmodified']];
+				$answers = count(array_filter($master['attendees'], fn ($a) => !in_array($a['partstat'], ['', 'NEEDS-ACTION'], true)));
+				$rank = [$master['sequence'], (int)$row['lastmodified'], $answers];
 				if (!isset($newest[$uid]) || $rank > $newest[$uid]['rank']) {
 					$newest[$uid] = ['rank' => $rank, 'ics' => $ics];
 				}
@@ -246,11 +260,11 @@ class DisplayService {
 		return $occurrences;
 	}
 
-	private function booking(array $o, array $room, array $visits, string $titleMode, string $guestMode, array &$usedVisits): array {
+	private function booking(array $o, array $labels, array $visits, string $titleMode, string $guestMode, array &$usedVisits): array {
 		$guests = [];
 		foreach ($visits as $v) {
 			$linked = $v['event_uid'] !== null && $v['event_uid'] === $o['uid'];
-			$sameRoom = $v['event_uid'] === null && $v['room_name'] === $room['label']
+			$sameRoom = $v['event_uid'] === null && in_array($v['room_name'], $labels, true)
 				&& $v['start_at'] < $o['end'] && ($v['end_at'] ?? $v['start_at'] + 3600) > $o['start'];
 			if ($linked || $sameRoom) {
 				$guests[] = $v;
@@ -266,7 +280,8 @@ class DisplayService {
 			'allDay' => $o['allDay'],
 			'private' => $o['private'] || $titleMode === 'booked',
 			'title' => ($o['private'] || $titleMode === 'booked') ? '' : $o['summary'],
-			'organizer' => $this->organizerName($o['organizer']),
+			// The room name goes with the organizer, so the screens need no new script to show it.
+			'organizer' => implode(' · ', array_filter([$this->organizerName($o['organizer']), $o['combined'] ?? ''])),
 			'guests' => $shown,
 			'guestCount' => count($guests),
 			'arrived' => count(array_filter($guests, fn ($v) => $v['status'] === 'checked_in')),
@@ -279,10 +294,10 @@ class DisplayService {
 	 * "Guest visit" entries, so reception and passers-by still see them. (Booking the room in Calendar
 	 * is still needed to reserve it.)
 	 */
-	private function guestVisitsWithoutBooking(array $room, array $visits, array $usedVisits, string $guestMode, \DateTimeImmutable $from, \DateTimeImmutable $to): array {
+	private function guestVisitsWithoutBooking(array $labels, array $visits, array $usedVisits, string $guestMode, \DateTimeImmutable $from, \DateTimeImmutable $to): array {
 		$groups = [];
 		foreach ($visits as $v) {
-			if (isset($usedVisits[$v['id']]) || $v['room_name'] !== $room['label']) {
+			if (isset($usedVisits[$v['id']]) || !in_array($v['room_name'], $labels, true)) {
 				continue;
 			}
 			$start = $v['start_at'];

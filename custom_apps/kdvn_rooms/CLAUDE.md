@@ -19,6 +19,13 @@ non-IT staff do not need occ.
 - Flags rooms Calendar cannot book: missing, invalid, duplicate or user-shared email.
   A room with such an email cannot be booked.
 
+- Combined rooms (written 2026-12-30, version stays 0.3.0): "Fuji-Sakura" is a normal room (own ID and email) with parts ticked in its dialog; stored in
+  app config `combined_rooms` (JSON id => part ids). Nextcloud decides accept/decline and free/busy from the room's OWN calendar only, so
+  Listener/RoomCalendarListener + Service/CombinedRooms copy each booking as a "busy" block (uri `kdvn-link-*`, times only, no title or people) into the
+  linked rooms' calendars, inside Calendar's transaction. A booking Nextcloud will refuse is not copied. Saving the room rebuilds all its blocks. Uses
+  OCA\DAV\CalDAV\CalDavBackend (not public API): re-test after every Nextcloud upgrade: book the combined room, then a part at the same time
+  (must be declined), and the other way round. A part can't be deleted while it is in a combined room.
+- js is versioned by name (js/admin-2.js). Rooms are listed by room number.
 - Excel import (0.3.0): SheetReader (xlsx via ZipArchive + SimpleXML, or csv) -> RoomImporter (preview, then apply;
   existing rooms are skipped never changed; ResourceStore::batch refreshes Calendar's room cache once). Template is
   built by SheetWriter. Routes api#import and api#import_template: a new route needs `apachectl -k graceful`

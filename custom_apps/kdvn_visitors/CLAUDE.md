@@ -98,8 +98,13 @@ alerts, passes created from Calendar, and public meeting-room displays.
   from the HN Odoo (att-hn, Odoo 12) over /jsonrpc, read-only, with a separate ordinary internal account (appconfig department_url, department_db, department_user,
   department_password encrypted). Kept: login => codes only (department_list, lazy), no names. A person has the code of their hr.department row and of all rows above
   it. Once a day from Housekeeping, or "Sync now"; a failed sync keeps the old list. New routes: `apachectl -k graceful` after the copy (docs/deploy-apps.md).
+- Phone scrolling: Nextcloud's public base page pins html, body, #content (clipped) and any <footer> to one screen; css/pass-3.css undoes that for the
+  guest pass and the regular card. Any new public page longer than a phone needs the same.
+- Combined rooms (kdvn_rooms app config `combined_rooms`, see its CLAUDE.md): RoomCatalog gives each room `parts` and sorts by building, room number, name.
+  DisplayService gives a combined room no card; its bookings show on each part's card, with the room name after the organizer. roomConflict checks
+  RoomCatalog::blockingEmails (itself, parts, combined rooms). The touch screen therefore can't book the combined room, only Calendar and Visitors can.
 - Caches: Nextcloud serves custom_apps js/css for about 6 months at one URL, so js files here are versioned by name (js/display-2.js, js/admin-4.js,
-  css/pass-2.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-2.css) follows the mockup "Visitor card"
+  css/pass-3.css): rename again when users must see a change. The guest pass (templates/pass.php, css/pass-3.css) follows the mockup "Visitor card"
   (option D): accent band with VISITOR, logo, name, ruled facts, QR, dark footer with the typed code.
 
 ## Decisions

@@ -10,8 +10,7 @@
   `docker compose up -d --force-recreate internal-haproxy`.
 - Mistake to avoid: the new file was first mode 600 and HAProxy (non-root user) could not read it, so it crash-looped, 503 for about 1 minute
   (about 03:12 to 03:14 UTC). cert.pem must be mode 644 like the old one.
-- Checked after: status.php 200 from inside nextcloud-app with TLS verification ok; public URL fine. NOT yet confirmed: a real Talk message
-  (use the Talk test button in Administration settings > Visitors).
+- Checked after: status.php 200 from inside nextcloud-app with TLS verification ok; public URL fine. Talk message confirmed by Thanh on 2026-12-30: it arrives in Talk again.
 - Next renewal: **2027-06-30**. Set a reminder for mid-June 2027. Check other users of the expired cert on .247 (notify_push, Collabora callbacks).
 
 ## 2026-12-30: TV arrival feed for kdvn_visitors (code written, not deployed)

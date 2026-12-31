@@ -33,17 +33,17 @@
 		<dl class="kv-card__facts">
 			<div><dt><?php p($L['host']); ?></dt><dd><?php p($_['hostName']); ?></dd></div>
 			<div><dt><?php p($L['when']); ?></dt><dd><?php p($_['when']); ?></dd></div>
-			<?php if ($_['roomName'] !== ''): ?>
+			<?php if (!$_['ended'] && $_['roomName'] !== ''): ?>
 				<div><dt><?php p($L['room']); ?></dt><dd><?php p($_['roomName']); ?></dd></div>
 			<?php endif; ?>
-			<?php if ($_['address'] !== ''): ?>
+			<?php if (!$_['ended'] && $_['address'] !== ''): ?>
 				<div><dt><?php p($L['address']); ?></dt><dd><?php p($_['address']); ?></dd></div>
 			<?php endif; ?>
 		</dl>
 
-		<?php if ($_['showQr']): ?>
+		<?php if (!$_['ended']): ?>
 			<div id="kv-qr" class="kv-card__qr" data-value="<?php p($_['qrValue']); ?>" role="img" aria-label="QR code"></div>
-			<p class="kv-card__hint"><?php p($L['pass_show']); ?></p>
+			<p class="kv-card__hint"><?php p($_['showHint']); ?></p>
 			<p class="kv-card__tip"><?php p($L['pass_brightness']); ?></p>
 			<footer class="kv-card__foot"><span><?php p($L['pass_code']); ?></span> <strong><?php p($_['code']); ?></strong></footer>
 		<?php endif; ?>

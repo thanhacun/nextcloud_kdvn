@@ -347,12 +347,9 @@ class VisitService {
 		};
 		if ($problem === null && $visit['status'] === 'invited') {
 			$now = time();
-			$closes = $visit['end_at'] !== null
-				? $visit['end_at'] + self::LATE_AFTER_END
-				: $visit['start_at'] + self::LATE_NO_END;
 			if ($now < $visit['start_at'] - self::EARLY_SECONDS) {
 				$problem = 'too_early';
-			} elseif ($now > $closes) {
+			} elseif ($now > self::checkInCloses($visit)) {
 				$problem = 'expired';
 			}
 		}
@@ -523,6 +520,13 @@ class VisitService {
 	}
 
 	// --------------------------------------------------------------- guests
+
+	/** Last moment an invited guest can check in. The tablet and the pass page use the same rule. */
+	public static function checkInCloses(array $visit): int {
+		return $visit['end_at'] !== null
+			? (int)$visit['end_at'] + self::LATE_AFTER_END
+			: (int)$visit['start_at'] + self::LATE_NO_END;
+	}
 
 	public function findByToken(string $token): ?array {
 		if (!preg_match('/^[A-Za-z0-9]{20,64}$/', $token)) {

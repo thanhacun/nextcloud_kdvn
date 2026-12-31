@@ -61,8 +61,13 @@ class PassController extends Controller {
 		$lang = Texts::normalize($visit['language']);
 		$hostName = $this->userManager->get((string)$visit['host_uid'])?->getDisplayName() ?? (string)$visit['host_uid'];
 
+		// An ended pass (missed, checked out, cancelled) keeps only the message, the host and the time: no QR, code, room or address.
 		$notice = '';
-		if ($visit['status'] === 'cancelled') {
+		$ended = !in_array($visit['status'], ['invited', 'checked_in'], true);
+		if ($visit['status'] === 'invited' && time() > VisitService::checkInCloses($visit)) {
+			$ended = true;
+			$notice = Texts::get($lang, 'pass_expired', ['host' => $hostName]);
+		} elseif (in_array($visit['status'], ['cancelled', 'declined'], true)) {
 			$notice = Texts::get($lang, 'pass_cancelled', ['host' => $hostName]);
 		} elseif ($visit['status'] === 'checked_out' && $visit['checked_out_at'] !== null) {
 			$notice = Texts::get($lang, 'pass_checked_out', ['time' => $this->formatter->time($visit['checked_out_at'], (string)$visit['host_uid'], $lang)]);
@@ -85,7 +90,8 @@ class PassController extends Controller {
 			'roomName' => (string)($visit['room_name'] ?? ''),
 			'when' => $this->formatter->when($visit, $lang),
 			'code' => $visit['code'],
-			'showQr' => in_array($visit['status'], ['invited', 'checked_in'], true),
+			'ended' => $ended,
+			'showHint' => $visit['status'] === 'checked_in' ? Texts::get($lang, 'pass_show_leave') : Texts::get($lang, 'pass_show'),
 			'notice' => $notice,
 			'qrValue' => $this->urlGenerator->linkToRouteAbsolute('kdvn_visitors.pass.show', ['token' => $token]),
 			'accent' => $this->settings->appearance()['accent'],

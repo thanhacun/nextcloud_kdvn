@@ -1,6 +1,6 @@
 # Nextcloud stack and apps: status (dated 2026-12-30)
 
-## 2026-12-31: host message, Meeting rooms tab (WRITTEN, not committed, not deployed); door cards (design only)
+## 2026-12-31: host message, Meeting rooms tab (DEPLOYED 00:25 UTC, commit 735b584, backup backup/kdvn_visitors_before_rooms_tab.tgz); door cards (design only)
 - Bug (Thanh): a guest invited on behalf of a colleague: the colleague got no Talk message. Messenger::inviteCreated told only the inviter. Now the host is told too.
 - New tab "Meeting rooms" on the Visitors page for every logged-in user, read only (details: custom_apps/kdvn_visitors/CLAUDE.md). New route, so
   `apachectl -k graceful` after the copy. No migration, version stays 0.7.0. js/css renamed visitors-5.js, visitors-4.css.

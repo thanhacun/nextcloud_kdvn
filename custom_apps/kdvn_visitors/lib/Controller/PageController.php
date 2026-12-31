@@ -33,14 +33,15 @@ class PageController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(): TemplateResponse {
-		Util::addScript(Application::APP_ID, 'visitors-4');
-		Util::addStyle(Application::APP_ID, 'visitors-3');
+		Util::addScript(Application::APP_ID, 'visitors-5');
+		Util::addStyle(Application::APP_ID, 'visitors-4');
 
 		$uid = $this->userSession->getUser()?->getUID() ?? '';
 		return new TemplateResponse(Application::APP_ID, 'main', [
 			'apiUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.list'),
 			'receptionUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.reception'),
 			'usersUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.users'),
+			'scheduleUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.visit_api.schedule'),
 			'regularsUrl' => $this->urlGenerator->linkToRoute('kdvn_visitors.regular_api.list'),
 			'purposes' => $this->settings->purposes(),
 			'defaultLanguage' => Texts::normalize($this->config->getUserValue($uid, 'core', 'lang', 'en')),

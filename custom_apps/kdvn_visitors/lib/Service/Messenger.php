@@ -12,7 +12,8 @@ use OCP\Notification\IManager as INotificationManager;
 
 /**
  * Who hears about what:
- *  - guest invited by hand     -> the person who invited (Talk, with the code and the pass link)
+ *  - guest invited by hand     -> the person who invited (Talk, with the code and the pass link); when that was done for
+ *                                 someone else, the host too (Talk; Nextcloud notification if Talk fails)
  *  - invited guest arrives     -> host (Talk; Nextcloud notification if Talk fails) + Reception desk
  *  - walk-in guest arrives     -> host (Talk, with a link to decide) + Reception desk
  *  - walk-in let in / declined -> Reception desk + host (if someone else decided)
@@ -38,18 +39,34 @@ class Messenger {
 
 	/**
 	 * Right after a manual invitation: everything the inviter needs on a phone, including the code
-	 * and the pass link (so they can forward it by Zalo). Talk only; failures never block the invitation.
+	 * and the pass link (so they can forward it by Zalo). When reception invites on behalf of a colleague, the
+	 * host gets the same details, with who invited. Failures never block the invitation.
 	 */
 	public function inviteCreated(array $visit, string $passUrl, string $inviter): void {
+		$host = (string)($visit['host_uid'] ?? '');
+		$forOther = $host !== '' && $host !== $inviter;
+
 		$lang = $this->langOf($inviter);
+		$this->talk->send($inviter, $this->inviteText($lang, $this->t($lang, 'talk_invited', $visit), $visit, $passUrl, $forOther));
+
+		if ($forOther) {
+			$lang = $this->langOf($host);
+			$who = ['who' => $this->nameOf($inviter)];
+			if ($this->talk->send($host, $this->inviteText($lang, $this->t($lang, 'talk_invited_host', $visit, $who), $visit, $passUrl, false)) !== null) {
+				$this->bell($host, 'guest_invited', $visit, $who);
+			}
+		}
+	}
+
+	private function inviteText(string $lang, string $firstLine, array $visit, string $passUrl, bool $withHost): string {
 		$lines = [
-			$this->t($lang, 'talk_invited', $visit),
+			$firstLine,
 			Texts::get($lang, 'talk_when', ['when' => $this->formatter->when($visit, $lang)]),
 		];
 		if (!empty($visit['room_name'])) {
 			$lines[] = Texts::get($lang, 'talk_room', ['room' => $visit['room_name']]);
 		}
-		if (!empty($visit['host_uid']) && $visit['host_uid'] !== $inviter) {
+		if ($withHost) {
 			$lines[] = Texts::get($lang, 'talk_host_line', ['host' => $this->nameOf($visit['host_uid'])]);
 		}
 		$lines[] = Texts::get($lang, 'talk_phone', ['phone' => $visit['guest_phone']]);
@@ -59,7 +76,7 @@ class Messenger {
 		}
 		$lines[] = Texts::get($lang, 'talk_code', ['code' => $visit['code']]);
 		$lines[] = Texts::get($lang, 'talk_pass_link', ['link' => $passUrl]);
-		$this->talk->send($inviter, implode("\n", $lines));
+		return implode("\n", $lines);
 	}
 
 	public function invitedArrived(array $visit, ?string $checkedInBy = null): void {
@@ -190,13 +207,13 @@ class Messenger {
 	}
 
 	/** Backup notification in Nextcloud's bell (also pushed to the mobile app). */
-	private function bell(string $uid, string $subject, array $visit): void {
+	private function bell(string $uid, string $subject, array $visit, array $extra = []): void {
 		$notification = $this->notifications->createNotification();
 		$notification->setApp('kdvn_visitors')
 			->setUser($uid)
 			->setDateTime(new \DateTime())
 			->setObject('visit', (string)$visit['id'])
-			->setSubject($subject, [
+			->setSubject($subject, $extra + [
 				'guest' => $visit['guest_name'],
 				'company' => $visit['guest_company'],
 				'room' => (string)($visit['room_name'] ?? ''),

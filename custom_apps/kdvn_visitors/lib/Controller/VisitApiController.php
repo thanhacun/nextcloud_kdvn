@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\KdvnVisitors\Controller;
 
 use OCA\KdvnVisitors\Service\AppSettings;
+use OCA\KdvnVisitors\Service\DisplayService;
 use OCA\KdvnVisitors\Service\RoomCatalog;
 use OCA\KdvnVisitors\Service\UserError;
 use OCA\KdvnVisitors\Service\VisitService;
@@ -28,6 +29,7 @@ class VisitApiController extends Controller {
 		IRequest $request,
 		private VisitService $visits,
 		private RoomCatalog $rooms,
+		private DisplayService $display,
 		private AppSettings $settings,
 		private IUserSession $userSession,
 		private LoggerInterface $logger,
@@ -63,6 +65,27 @@ class VisitApiController extends Controller {
 				throw new UserError('Only reception can do this.', 403);
 			}
 			return ['users' => $this->visits->searchStaff($q, 8)];
+		});
+	}
+
+	/**
+	 * Meeting-room schedule of one building for every logged-in user. Same data and same privacy settings
+	 * (private events, guest names) as the screens in front of the rooms.
+	 */
+	#[NoAdminRequired]
+	public function schedule(int $building = 0): DataResponse {
+		return $this->run(function () use ($building) {
+			$buildings = $this->rooms->buildings();
+			$ids = array_column($buildings, 'id');
+			if (!in_array($building, $ids, true)) {
+				$own = $this->visits->defaultOffice($this->uid());
+				$building = in_array($own, $ids, true) ? $own : ($ids[0] ?? 0);
+			}
+			return [
+				'buildings' => $buildings,
+				'buildingId' => $building,
+				'schedule' => $building === 0 ? null : $this->display->data($building, 10),
+			];
 		});
 	}
 

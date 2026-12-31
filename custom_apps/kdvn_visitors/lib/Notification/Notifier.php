@@ -26,13 +26,13 @@ class Notifier implements INotifier {
 	}
 
 	public function prepare(INotification $notification, string $languageCode): INotification {
-		$keys = ['guest_arrived' => 'talk_arrived', 'walkin_waiting' => 'talk_walkin_host'];
+		$keys = ['guest_arrived' => 'talk_arrived', 'walkin_waiting' => 'talk_walkin_host', 'guest_invited' => 'talk_invited_host'];
 		if ($notification->getApp() !== 'kdvn_visitors' || !isset($keys[$notification->getSubject()])) {
 			throw new UnknownNotificationException();
 		}
 		$p = $notification->getSubjectParameters();
 		$lang = Texts::normalize($languageCode);
-		$subject = Texts::get($lang, $keys[$notification->getSubject()], ['guest' => $p['guest'] ?? '', 'company' => $p['company'] ?? '']);
+		$subject = Texts::get($lang, $keys[$notification->getSubject()], ['guest' => $p['guest'] ?? '', 'company' => $p['company'] ?? '', 'who' => $p['who'] ?? '']);
 		if (!empty($p['room'])) {
 			$subject .= ' ' . Texts::get($lang, 'talk_room', ['room' => $p['room']]);
 		}

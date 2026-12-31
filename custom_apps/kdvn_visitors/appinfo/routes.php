@@ -15,6 +15,7 @@ return [
 			'requirements' => ['operation' => 'approve|decline|check-in|check-out|cancel']],
 		['name' => 'visit_api#reception', 'url' => '/api/reception', 'verb' => 'GET'],
 		['name' => 'visit_api#users', 'url' => '/api/users', 'verb' => 'GET'],
+		['name' => 'visit_api#schedule', 'url' => '/api/room-schedule', 'verb' => 'GET'],
 		// Regular visitors with a permanent QR card (reception only)
 		['name' => 'regular_api#list', 'url' => '/api/regulars', 'verb' => 'GET'],
 		['name' => 'regular_api#create', 'url' => '/api/regulars', 'verb' => 'POST'],

@@ -1,5 +1,14 @@
 # Nextcloud stack and apps: status (dated 2026-12-30)
 
+## 2026-12-31: host message, Meeting rooms tab (WRITTEN, not committed, not deployed); door cards (design only)
+- Bug (Thanh): a guest invited on behalf of a colleague: the colleague got no Talk message. Messenger::inviteCreated told only the inviter. Now the host is told too.
+- New tab "Meeting rooms" on the Visitors page for every logged-in user, read only (details: custom_apps/kdvn_visitors/CLAUDE.md). New route, so
+  `apachectl -k graceful` after the copy. No migration, version stays 0.7.0. js/css renamed visitors-5.js, visitors-4.css.
+- Tested on the NUC: php -l (8.3), 11 message checks with stand-ins, 33 checks in headless Chrome with mock data (desktop and phone). NOT tested: real Talk, real
+  Nextcloud, real bookings.
+- Staff card on the door terminal: belongs in the face hub (services/face_hub, source on the Mac), which already manages the people on the terminal. Checked read-only: the
+  terminal has CardInfo (3000 cards, 50 per person, number up to 20 characters) and CaptureCardInfo (reads a card held to it); 74 people, 1 with a card.
+
 ## 2026-12-30 (evening): combined room, phone pass, app bookings now reach the room (commits 2076177, 8ae19ba, live on .247)
 - Combined room Fuji-Sakura (M01-M02, 20 seats, parts Fuji and Sakura): booking it takes both, and it is refused when either is taken. How it works:
   custom_apps/kdvn_rooms/CLAUDE.md. Decision (Thanh): no own column on the meeting-room page, its bookings show under Fuji and Sakura.

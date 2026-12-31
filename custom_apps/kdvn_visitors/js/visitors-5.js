@@ -3,6 +3,7 @@
  *  - "My visitors": invite guests, see your visits, let walk-ins in.
  *  - "Reception" (reception group + admins): all guests for a day, walk-ins waiting,
  *    manual check-in/out, invite on behalf of others.
+ *  - "Meeting rooms": who has which room, for every logged-in user (read only).
  * Plain JavaScript, no build step.
  */
 (function () {
@@ -53,7 +54,7 @@
 		try { purposes = JSON.parse(cfg.purposes || '[]') } catch (e) { /* only free text */ }
 
 		const state = {
-			tab: 'mine',          // mine | reception | regulars
+			tab: 'mine',          // mine | rooms | reception | regulars
 			visits: [],
 			rooms: [],
 			offices: [],
@@ -61,6 +62,7 @@
 			isReception: false,
 			desk: { date: dayKey(new Date()), visits: [], filter: '' },
 			regulars: { list: [], kinds: [], offices: [] },
+			plan: { buildings: [], buildingId: 0, data: null, day: '', loadedAt: 0 },
 		}
 		const status = h('p', { class: 'kv-status', role: 'status', 'aria-live': 'polite' })
 		let statusTimer = null
@@ -214,6 +216,17 @@
 			state.regulars = { list: data.regulars || [], kinds: data.kinds || [], offices: data.offices || [] }
 		}
 
+		async function loadPlan(buildingId) {
+			const wanted = buildingId || state.plan.buildingId
+			const data = await request('GET', cfg.scheduleUrl + (wanted ? '?building=' + encodeURIComponent(wanted) : ''))
+			state.plan.buildings = data.buildings || []
+			state.plan.buildingId = data.buildingId
+			state.plan.data = data.schedule
+			state.plan.loadedAt = Date.now()
+			const days = data.schedule ? data.schedule.shownDays : []
+			if (!days.includes(state.plan.day)) state.plan.day = days[0] || ''
+		}
+
 		let lastSignature = ''
 
 		/** Fetch fresh data. Only re-draws when something changed, so typing and scrolling aren't disturbed. */
@@ -225,8 +238,11 @@
 			state.defaultOffice = data.defaultOffice || null
 			state.isReception = data.isReception
 			if (state.tab === 'reception' && state.isReception) await loadDesk()
+			if (state.tab === 'rooms' && Date.now() - state.plan.loadedAt > 30000) await loadPlan().catch(() => {}) // keep the last schedule on a network blip
 			await loadWaiting().catch(() => {})
-			const signature = JSON.stringify([state.visits, state.tab === 'reception' ? state.desk.visits : null])
+			const signature = JSON.stringify([state.visits, state.tab === 'reception' ? state.desk.visits : null,
+				// every 5 minutes also redraw, for the "now" line
+				state.tab === 'rooms' ? [state.plan.data && state.plan.data.rooms, Math.floor(Date.now() / 300000)] : null])
 			if (force || signature !== lastSignature) render()
 			lastSignature = signature
 		}
@@ -264,19 +280,21 @@
 				: null
 			const scroll = window.scrollY
 
-			const tabs = state.isReception
-				? h('nav', { class: 'kv-tabs', role: 'tablist' },
-					tabButton('mine', 'My visitors'),
-					tabButton('reception', 'Reception'),
-					tabButton('regulars', 'Regular visitors'))
-				: null
+			const tabs = h('nav', { class: 'kv-tabs', role: 'tablist' },
+				tabButton('mine', 'My visitors'),
+				tabButton('rooms', 'Meeting rooms'),
+				state.isReception ? tabButton('reception', 'Reception') : null,
+				state.isReception ? tabButton('regulars', 'Regular visitors') : null)
 
+			root.classList.toggle('is-wide', state.tab === 'rooms')
 			root.replaceChildren(...[
 				alertBox,
 				h('header', { class: 'kv-head' },
 					h('div', {},
 						h('h2', {}, 'Visitors'),
-						h('p', { class: 'kv-sub' }, state.tab === 'regulars'
+						h('p', { class: 'kv-sub' }, state.tab === 'rooms'
+							? 'See which rooms are free. To book one, add the room to an event in Calendar.'
+							: state.tab === 'regulars'
 							? 'People who come often (postman, couriers, cleaners). Each gets a permanent QR card that checks them in at the reception tablet.'
 							: state.tab === 'reception'
 							? 'All guests for the day. Walk-ins waiting need someone to let them in.'
@@ -293,7 +311,7 @@
 				),
 				tabs,
 				status,
-				...(state.tab === 'regulars' ? regularsView() : state.tab === 'reception' ? deskView() : mineView()),
+				...(state.tab === 'rooms' ? roomsView() : state.tab === 'regulars' ? regularsView() : state.tab === 'reception' ? deskView() : mineView()),
 			].filter(Boolean))
 
 			if (keepSearch) {
@@ -314,12 +332,103 @@
 				onclick: async () => {
 					state.tab = tab
 					try {
+						if (tab === 'rooms') await loadPlan()
 						if (tab === 'reception') await loadDesk()
 						if (tab === 'regulars') await loadRegulars()
 					} catch (e) { say(e.message, true) }
 					render()
 				},
 			}, label)
+		}
+
+		// --------------------------------------------- meeting rooms (read only)
+		// All times are shown in the office time zone, also for someone travelling.
+		function roomsView() {
+			const plan = state.plan.data
+			if (!plan) return [h('p', { class: 'kv-empty' }, state.plan.loadedAt ? 'No meeting rooms are set up yet.' : 'The schedule could not be loaded.')]
+			const zone = plan.timezone
+			const keyOf = ts => new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(ts * 1000)
+			const clock = ts => new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(ts * 1000)
+			const day = state.plan.day
+			const now = Date.now() / 1000
+			// Minutes since midnight of the chosen day; a meeting over several days is cut at its edges.
+			const minute = (ts, edge) => {
+				const key = keyOf(ts)
+				if (key !== day) return key < day ? 0 : 1440
+				const [hh, mm] = clock(ts).split(':').map(Number)
+				return edge === 'end' && hh === 0 && mm === 0 ? 0 : hh * 60 + mm
+			}
+			const onDay = b => b.start < b.end && keyOf(b.start) <= day && keyOf(b.end - 1) >= day
+			const rooms = plan.rooms.map(room => ({ room, items: room.bookings.filter(onDay) }))
+
+			// 07:00 to 19:00, wider when a meeting is earlier or later.
+			let first = 7
+			let last = 19
+			for (const { items } of rooms) {
+				for (const b of items) {
+					if (b.allDay) continue
+					if (keyOf(b.start) === day) first = Math.min(first, Math.floor(minute(b.start) / 60))
+					if (keyOf(b.end - 1) === day) last = Math.max(last, Math.ceil(minute(b.end, 'end') / 60))
+				}
+			}
+			const span = (last - first) * 60
+			const place = m => Math.max(0, Math.min(100, (m - first * 60) / span * 100))
+			const titleOf = b => b.kind === 'visit' ? 'Guest visit' : b.private ? 'Booked' : (b.title || 'Booked')
+			const timeOf = b => b.allDay ? 'All day' : clock(b.start) + '–' + clock(b.end)
+			const guestsOf = b => !b.guestCount ? '' : plan.guestMode === 'count' || !b.guests.length
+				? (b.guestCount === 1 ? '1 guest' : b.guestCount + ' guests') : 'Guests: ' + b.guests.join(', ')
+			const dayLabel = key => {
+				const text = new Date(key + 'T12:00:00Z').toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+				return key === keyOf(now) ? 'Today' : text
+			}
+			const isToday = day === keyOf(now)
+			const nowAt = minute(now)
+			const hours = Array.from({ length: last - first + 1 }, (_, i) => first + i)
+
+			return [
+				h('div', { class: 'kv-plan-bar' },
+					state.plan.buildings.length > 1 ? h('select', {
+						'aria-label': 'Office',
+						onchange: async e => {
+							try { await loadPlan(Number(e.target.value)) } catch (err) { say(err.message, true) }
+							render()
+						},
+					}, state.plan.buildings.map(b => h('option', { value: b.id, selected: b.id === state.plan.buildingId }, b.name))) : null,
+					h('div', { class: 'kv-plan-days', role: 'group', 'aria-label': 'Day' }, plan.shownDays.map(key => h('button', {
+						type: 'button', class: 'kv-small kv-plan-day' + (key === day ? ' is-active' : ''), 'aria-pressed': String(key === day),
+						onclick: () => { state.plan.day = key; render() },
+					}, dayLabel(key))))),
+				!rooms.length ? h('p', { class: 'kv-empty' }, 'This office has no meeting rooms.') : h('div', { class: 'kv-plan' },
+					h('div', { class: 'kv-plan-row kv-plan-row--head', 'aria-hidden': 'true' },
+						h('div', { class: 'kv-plan-room' }),
+						h('div', { class: 'kv-plan-hours' }, hours.map(hour => h('span', { style: 'left:' + place(hour * 60) + '%' }, pad(hour))))),
+					rooms.map(({ room, items }) => {
+						const current = isToday && items.find(b => b.start <= now && b.end > now)
+						return h('section', { class: 'kv-plan-row' },
+							h('div', { class: 'kv-plan-room' },
+								h('h3', {}, room.name),
+								h('span', { class: 'kv-visit__meta' }, [room.floor, room.number, room.capacity ? room.capacity + ' seats' : ''].filter(Boolean).join(', ')),
+								isToday ? h('span', { class: 'kv-plan-state' + (current ? ' is-busy' : '') },
+									current ? (current.allDay ? 'Busy all day' : 'Busy until ' + clock(current.end)) : 'Free now') : null),
+							h('div', { class: 'kv-plan-track', style: '--kv-hours:' + (last - first) },
+								isToday && nowAt >= first * 60 && nowAt <= last * 60 ? h('i', { class: 'kv-plan-now', style: 'left:' + place(nowAt) + '%' }) : null,
+								items.length ? null : h('p', { class: 'kv-plan-free' }, 'No bookings'),
+								items.map(b => {
+									const from = b.allDay ? 0 : place(minute(b.start))
+									const to = b.allDay ? 100 : place(minute(b.end, 'end'))
+									const text = [timeOf(b), titleOf(b), b.organizer, guestsOf(b)].filter(Boolean)
+									return h('div', {
+										class: 'kv-plan-item' + (b.kind === 'visit' ? ' is-visit' : ''), title: text.join('\n'),
+										onclick: () => say(room.name + ': ' + text.join(', ')), // short meetings on a tablet: no mouse, no tooltip
+										style: 'left:' + from + '%;width:' + Math.max(1, to - from) + '%',
+									},
+									h('span', { class: 'kv-plan-item__time' }, timeOf(b)),
+									h('strong', {}, titleOf(b)),
+									b.organizer ? h('span', {}, b.organizer) : null,
+									guestsOf(b) ? h('span', {}, guestsOf(b)) : null)
+								})))
+					})),
+			]
 		}
 
 		function mineView() {

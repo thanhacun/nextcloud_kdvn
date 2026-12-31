@@ -65,7 +65,7 @@ class GreetingListener implements IEventListener {
 			}
 		}
 		$this->initialState->provideInitialState('letter', ['ja' => Letter::JA, 'vi' => Letter::VI, 'html' => Letter::HTML, 'preview' => $preview]);
-		Util::addScript(Application::APP_ID, 'greeting');
+		Util::addScript(Application::APP_ID, 'greeting-2');
 		Util::addStyle(Application::APP_ID, 'greeting');
 	}
 }

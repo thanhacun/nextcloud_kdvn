@@ -69,11 +69,10 @@ function start() {
 	box.setAttribute('role', 'dialog')
 	box.setAttribute('aria-modal', 'true')
 	box.setAttribute('aria-label', s.ja + ' / ' + s.vi)
-	box.innerHTML = '<div class="kg-top"><div><img alt="Kinden"><img alt="Vietnam"></div><button type="button" class="kg-x">Đóng · <span lang="ja">閉じる</span></button></div>'
+	box.innerHTML = '<div class="kg-top"><div><img alt="Kinden Vietnam"></div><button type="button" class="kg-x">Đóng · <span lang="ja">閉じる</span></button></div>'
 		+ '<div class="kg-view" tabindex="-1"><div class="kg-roll"><div class="kg-head"><h1 lang="ja"></h1><h2 lang="vi"></h2></div>' + s.html + '</div></div><div class="kg-cheer"></div><canvas></canvas>'
-	const $ = q => box.querySelector(q), view = $('.kg-view'), btn = $('.kg-x'), imgs = box.querySelectorAll('.kg-top img')
-	imgs[0].src = OC.filePath('kdvn_greeting', 'img', 'logo-kinden-white.png')
-	imgs[1].src = OC.filePath('kdvn_greeting', 'img', 'logo-vietnam-gold.png')
+	const $ = q => box.querySelector(q), view = $('.kg-view'), btn = $('.kg-x'), logo = $('.kg-top img')
+	logo.src = OC.filePath('kdvn_greeting', 'img', 'logo-kdvn-light.png')
 	$('h1').textContent = s.ja
 	$('h2').textContent = s.vi
 	const before = document.activeElement

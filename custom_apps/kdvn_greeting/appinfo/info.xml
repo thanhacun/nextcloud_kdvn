@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+	<id>kdvn_greeting</id>
+	<name>New Year greeting</name>
+	<summary>The General Director's New Year message, once per signed-in user</summary>
+	<description>Shows the New Year message over the page the next time a signed-in user opens any page, 1 to 10 January 2027, and not again after the user closed it or watched it to the end. Remove the app afterwards.</description>
+	<version>0.1.0</version>
+	<licence>agpl</licence>
+	<author>KDVN IT</author>
+	<namespace>KdvnGreeting</namespace>
+	<category>organization</category>
+	<dependencies>
+		<nextcloud min-version="33" max-version="35"/>
+	</dependencies>
+</info>

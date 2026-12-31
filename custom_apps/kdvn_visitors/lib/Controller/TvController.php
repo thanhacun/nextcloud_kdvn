@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace OCA\KdvnVisitors\Controller;
 
 use OCA\KdvnVisitors\Service\AppSettings;
+use OCA\KdvnVisitors\Service\DisplayService;
 use OCA\KdvnVisitors\Service\TvFeed;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -26,6 +27,7 @@ class TvController extends Controller {
 		IRequest $request,
 		private AppSettings $settings,
 		private TvFeed $feed,
+		private DisplayService $display,
 		private LoggerInterface $logger,
 	) {
 		parent::__construct($appName, $request);
@@ -49,6 +51,38 @@ class TvController extends Controller {
 			return $this->plain(new DataResponse($this->feed->forArea($area)));
 		} catch (\Throwable $e) {
 			$this->logger->error('kdvn_visitors tv feed: ' . $e->getMessage(), ['exception' => $e]);
+			return $this->plain(new DataResponse(['message' => 'error'], Http::STATUS_INTERNAL_SERVER_ERROR));
+		}
+	}
+
+	/**
+	 * Today's room bookings for the TV slideshow. Titles follow the room display setting (private = no title);
+	 * guests and organizers are left out, a TV in the office needs only room, time and title.
+	 */
+	#[PublicPage]
+	#[NoCSRFRequired]
+	#[BruteForceProtection(action: 'kdvn_visitors_tv')]
+	#[AnonRateLimit(limit: 60, period: 60)]
+	public function rooms(string $key, string $area = ''): DataResponse {
+		$stored = $this->settings->tvKeyHash();
+		if ($stored === '' || !hash_equals($stored, hash('sha256', $key))) {
+			$response = new DataResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND);
+			$response->throttle();
+			return $response;
+		}
+		$mine = array_values(array_filter($this->settings->tvAreas(), fn ($a) => $a['slug'] === $area))[0] ?? null;
+		if ($mine === null) {
+			return $this->plain(new DataResponse(['message' => 'not_found'], Http::STATUS_NOT_FOUND));
+		}
+		try {
+			$fields = array_flip(['kind', 'start', 'end', 'allDay', 'private', 'title']);
+			$rooms = array_map(fn ($r) => [
+				'name' => $r['name'],
+				'bookings' => array_map(fn ($b) => array_intersect_key($b, $fields), $r['bookings']),
+			], $this->display->data($mine['building'], 1)['rooms']);
+			return $this->plain(new DataResponse(['generatedAt' => time(), 'rooms' => $rooms]));
+		} catch (\Throwable $e) {
+			$this->logger->error('kdvn_visitors tv rooms: ' . $e->getMessage(), ['exception' => $e]);
 			return $this->plain(new DataResponse(['message' => 'error'], Http::STATUS_INTERNAL_SERVER_ERROR));
 		}
 	}

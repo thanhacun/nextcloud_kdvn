@@ -48,6 +48,7 @@ return [
 
 		// Arrival notices for the office TVs (public JSON feed, own secret TV key)
 		['name' => 'tv#arrivals', 'url' => '/tv/{key}/arrivals', 'verb' => 'GET'],
+		['name' => 'tv#rooms', 'url' => '/tv/{key}/rooms', 'verb' => 'GET'],
 
 		// Phone side of the touch screen's QR code (needs a Nextcloud login)
 		['name' => 'confirm#show', 'url' => '/confirm/{nonce}', 'verb' => 'GET'],

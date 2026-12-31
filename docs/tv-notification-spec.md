@@ -37,7 +37,7 @@ Staff see it without opening Talk. Talk and the Nextcloud bell stay as they are;
 - Contract the TV code already expects: JSON `{"now":<unix>,"arrivals":[{"id","at","host","guest","company","lang"}],"show_seconds":90 (optional)}`; `lang` is `vi` or `en`; an arrival older than `show_seconds` is not shown; any non-200 answer is ignored silently; CORS `*` is required (the page is a local file).
 
 ## Privacy decisions (user, 2026-12-28)
-Names on TVs are acceptable, but keep them minimal: host first name, guest given name and company only. Revisit if staff object.
+Names on TVs are acceptable, but keep them minimal: host full name (Thanh, 2026-12-31: a given name alone is shared by too many people), guest given name and company only. Revisit if staff object.
 
 ## Open questions
 1. The TV to area map: depends on the floor drawing (user will bring it) or a list of who sits near which TV. Areas can be defined later; the feed

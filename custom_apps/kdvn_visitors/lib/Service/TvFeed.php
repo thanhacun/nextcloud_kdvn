@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace OCA\KdvnVisitors\Service;
 
 use OCP\ICacheFactory;
-use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 
 /**
  * Arrival notices for the office TVs. Read-only, built from the visits table, so it needs no hook in the
- * check-in code. Only the minimum leaves the server: given names, company, a kind and a language.
- * Never email, phone, pass code, room, purpose or full names.
+ * check-in code. Only the minimum leaves the server: the host's full name (many staff share a given name), the guest's
+ * given name, company, a kind and a language. Never email, phone, pass code, room, purpose or the guest's full name.
  */
 class TvFeed {
 	public const MAX_ARRIVALS = 3;
@@ -23,7 +22,6 @@ class TvFeed {
 		private AppSettings $settings,
 		private IUserManager $userManager,
 		private IGroupManager $groupManager,
-		private IConfig $config,
 		private ICacheFactory $cacheFactory,
 		private DepartmentDirectory $departments,
 	) {
@@ -89,7 +87,7 @@ class TvFeed {
 				'id' => $v['id'],
 				'at' => (int)($walkIn ? $v['start_at'] : ($v['checked_in_at'] ?? $v['start_at'])),
 				'kind' => $service ? 'service' : 'guest',
-				'host' => ($showHost && $host !== '') ? $this->givenName($this->hostDisplayName($host), $this->hostLang($host)) : '',
+				'host' => ($showHost && $host !== '') ? $this->hostDisplayName($host) : '',
 				// A service visit stores the company in guest_name and the kind label in guest_company.
 				'guest' => $service ? (string)$v['guest_name'] : $this->givenName((string)$v['guest_name'], $lang),
 				'company' => ($showCompany || $service) ? (string)$v['guest_company'] : '',
@@ -113,11 +111,8 @@ class TvFeed {
 	}
 
 	private function hostDisplayName(string $uid): string {
-		return $this->userManager->get($uid)?->getDisplayName() ?? $uid;
-	}
-
-	private function hostLang(string $uid): string {
-		return Texts::normalize($this->config->getUserValue($uid, 'core', 'lang', 'vi'));
+		$name = trim((string)preg_replace('/\s+/u', ' ', $this->userManager->get($uid)?->getDisplayName() ?? $uid));
+		return mb_substr($name, 0, 60);
 	}
 
 	/** Vietnamese: the given name is the last word. Japanese and English: the first word. One word: as is. */

@@ -91,7 +91,7 @@ alerts, passes created from Calendar, and public meeting-room displays.
   checked_in_at; walk-ins by start_at while `waiting` or `checked_in` (the host's Talk message goes at that moment; a decline removes the notice). Areas of a visit =
   every area (appconfig tv_areas, text form "slug | label | dept:CODE, group | office id") listing a group or department code of the host; no host named (walk-in, delivery for reception) = the
   area in tv_reception_area (GA/HR); host in no area = no TV. Service visits get kind `service` (guest = company, company = kind label). Output is minimal:
-  given names only (vi = last word, ja/en = first word), company, kind, lang; never email, phone, code, room or purpose. 5 s cache per area. Options: tv_window_min,
+  the host's full name (since 2026-12-31: half of the staff share a given name), the guest's given name only (vi = last word, ja/en = first word), company, kind, lang; never email, phone, code, room or purpose. 5 s cache per area. Options: tv_window_min,
   tv_show_host, tv_show_company, tv_langs. Never log or print the key.
   One key for ALL TVs: "Create TV link" replaces it, so every Pi needs the new address after each press.
 - Department codes for the TV areas (deployed 2026-12-30, version stays 0.7.0): DepartmentDirectory reads hr.department, hr.employee and res.users.login

@@ -277,7 +277,7 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 	<h3>Arrival notice on the office TVs</h3>
 	<p class="settings-hint">
 		The TV pages (Raspberry Pi) ask this server every 10 seconds and show "Khách của &lt;host&gt;: &lt;guest&gt;, &lt;company&gt;" for a few minutes.
-		Only the host's and guest's given names and the company leave the server. Invited guests appear when they check in; walk-ins appear when they
+		Only the host's full name, the guest's given name and the company leave the server. Invited guests appear when they check in; walk-ins appear when they
 		use the tablet (the same moment as the host's Talk message) and disappear if reception declines. A guest whose host sits in no area appears on no TV.
 		Visits with no host named (walk-ins and deliveries for "reception") go to the reception area below.
 	</p>
@@ -295,7 +295,7 @@ $groupOptions = function (string $selected, string $none) use ($_): string {
 		<label>Show a notice for (minutes after arrival, 1 to 30)
 			<input type="number" id="kv-tv-window" min="1" max="30" value="<?php p((string)$_['tvWindow']); ?>">
 		</label>
-		<label class="kv-admin-check"><input type="checkbox" id="kv-tv-host" <?php if ($_['tvShowHost']) { p('checked'); } ?>> Show the host's given name</label>
+		<label class="kv-admin-check"><input type="checkbox" id="kv-tv-host" <?php if ($_['tvShowHost']) { p('checked'); } ?>> Show the host's full name</label>
 		<label class="kv-admin-check"><input type="checkbox" id="kv-tv-company" <?php if ($_['tvShowCompany']) { p('checked'); } ?>> Show the guest's company</label>
 		<div class="kv-admin-check">Languages on the TV:
 			<?php foreach (['vi' => 'Tiếng Việt', 'en' => 'English', 'ja' => '日本語'] as $code => $name): ?>
